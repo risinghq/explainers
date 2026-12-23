@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import re
 import subprocess
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -50,6 +51,15 @@ def duration(path: Path) -> float:
         check=True, capture_output=True, text=True,
     )  # fmt: skip
     return float(answer.stdout)
+
+
+def loudness(*source: object) -> float:
+    """The integrated loudness, in LUFS, of an ffmpeg input."""
+    answer = subprocess.run(
+        ["ffmpeg", "-nostdin", "-nostats", *map(str, source), "-af", "ebur128", "-f", "null", "-"],
+        check=True, capture_output=True, text=True,
+    )  # fmt: skip
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", answer.stderr)[-1])
 
 
 def ffmpeg(*args: object) -> None:

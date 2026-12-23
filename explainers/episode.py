@@ -24,18 +24,35 @@ class Footage:
 
 @dataclass(frozen=True)
 class Shot:
-    """What the television shows: footage from a second of its source, a map, or else a card.
+    """A camera on a set. Both are in `stage/`.
 
-    `place` is a longitude and latitude the map travels to. `camera` names a move in studio.py.
+    The television plays footage from a second of its source, or else a card with the text. The
+    other sets show the text as a label. `place` is a longitude and latitude for the map's pin,
+    and `count` is how many candles burn. `push` is the share of the way to its subject that the
+    camera travels: leave it at 0 unless the line asks for it.
     """
 
+    set: str = "tv"
+    camera: str = "screen"
     media: str = ""
     at: float = 0.0
-    map: bool = False
-    place: tuple[float, float] | None = None
     text: str = ""
+    place: tuple[float, float] | None = None
+    count: int = 0
+    push: float = 0.0
     weight: float = 1.0
-    camera: str = "screen"
+
+
+@dataclass(frozen=True)
+class Music:
+    """A track that may be used but not handed on, so the file stays in the cache."""
+
+    title: str
+    page: str
+    license: str
+    file: str
+    at: float = 0.0
+    under: float = 12.0  # how far below the narration it sits, in loudness units
 
 
 @dataclass(frozen=True)
@@ -56,6 +73,7 @@ class Episode:
     claims: dict[str, Claim]
     media: dict[str, Footage]
     beats: tuple[Beat, ...]
+    music: Music | None = None
 
     @property
     def out(self) -> Path:
@@ -75,4 +93,5 @@ def load(folder: Path) -> Episode:
         claims={k: Claim(**v) for k, v in raw["claims"].items()},
         media={k: Footage(**v) for k, v in raw["media"].items()},
         beats=beats,
+        music=Music(**raw["music"]) if "music" in raw else None,
     )

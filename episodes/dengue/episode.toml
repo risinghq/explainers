@@ -28,12 +28,19 @@ page = "https://archive.org/details/ItsUpToYouDengue-yellowFeverControl1945"
 file = "https://archive.org/download/ItsUpToYouDengue-yellowFeverControl1945/ItsUpToYouDengue-yellowFeverControl1945.mov"
 license = "public domain"
 
+[music]
+title = "Twin Lynches, by Density & Time"
+page = "https://studio.youtube.com (Audio library)"
+license = "YouTube Audio Library"
+file = "Twin Lynches - Density & Time.mp3"
+at = 19.4
+
 [[beats]]
 say = "Tampa, 1945. Este chico revisa el jardín de una vecina."
 claims = ["tampa"]
 shots = [
-  { media = "tampa", at = 545, text = "TAMPA, 1945", camera = "room" },
-  { media = "tampa", at = 558, camera = "screen" },
+  { media = "tampa", at = 545, camera = "room" },
+  { media = "tampa", at = 558, text = "TAMPA, 1945", camera = "screen" },
 ]
 
 [[beats]]
@@ -55,8 +62,8 @@ shots = [{ media = "tampa", at = 519, camera = "screen" }]
 say = "Larvas del mosquito que transmite el dengue."
 claims = ["tampa"]
 shots = [
-  { media = "tampa", at = 521, camera = "macro" },
-  { media = "tampa", at = 943, camera = "tight" },
+  { set = "jar", camera = "larvae" },
+  { set = "jar", camera = "jar" },
 ]
 
 [[beats]]
@@ -65,23 +72,22 @@ claims = ["eradicated"]
 hold = 0.3
 shots = [
   { media = "tampa", at = 98.1, camera = "side", weight = 0.8 },
-  { map = true, text = "1958: LIBRE", camera = "tight" },
+  { set = "map", camera = "country", text = "1958: LIBRE" },
 ]
 
 [[beats]]
 say = "En 1984 apareció de nuevo, en Iquitos."
 claims = ["returned"]
 hold = 0.3
-shots = [{ map = true, place = [-73.25, -3.75], text = "IQUITOS, 1984", camera = "screen" }]
+shots = [{ set = "map", camera = "place", place = [-73.25, -3.75], text = "IQUITOS, 1984" }]
 
 [[beats]]
 say = "Y en las primeras 30 semanas de 2023, el Perú reportó 381 muertes asociadas al dengue."
 claims = ["deaths"]
 hold = 0.6
 shots = [
-  { map = true, text = "PERÚ, 2023", camera = "tight" },
-  { text = "381\nMUERTES", camera = "side", weight = 0.7 },
-  { text = "381\nMUERTES", camera = "screen", weight = 0.7 },
+  { set = "candles", camera = "one", count = 381 },
+  { set = "candles", camera = "all", count = 381, text = "381 MUERTES, 2023" },
 ]
 
 [[beats]]
@@ -90,5 +96,5 @@ claims = ["eradicated", "returned", "tampa"]
 hold = 1.2
 shots = [
   { media = "tampa", at = 970, text = "TAMPA, 1945", camera = "tight" },
-  { text = "¿QUIÉN LO\nDEJÓ VOLVER?", camera = "room", weight = 1.7 },
+  { text = "¿QUIÉN LO\nDEJÓ VOLVER?", camera = "screen", push = 0.1, weight = 1.7 },
 ]

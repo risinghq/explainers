@@ -1,0 +1,171 @@
+"""What the sets share: imported models, materials, lights, printed labels and the camera."""
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+ASSETS = Path(__file__).parents[2] / "assets"
+FPS = 24
+
+Place = tuple[float, float, float]
+
+
+@dataclass(frozen=True)
+class Camera:
+    eye: Place
+    look: Place
+    lens: float
+    stop: float = 4.0
+
+
+@dataclass
+class Set:
+    """A scene, where its cameras stand, and what moves in it."""
+
+    scene: bpy.types.Scene
+    cameras: dict[str, Camera]
+    pose: Callable[[dict, int], None]
+    bounces: int = 4
+    labels: dict[str, list[bpy.types.Object]] = field(default_factory=dict)
+
+
+def bring(scene: bpy.types.Scene, models: Path, name: str) -> list[bpy.types.Object]:
+    with bpy.data.libraries.load(str(models / f"{name}.blend")) as (there, wanted):
+        wanted.objects = [o for o in there.objects if o.startswith(name)]
+    for thing in wanted.objects:
+        scene.collection.objects.link(thing)
+    return wanted.objects
+
+
+def add(
+    scene: bpy.types.Scene,
+    name: str,
+    data: bpy.types.ID,
+    material: bpy.types.Material | None = None,
+) -> bpy.types.Object:
+    thing = bpy.data.objects.new(name, data)
+    if material:
+        data.materials.append(material)
+    scene.collection.objects.link(thing)
+    return thing
+
+
+def solid(name: str, points: list, faces: list, *, smooth: bool = True) -> bpy.types.Mesh:
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(points, [], faces)
+    if smooth:
+        mesh.shade_smooth()
+    return mesh
+
+
+def turned(name: str, outline: list[tuple[float, float]], around: int = 48) -> bpy.types.Mesh:
+    """A solid of revolution from (radius, height) points."""
+    points = [
+        (r * math.cos(a), r * math.sin(a), z)
+        for r, z in outline
+        for a in (2 * math.pi * k / around for k in range(around))
+    ]
+    faces = [
+        (i * around + k, i * around + (k + 1) % around,
+         (i + 1) * around + (k + 1) % around, (i + 1) * around + k)
+        for i in range(len(outline) - 1)
+        for k in range(around)
+    ]  # fmt: skip
+    mesh = solid(name, points, faces)
+    # Smoothed over a corner, a straight glass wall would bend light like a lens.
+    mesh.set_sharp_from_angle(angle=math.radians(35))
+    return mesh
+
+
+def surface(name: str, colour: Place, rough: float, **inputs: object) -> bpy.types.Material:
+    material = bpy.data.materials.new(name)
+    shader = material.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = (*colour, 1)
+    shader.inputs["Roughness"].default_value = rough
+    for key, value in inputs.items():
+        shader.inputs[key.replace("_", " ").title()].default_value = value
+    return material
+
+
+def roughen(material: bpy.types.Material, scale: float, depth: float) -> None:
+    """Uneven height and tone, so a flat colour stops looking like plastic."""
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader = nodes["Principled BSDF"]
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 8
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], noise.inputs["Vector"])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 1.0
+    bump.inputs["Distance"].default_value = depth
+    links.new(noise.outputs[0], bump.inputs["Height"])
+    links.new(bump.outputs[0], shader.inputs["Normal"])
+    tone = nodes.new("ShaderNodeHueSaturation")
+    tone.inputs["Color"].default_value = shader.inputs["Base Color"].default_value
+    spread = nodes.new("ShaderNodeMapRange")
+    spread.inputs["From Min"].default_value, spread.inputs["From Max"].default_value = 0.3, 0.7
+    spread.inputs["To Min"].default_value, spread.inputs["To Max"].default_value = 0.45, 1.3
+    links.new(noise.outputs[0], spread.inputs["Value"])
+    links.new(spread.outputs[0], tone.inputs["Value"])
+    links.new(tone.outputs[0], shader.inputs["Base Color"])
+
+
+def lamp(
+    scene: bpy.types.Scene, place: Place, target: Place, colour: Place, *, power: float, size: float
+) -> bpy.types.Object:
+    light = bpy.data.lights.new("lamp", "AREA")
+    light.energy, light.color, light.size = power, colour, size
+    source = add(scene, "lamp", light)
+    source.location = place
+    source.rotation_euler = (Vector(target) - Vector(place)).to_track_quat("-Z", "Y").to_euler()
+    return source
+
+
+def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types.Object:
+    """Embossed label tape lying on its back, centred: white letters pressed into red plastic."""
+    pitch, long = height * 0.62, height * 0.62 * (len(text) + 1.6)
+    tape = bpy.data.materials.get("tape") or surface("tape", (0.42, 0.018, 0.014), 0.28)
+    white = bpy.data.materials.get("pressed") or surface("pressed", (0.78, 0.74, 0.68), 0.6)
+    half, tall, thick = long / 2, height / 2, height * 0.03
+    # A strip never lies quite flat: both ends lift.
+    steps = 40
+    spine = [-half + long * k / steps for k in range(steps + 1)]
+    points = [
+        (x, y, thick + height * 0.12 * abs(x / half) ** 6) for x in spine for y in (-tall, tall)
+    ]
+    faces = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(steps)]
+    strip = add(scene, "tape", solid("tape", points, faces), tape)
+    strip.modifiers.new("thick", "SOLIDIFY").thickness = thick
+    font = bpy.data.fonts.load(str(ASSETS / "Barlow-SemiBold.ttf"), check_existing=True)
+    for k, letter in enumerate(text):
+        if letter == " ":
+            continue
+        curve = bpy.data.curves.new("letter", "FONT")
+        curve.body, curve.font, curve.size = letter, font, height * 0.82
+        curve.align_x, curve.align_y = "CENTER", "CENTER"
+        curve.extrude, curve.bevel_depth = height * 0.035, height * 0.012
+        thing = add(scene, "letter", curve, white)
+        # The wheel stamps each letter a little off.
+        slip = math.sin(k * 12.9898 + len(text)) * 0.5
+        thing.location = ((k + 0.8) * pitch - half + pitch / 2,
+                          height * 0.02 * slip, thick * 1.5)  # fmt: skip
+        thing.rotation_euler.z = 0.03 * slip
+        thing.parent = strip
+    return strip
+
+
+def aim(view: bpy.types.Object, camera: Camera, push: float) -> None:
+    """A tripod. `push` moves the camera that share of the way to its subject."""
+    look = Vector(camera.look)
+    eye = Vector(camera.eye).lerp(look, push)
+    view.location = eye
+    view.rotation_euler = (look - eye).to_track_quat("-Z", "Y").to_euler()
+    view.data.lens = camera.lens
+    view.data.clip_start = 0.005
+    view.data.dof.use_dof = True
+    view.data.dof.focus_distance = (look - eye).length
+    view.data.dof.aperture_fstop = camera.stop

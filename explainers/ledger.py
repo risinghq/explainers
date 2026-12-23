@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from explainers.episode import Claim, Episode
 
 REUSABLE = {"public domain", "CC0", "CC BY", "CC BY-SA", "own"}
+PLAYABLE = REUSABLE | {"YouTube Audio Library"}
 
 
 def problems(episode: Episode) -> list[str]:
@@ -16,6 +17,8 @@ def problems(episode: Episode) -> list[str]:
         for key, m in episode.media.items()
         if m.license not in REUSABLE
     ]
+    if episode.music and episode.music.license not in PLAYABLE:
+        found.append(f"music: licence {episode.music.license!r} does not allow use in a video")
     for number, beat in enumerate(episode.beats, 1):
         where = f"beat {number}"
         if not beat.shots:
@@ -30,7 +33,8 @@ def problems(episode: Episode) -> list[str]:
         ]
         cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
         support = numbers(" ".join(f"{c.title} {c.quote}" for c in cited))
-        shown = " ".join([beat.say, *(s.text for s in beat.shots)])
+        counted = [str(s.count) for s in beat.shots if s.count]
+        shown = " ; ".join([beat.say, *(s.text for s in beat.shots), *counted])
         found += [f"{where}: no cited source states {n}" for n in sorted(numbers(shown) - support)]
     return found
 
