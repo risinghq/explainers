@@ -1,0 +1,187 @@
+"""A jar of standing water, lit from behind, with mosquito larvae in it.
+
+An Aedes larva hangs head down from the surface and breathes through a tube at its tail. It dives in
+a string of S-shaped jerks and floats back up.
+"""
+
+import math
+import random
+
+import bpy
+from mathutils import Vector
+from parts import FPS, Camera, Set, add, lamp, solid, surface, turned
+
+RADIUS, WALL, SURFACE = 0.042, 0.0025, 0.082
+LENGTH = 0.0085
+RINGS, AROUND = 40, 10
+
+
+def build(scene: bpy.types.Scene, *_: object) -> Set:
+    table = surface("bench", (0.02, 0.014, 0.01), 0.35)
+    add(scene, "bench", solid("bench", [(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)],
+                              [(0, 1, 2, 3)]), table)  # fmt: skip
+    r, w = RADIUS, WALL
+    glass = clear("jar glass", (0.93, 0.98, 0.95), 1.5)
+    add(scene, "jar", turned("jar", [
+        (0.0001, 0.0), (r - 0.004, 0.0), (r, 0.004), (r, 0.098), (r - 0.004, 0.106),
+        (r - 0.004, 0.116), (r - 0.005, 0.118), (r - 0.004 - w, 0.116), (r - 0.004 - w, 0.106),
+        (r - w, 0.097), (r - w, 0.007), (r - w - 0.003, 0.004), (0.0001, 0.004),
+    ], 96), glass)  # fmt: skip
+    inside = r - w - 0.0002
+    # The water climbs the wall a little.
+    add(scene, "water", turned("water", [
+        (0.0001, 0.0045), (inside - 0.003, 0.0045), (inside, 0.0075), (inside, SURFACE + 0.0014),
+        (inside - 0.0012, SURFACE + 0.0003), (inside - 0.004, SURFACE), (0.0001, SURFACE),
+    ], 96), clear("water", (0.86, 0.78, 0.55), 1.33))  # fmt: skip
+
+    lamp(scene, (0.0, 0.42, 0.10), (0, 0, 0.05), (1.0, 0.62, 0.28), power=2.6, size=0.34)
+    lamp(scene, (-0.4, -0.1, 0.35), (0, 0, 0.05), (0.4, 0.6, 1.0), power=1.6, size=0.25)
+
+    chance = random.Random(7)
+    body = skin()
+    larvae = [Larva(scene, chance, body, k) for k in range(26)]
+    crumbs(scene, chance)
+
+    def pose(shot: dict, n: int) -> None:
+        second = (shot["first"] + n) / FPS
+        for larva in larvae:
+            larva.move(second)
+
+    return Set(
+        scene,
+        {
+            "jar": Camera((0.03, -0.30, 0.085), (0, 0, 0.058), 60, 5.6),
+            "larvae": Camera((0.004, -0.125, 0.066), (0.002, -0.012, 0.0705), 70, 11),
+        },
+        pose,
+        bounces=14,
+    )
+
+
+def clear(name: str, colour: tuple[float, float, float], ior: float) -> bpy.types.Material:
+    """Glass that lets light through to what is inside it: Cycles has no cheap caustics."""
+    material = bpy.data.materials.new(name)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    nodes.clear()
+    glass, through = nodes.new("ShaderNodeBsdfGlass"), nodes.new("ShaderNodeBsdfTransparent")
+    glass.inputs["Color"].default_value = through.inputs["Color"].default_value = (*colour, 1)
+    glass.inputs["Roughness"].default_value = 0.0
+    glass.inputs["IOR"].default_value = ior
+    mix, path = nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeLightPath")
+    links.new(path.outputs["Is Shadow Ray"], mix.inputs[0])
+    links.new(glass.outputs[0], mix.inputs[1])
+    links.new(through.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    return material
+
+
+def skin() -> bpy.types.Material:
+    material = surface("larva", (0.3, 0.2, 0.1), 0.35)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader = nodes["Principled BSDF"]
+    shader.inputs["Transmission Weight"].default_value = 0.35
+    along = nodes.new("ShaderNodeAttribute")
+    along.attribute_name = "along"
+    ramp = nodes.new("ShaderNodeValToRGB")
+    for at, tone in ((0.0, 0.03), (0.12, 0.16), (0.72, 0.22), (0.88, 0.1), (1.0, 0.03)):
+        stop = ramp.color_ramp.elements.new(at)
+        stop.color = (tone * 1.5, tone, tone * 0.5, 1)
+    links.new(along.outputs["Fac"], ramp.inputs[0])
+    links.new(ramp.outputs[0], shader.inputs["Base Color"])
+    return material
+
+
+def thickness(s: float) -> float:
+    """Half the width along the body, from the breathing tube to the head."""
+    if s < 0.11:
+        return 0.017
+    if s < 0.7:
+        segment = abs(math.sin(math.pi * (s - 0.11) / 0.59 * 8))
+        return 0.036 + 0.016 * (s - 0.11) / 0.59 + 0.008 * segment
+    if s < 0.86:
+        return 0.05 + 0.03 * math.sin(math.pi * (s - 0.7) / 0.16)
+    if s < 0.885:
+        return 0.03
+    return 0.052 * math.sqrt(max(1 - ((s - 0.94) / 0.062) ** 2, 0.02))
+
+
+class Larva:
+    def __init__(self, scene: bpy.types.Scene, chance: random.Random, body: bpy.types.Material,
+                 number: int) -> None:  # fmt: skip
+        far, turn = 0.034 * math.sqrt(chance.random()), chance.uniform(0, 2 * math.pi)
+        # The first few hang where the close camera looks.
+        if number < 7:
+            self.root = Vector((-0.017 + 0.0056 * number, chance.uniform(-0.022, -0.006), SURFACE))
+        else:
+            self.root = Vector((far * math.cos(turn), far * math.sin(turn), SURFACE))
+        self.heading = chance.uniform(0, 2 * math.pi)
+        self.tilt = chance.uniform(0.15, 0.6)
+        self.size = LENGTH * chance.uniform(0.7, 1.1)
+        self.phase = chance.uniform(0, 5)
+        self.period = chance.uniform(2.6, 5.0)
+        self.diver = number % 3 == 1
+        self.depth = chance.uniform(0.012, 0.05)
+        faces = [
+            (i * AROUND + k, i * AROUND + (k + 1) % AROUND,
+             (i + 1) * AROUND + (k + 1) % AROUND, (i + 1) * AROUND + k)
+            for i in range(RINGS - 1) for k in range(AROUND)
+        ]  # fmt: skip
+        first = RINGS * AROUND
+        self.hairs = [(i, side) for i in range(6, RINGS - 1, 3) for side in (-1, 1)]
+        faces += [(first + 3 * h, first + 3 * h + 1, first + 3 * h + 2)
+                  for h in range(len(self.hairs))]  # fmt: skip
+        self.mesh = solid("larva", self.points(0.0), faces)
+        along = self.mesh.attributes.new("along", "FLOAT", "POINT")
+        values = [i / (RINGS - 1) for i in range(RINGS) for _ in range(AROUND)]
+        along.data.foreach_set("value", values + [0.4] * (3 * len(self.hairs)))
+        add(scene, "larva", self.mesh, body)
+
+    def move(self, second: float) -> None:
+        self.mesh.vertices.foreach_set("co", [c for p in self.points(second) for c in p])
+        self.mesh.update()
+
+    def points(self, second: float) -> list[Vector]:
+        cycle = ((second + self.phase) % self.period) / self.period
+        burst = math.sin(math.pi * min(cycle / 0.3, 1.0))
+        down = 0.0
+        if self.diver:
+            down = self.depth * (min(cycle / 0.3, 1.0) if cycle < 0.3 else 1 - (cycle - 0.3) / 0.7)
+        root = self.root + Vector((0.002 * math.sin(second * 0.9 + self.phase), 0, -down))
+        side = Vector((math.cos(self.heading), math.sin(self.heading), 0))
+        depth = Vector((-side.y, side.x, 0))
+        here, step, spine, widths = root, self.size / (RINGS - 1), [], []
+        for i in range(RINGS):
+            s = i / (RINGS - 1)
+            bend = self.tilt + 0.12 * math.sin(second * 1.6 + self.phase + 2 * s)
+            bend += (0.25 + 1.5 * s) * burst * math.sin(2 * math.pi * (s * 0.9 - second * 3.1))
+            ahead = side * math.sin(bend) - Vector((0, 0, math.cos(bend)))
+            spine.append((here, ahead.cross(depth), ahead))
+            widths.append(thickness(s) * self.size)
+            here = here + ahead * step
+        points = [
+            centre + (out * math.cos(a) + depth * math.sin(a)) * width
+            for (centre, out, _), width in zip(spine, widths, strict=True)
+            for a in (2 * math.pi * k / AROUND for k in range(AROUND))
+        ]
+        for i, way in self.hairs:
+            centre, out, ahead = spine[i]
+            foot = centre + out * way * widths[i] * 0.9
+            tip = foot + (out * way * 0.055 - ahead * 0.02) * self.size
+            points += [foot, foot + ahead * 0.004 * self.size, tip]
+        return points
+
+
+def crumbs(scene: bpy.types.Scene, chance: random.Random) -> None:
+    """Bits of leaf and dirt, on the bottom and adrift."""
+    dirt = surface("dirt", (0.05, 0.03, 0.012), 0.9)
+    for k in range(260):
+        far, turn = 0.036 * math.sqrt(chance.random()), chance.uniform(0, 2 * math.pi)
+        high = 0.0052 if k < 200 else chance.uniform(0.01, SURFACE - 0.004)
+        size = chance.uniform(0.0003, 0.0011) * (1 if k < 200 else 0.3)
+        corners = [
+            (far * math.cos(turn) + chance.uniform(-size, size),
+             far * math.sin(turn) + chance.uniform(-size, size),
+             high + chance.uniform(0, size))
+            for _ in range(4)
+        ]  # fmt: skip
+        add(scene, "crumb", solid("crumb", corners, [(0, 1, 2), (0, 2, 3), (0, 1, 3)]), dirt)

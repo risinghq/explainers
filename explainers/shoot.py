@@ -1,4 +1,4 @@
-"""Run the set in Blender. BLENDER names the program when it is not on the PATH."""
+"""Run the sets in Blender.BLENDER names the program when it is not on the PATH."""
 
 import hashlib
 import json
@@ -16,7 +16,8 @@ MODELS = ("Television_01", "wooden_table_02")  # CC0, from polyhaven.com
 def film(episode: Episode, quality: str) -> None:
     """Fill out/draft, out/look or out/final with frames."""
     blender = os.environ.get("BLENDER", "blender")
-    paths = [Path(__file__).with_name("studio.py"), episode.out, models(), episode.out / quality]
+    stage = Path(__file__).parent / "stage" / "run.py"
+    paths = (stage, episode.out, models(), episode.out / quality)
     script, *rest = (native(p, blender) for p in paths)
     subprocess.run(
         [blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python", script,

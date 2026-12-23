@@ -1,65 +1,58 @@
-"""The tape: everything the television shows, as 4:3 frames, and the sound under it."""
+"""What the sets need before the camera rolls: the shot list, the tape, the map and the sound."""
 
 import json
 import shutil
 import tempfile
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from explainers import drawn
+from explainers.broadcast import received
 from explainers.drawn import HEIGHT, WIDTH
 from explainers.episode import FPS, Beat, Episode, Shot
-from explainers.media import download, duration, ffmpeg
+from explainers.media import cache, download, duration, ffmpeg
 
-# Colour bleeds sideways, the picture never sits quite still, and there is snow on everything.
-WORN = (
-    f"format=yuv444p,chromashift=cbh=3:crh=-3,gblur=sigma=2.2:planes=6,scale={WIDTH + 12}:-2,"
-    f"crop={WIDTH}:{HEIGHT}:x='6+1.5*sin(n*1.9)+random(0)*1.5':y='4+random(1)*1.5',"
-    "noise=alls=16:allf=t"
-)
-STATIC = 4  # frames of static when the channel changes between film and graphics
+STATIC = 4  # frames of static when the television goes from film to a card
 
 
-def build(episode: Episode, voices: list[Path]) -> Path:
-    """Write out/tape/00001.jpg on, out/shots.json and out/sound.wav."""
+def build(episode: Episode, voices: list[Path]) -> None:
+    """Write out/shots.json, out/tape/00001.jpg on, out/map.png and out/sound.wav."""
     tape = episode.out / "tape"
     shutil.rmtree(tape, ignore_errors=True)
     tape.mkdir(parents=True)
-    with tempfile.TemporaryDirectory() as work:
-        record(episode, voices, tape, Path(work))
-    return tape
-
-
-def record(episode: Episode, voices: list[Path], tape: Path, work: Path) -> None:
     films = {key: download(footage) for key, footage in episode.media.items()}
-    view, shots, sound, first, drew = drawn.COUNTRY_VIEW, [], [], 1, False
-    for b, (beat, voice) in enumerate(zip(episode.beats, voices, strict=True)):
-        counts = split(beat, duration(voice))
-        switches = []
-        for s, (shot, count) in enumerate(zip(beat.shots, counts, strict=True)):
-            folder = work / f"{b:02}-{s:02}"
-            folder.mkdir()
-            film = films.get(shot.media)
-            if film:
-                footage(film, shot, count, folder)
-            else:
-                images, view = graphics(shot, view, count)
-                for n, image in enumerate(images, 1):
-                    image.save(folder / f"{n:05}.png")
-            changed = first > 1 and drew != (film is None)
-            develop(folder, tape, first, STATIC if changed else 0)
-            if changed:
-                switches.append(sum(counts[:s]) / FPS)
-            shots.append({"first": first, "frames": count, "camera": shot.camera,
-                          "name": f"{b + 1}.{s + 1}", "switch": changed})  # fmt: skip
-            first, drew = first + count, film is None
-        sound.append(beat_sound(beat, voice, counts, films, switches, work / f"{b:02}.wav"))
+    counts = [split(b, duration(v)) for b, v in zip(episode.beats, voices, strict=True)]
+    shots = planned(episode, counts)
     (episode.out / "shots.json").write_text(json.dumps(shots, indent=1), encoding="utf-8")
-    listing = work / "sound.txt"
-    listing.write_text("".join(f"file '{p.name}'\n" for p in sound), encoding="utf-8")
-    ffmpeg("-f", "concat", "-i", listing, "-c", "copy", episode.out / "sound.wav")
+    if any(s["set"] == "map" for s in shots):
+        drawn.printed_map().save(episode.out / "map.png")
+    with tempfile.TemporaryDirectory() as work:
+        listed = [shot for beat in episode.beats for shot in beat.shots]
+        for shot, plan in zip(listed, shots, strict=True):
+            if shot.set == "tv":
+                develop(shot, plan, films, tape, Path(work))
+        mix(episode, voices, counts, films, shots, Path(work))
+
+
+def planned(episode: Episode, counts: list[list[int]]) -> list[dict[str, object]]:
+    shots: list[dict[str, object]] = []
+    first, before = 1, None
+    for b, beat in enumerate(episode.beats):
+        for s, shot in enumerate(beat.shots):
+            on_air = before is not None and before.set == shot.set == "tv"
+            shots.append({
+                "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
+                "push": shot.push, "first": first, "frames": counts[b][s], "text": shot.text,
+                "spot": drawn.spot(shot.place) if shot.place else None, "count": shot.count,
+                "switch": on_air and bool(before and before.media) != bool(shot.media),
+            })  # fmt: skip
+            first += counts[b][s]
+            before = shot
+    return shots
 
 
 def split(beat: Beat, voice: float) -> list[int]:
@@ -73,35 +66,74 @@ def split(beat: Beat, voice: float) -> list[int]:
     return [b - a for a, b in zip(edges, edges[1:], strict=False)]
 
 
-def footage(film: Path, shot: Shot, count: int, folder: Path) -> None:
-    title = folder / "title.png"
-    drawn.lettering(shot.text).save(title)
+def develop(
+    shot: Shot, plan: dict[str, object], films: dict[str, Path], tape: Path, work: Path
+) -> None:
+    first, count, switch = int(str(plan["first"])), int(str(plan["frames"])), plan["switch"]
+    if shot.media:
+        pictures = footage(films[shot.media], shot, count, work / str(first))
+    else:
+        pictures = iter([drawn.card(shot.text)] * count)
+
+    def keep(item: tuple[int, Image.Image]) -> None:
+        n, picture = item
+        static = max(1 - n / STATIC, 0.0) if switch else 0.0
+        seen = received(np.asarray(picture), first + n, static=static)
+        Image.fromarray(seen).save(tape / f"{first + n:05}.jpg", quality=95)
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(keep, enumerate(pictures)))
+
+
+def footage(film: Path, shot: Shot, count: int, folder: Path) -> Iterator[Image.Image]:
+    folder.mkdir()
     # The scan has a dark edge.
+    look = f"fps={FPS},crop=iw*0.95:ih*0.95,scale={WIDTH}:{HEIGHT}:flags=lanczos,format=rgb24"
+    ffmpeg("-ss", shot.at, "-t", count / FPS + 0.3, "-i", film, "-vf", look, "-frames:v", count,
+           folder / "%05d.png")  # fmt: skip
+    letters = drawn.title(shot.text)
+    for path in sorted(folder.glob("*.png")):
+        with Image.open(path) as picture:
+            picture.paste(letters, mask=letters)
+            yield picture
+
+
+def mix(
+    episode: Episode,
+    voices: list[Path],
+    counts: list[list[int]],
+    films: dict[str, Path],
+    shots: list[dict[str, object]],
+    work: Path,
+) -> None:
+    """The beats end to end, with the music under the voice."""
+    parts, switches = [], iter(shots)
+    for b, (beat, voice) in enumerate(zip(episode.beats, voices, strict=True)):
+        bursts = [
+            sum(counts[b][:s]) / FPS
+            for s, plan in enumerate(next(switches) for _ in beat.shots)
+            if plan["switch"]
+        ]
+        parts.append(beat_sound(beat, voice, counts[b], films, bursts, work / f"{b:02}.wav"))
+    listing = work / "sound.txt"
+    listing.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
+    target, music = episode.out / "sound.wav", episode.music
+    if not music:
+        ffmpeg("-f", "concat", "-i", listing, "-c", "copy", target)
+        return
+    track = cache() / "music" / music.file
+    if not track.exists():
+        raise SystemExit(f"download {music.title!r} from {music.page} to {track}")
+    total = sum(map(sum, counts)) / FPS
     graph = (
-        f"[0:v]fps={FPS},crop=iw*0.95:ih*0.95,scale={WIDTH}:{HEIGHT}:flags=lanczos[p];"
-        "[p][1:v]overlay=0:0,format=rgb24"
+        "[0:a]asplit[said][key];"
+        f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={music.volume},"
+        f"afade=in:d=0.6,afade=out:st={total - 0.9}:d=0.9[tune];"
+        "[tune][key]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=500[under];"
+        "[said][under]amix=inputs=2:normalize=0[mix]"
     )
-    ffmpeg("-ss", shot.at, "-t", count / FPS + 0.3, "-i", film, "-i", title,
-           "-filter_complex", graph, "-frames:v", count, folder / "%05d.png")  # fmt: skip
-
-
-def graphics(shot: Shot, view: drawn.View, count: int) -> tuple[Iterator[Image.Image], drawn.View]:
-    if not shot.map:
-        return drawn.card(shot.text, count), view
-    end = drawn.View(shot.place, drawn.CLOSE) if shot.place else drawn.COUNTRY_VIEW
-    return drawn.travel(shot.text, view, end, count), end
-
-
-def develop(folder: Path, tape: Path, first: int, static: int) -> None:
-    look = f"[0:v]{WORN}[p]"
-    if static:
-        look = (
-            f"[0:v]{WORN}[c];nullsrc=s={WIDTH}x{HEIGHT}:r={FPS},"
-            "geq=lum='random(1)*255':cb=128:cr=128[n];"
-            f"[c][n]overlay=enable='lt(n,{static})':shortest=1[p]"
-        )
-    ffmpeg("-framerate", FPS, "-i", folder / "%05d.png", "-filter_complex", look, "-map", "[p]",
-           "-start_number", first, "-q:v", 2, tape / "%05d.jpg")  # fmt: skip
+    ffmpeg("-f", "concat", "-i", listing, "-ss", music.at, "-t", total, "-i", track,
+           "-filter_complex", graph, "-map", "[mix]", "-t", total, target)  # fmt: skip
 
 
 def beat_sound(
@@ -120,7 +152,7 @@ def beat_sound(
         if shot.media:
             inputs += ["-ss", shot.at, "-t", length, "-i", films[shot.media]]
         else:
-            inputs += ["-f", "lavfi", "-t", length, "-i", "anoisesrc=c=brown:a=0.05"]
+            inputs += ["-f", "lavfi", "-t", length, "-i", "anoisesrc=c=brown:a=0.02"]
         parts.append(
             f"[{n}:a]aformat=sample_rates=48000:channel_layouts=stereo,highpass=f=300,"
             f"lowpass=f=3400,volume=0.35,apad,atrim=0:{length}[a{n}]"

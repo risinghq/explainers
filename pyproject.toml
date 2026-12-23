@@ -5,7 +5,10 @@ description = "Short documentaries built from a ledger of sourced claims and lic
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["pillow>=11"]
+dependencies = [
+    "numpy>=2.5.5",
+    "pillow>=11",
+]
 
 [project.scripts]
 explainers = "explainers.cli:main"
@@ -25,4 +28,4 @@ line-length = 100
 
 [tool.mypy]
 strict = true
-exclude = ["explainers/studio.py"] # runs inside Blender, which brings its own modules
+exclude = ["explainers/stage/"] # runs inside Blender, which brings its own modules

@@ -20,7 +20,7 @@ license = "{license}"
 [[beats]]
 say = "{say}"
 {cite}
-shots = [{{ media = "film", at = 1 }}]
+shots = [{{ media = "film", at = 1 }}, {{ set = "candles", camera = "all", count = {count} }}]
 """
 
 
@@ -30,8 +30,9 @@ def check(
     say: str,
     cite: str = 'claims = ["deaths"]',
     license: str = "public domain",
+    count: int = 0,
 ) -> str:
-    text = EPISODE.format(say=say, cite=cite, license=license)
+    text = EPISODE.format(say=say, cite=cite, license=license, count=count)
     (tmp_path / "episode.toml").write_text(text, encoding="utf-8")
     monkeypatch.setattr(sys, "argv", ["explainers", "check", str(tmp_path)])
     try:
@@ -51,6 +52,13 @@ def test_a_number_the_source_does_not_state_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert "no cited source states 400" in check(tmp_path, monkeypatch, "Hubo 400 muertes.")
+
+
+def test_a_picture_that_counts_must_show_the_sourced_number(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert check(tmp_path, monkeypatch, "Una por cada muerte.", count=381) == ""
+    assert "states 400" in check(tmp_path, monkeypatch, "Una por cada muerte.", count=400)
 
 
 def test_a_line_with_no_source_must_be_marked_as_opinion(

@@ -28,8 +28,8 @@ def previs(episode: Episode) -> Path:
     """The draft frames with each shot's number, so notes can name a shot."""
     shots = json.loads((episode.out / "shots.json").read_text(encoding="utf-8"))
     labels = ",".join(
-        f"drawtext=fontfile='{FONT}':text='{s['name']} {s['camera']}':x=12:y=10:fontsize=22:"
-        f"fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6:"
+        f"drawtext=fontfile='{FONT}':text='{s['name']} {s['set']} {s['camera']}':"
+        f"x=12:y=10:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6:"
         f"enable='between(n,{s['first'] - 1},{s['first'] + s['frames'] - 2})'"
         for s in shots
     )
