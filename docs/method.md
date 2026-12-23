@@ -33,9 +33,11 @@ When sources disagree, say so on screen.
 
 ## 4. Cut it
 
-- Change the picture every one to four seconds. A new camera on the same screen counts.
+- Cut only to a new place or a new film. Inside a set the camera travels from one thing to the next
+  and never cuts.
 - One look for every source, so old film and new film belong together.
-- The camera stands still. Move it once, for the line that matters most.
+- Evidence stays where it was put, so the table fills up as the case grows. Clear it for a new era.
+- Something moves in every shot: a boat, a pencil, a paper sliding in, or a slow push of the camera.
 - Show a number as things that can be counted, and the words as something printed or pressed. Flat
   graphics look clean and belong to no place.
 - On a map, draw the way something travelled. A solid line is a route a source names. A dashed line
@@ -52,6 +54,8 @@ When sources disagree, say so on screen.
   were. Give it a few seconds, its credit, and a subtitle when it is not in Spanish.
 - A report with all rights reserved is a `quotation`: it speaks alone, for 8 seconds at most, with
   the broadcaster's name on it. It is never a background.
+- Show the document itself. A letter, a table or a photograph lies on the table, and the pencil
+  underlines the words the narrator reads.
 - Label archive film with its real place and year. Never let it pass for another event.
 
 ## 5. Learn from it

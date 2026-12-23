@@ -39,6 +39,10 @@ an NVIDIA RTX card if there is one, and the processor if not, which is much slow
 Music is not in this repository, because its licence does not let us hand it on. An episode names
 its track and page. Download it to `~/.cache/explainers/music`.
 
+Films and papers download themselves, but some libraries only answer a browser. Then `explainers`
+prints the name it expects. Download the file from its page and save it in `~/.cache/explainers`
+under that name.
+
 How we choose and tell a story: [docs/method.md](docs/method.md).
 
 The code is MIT. The fonts in [assets](assets) are under the SIL Open Font License. The models
