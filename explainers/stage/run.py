@@ -84,8 +84,9 @@ def settings(scene: bpy.types.Scene, bounces: int, *, draft: bool) -> None:
     cards.refresh_devices()
     for device in cards.devices:
         device.use = device.type == "OPTIX"
-    scene.cycles.device = "GPU"
-    scene.cycles.denoiser = "OPTIX"
+    card = any(device.use for device in cards.devices)
+    scene.cycles.device = "GPU" if card else "CPU"
+    scene.cycles.denoiser = "OPTIX" if card else "OPENIMAGEDENOISE"
 
 
 if __name__ == "__main__":

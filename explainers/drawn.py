@@ -27,7 +27,12 @@ NAMES = (
     ("BOLIVIA", (-67.6, -14.4), 62),
     ("CHILE", (-69.3, -19.6), 50),
 )
-TOWNS = (("Iquitos", -73.25, -3.75), ("Lima", -77.03, -12.05), ("Pucallpa", -74.55, -8.38))
+# Each town's name goes on the side where it stays inside the country.
+TOWNS = (
+    ("Iquitos", (-73.25, -3.75), "right"),
+    ("Lima", (-77.03, -12.05), "right"),
+    ("Pucallpa", (-74.55, -8.38), "left"),
+)
 
 Project = Callable[[float, float], tuple[float, float]]
 
@@ -37,9 +42,9 @@ def title(text: str) -> Image.Image:
     image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     if text:
         mask = Image.new("L", (WIDTH, HEIGHT), 0)
-        font = ImageFont.truetype(FONT, 50)
-        ImageDraw.Draw(mask).text((56, HEIGHT - 66), text, font=font, fill=255, anchor="ld")
-        shade = mask.filter(ImageFilter.GaussianBlur(5)).point(lambda v: min(v * 1.5, 190))
+        font = ImageFont.truetype(FONT, 62)
+        ImageDraw.Draw(mask).text((52, HEIGHT - 56), text, font=font, fill=255, anchor="ld")
+        shade = mask.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(v * 2.6, 235))
         image.paste((8, 8, 10, 255), mask=shade)
         image.paste((*CREAM, 255), mask=worn(mask, len(text)))
     return image
@@ -107,12 +112,13 @@ def printed_map() -> Image.Image:
     for name, (x, y), points in NAMES:
         font = ImageFont.truetype(SERIF, points)
         draw.text(at(x, y), " ".join(name), font=font, fill=INK, anchor="mm")
-    draw.multiline_text(at(-81.2, -14.6), "Océano\nPacífico", font=ImageFont.truetype(ITALIC, 96),
+    draw.multiline_text(at(-81.3, -9.6), "Océano\nPacífico", font=ImageFont.truetype(ITALIC, 96),
                         fill=(84, 96, 92), anchor="mm", align="center")  # fmt: skip
-    for town, x, y in TOWNS:
+    for town, (x, y), side in TOWNS:
         cx, cy = at(x, y)
         draw.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), fill=PAPER, outline=INK, width=5)
-        draw.text((cx + 24, cy), town, font=ImageFont.truetype(SERIF, 58), fill=INK, anchor="lm")
+        edge, anchor = (cx + 24, "lm") if side == "right" else (cx - 24, "rm")
+        draw.text((edge, cy), town, font=ImageFont.truetype(SERIF, 58), fill=INK, anchor=anchor)
     return aged(image)
 
 

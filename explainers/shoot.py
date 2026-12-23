@@ -1,4 +1,4 @@
-"""Run the sets in Blender.BLENDER names the program when it is not on the PATH."""
+"""Run the sets in Blender. BLENDER names the program when it is not on the PATH."""
 
 import hashlib
 import json

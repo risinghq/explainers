@@ -52,7 +52,7 @@ class Music:
     license: str
     file: str
     at: float = 0.0
-    volume: float = 0.5
+    under: float = 12.0  # how far below the narration it sits, in loudness units
 
 
 @dataclass(frozen=True)

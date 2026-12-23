@@ -4,7 +4,7 @@ import math
 import random
 
 import bpy
-from parts import FPS, Camera, Set, add, label, roughen, solid, surface, turned
+from parts import FPS, Camera, Set, add, label, lamp, roughen, solid, surface, turned
 
 SPREAD = 0.038  # metres, the distance the spiral keeps between neighbours
 GOLDEN = math.pi * (3 - math.sqrt(5))
@@ -50,6 +50,8 @@ def build(scene: bpy.types.Scene, _models: object, _out: object, shots: list[dic
         tags[text] = tag = label(scene, text, 0.062)
         tag.location = (0, -edge - 0.13, 0.03)
         tag.rotation_euler.x = math.radians(38)
+        # The flames stand behind the label, so it needs a light of its own.
+        lamp(scene, (0.25, -edge - 0.75, 0.55), tag.location, (1.0, 0.6, 0.3), power=2.5, size=0.2)
 
     def pose(shot: dict, n: int) -> None:
         second = (shot["first"] + n) / FPS
@@ -62,8 +64,8 @@ def build(scene: bpy.types.Scene, _models: object, _out: object, shots: list[dic
     return Set(
         scene,
         {
-            "one": Camera((0.02, -edge - 0.30, 0.10), (0.0, -edge + 0.03, 0.075), 80, 2.8),
-            "all": Camera((0.0, -edge - 1.25, 0.95), (0.0, -0.10, 0.0), 40, 8),
+            "one": Camera((0.02, -edge - 0.30, 0.10), (0.0, -edge + 0.03, 0.075), 80, 4),
+            "all": Camera((0.0, -edge - 1.25, 0.95), (0.0, -0.20, 0.0), 40, 8),
         },
         pose,
         labels={text: [tag, *tag.children] for text, tag in tags.items()},
@@ -94,7 +96,7 @@ def melting() -> bpy.types.Material:
     fade = nodes.new("ShaderNodeMapRange")
     fade.interpolation_type = "SMOOTHERSTEP"
     fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = -0.03, 0.003
-    fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = 0.0, 0.9
+    fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = 0.0, 0.3
     links.new(split.outputs["Z"], fade.inputs["Value"])
     links.new(fade.outputs[0], shader.inputs["Emission Strength"])
     return material
@@ -113,7 +115,7 @@ def burning() -> bpy.types.Material:
         ramp.color_ramp.elements.new(at).color = colour
     links.new(split.outputs["Z"], ramp.inputs[0])
     glow = nodes.new("ShaderNodeEmission")
-    glow.inputs["Strength"].default_value = 26
+    glow.inputs["Strength"].default_value = 9
     links.new(ramp.outputs[0], glow.inputs["Color"])
     links.new(glow.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
     return material

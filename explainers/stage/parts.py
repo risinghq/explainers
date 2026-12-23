@@ -75,7 +75,10 @@ def turned(name: str, outline: list[tuple[float, float]], around: int = 48) -> b
         for i in range(len(outline) - 1)
         for k in range(around)
     ]  # fmt: skip
-    return solid(name, points, faces)
+    mesh = solid(name, points, faces)
+    # Smoothed over a corner, a straight glass wall would bend light like a lens.
+    mesh.set_sharp_from_angle(angle=math.radians(35))
+    return mesh
 
 
 def surface(name: str, colour: Place, rough: float, **inputs: object) -> bpy.types.Material:

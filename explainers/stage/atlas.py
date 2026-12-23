@@ -26,14 +26,14 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         return Vector((x, y, TABLE + 0.001 + relief(x, y, tall)))
 
     # Late sun from one side, so the folds and the pin throw long shadows.
-    lamp(scene, (-0.75, 0.55, TABLE + 0.42), (0, 0, TABLE), (1.0, 0.66, 0.36), power=9, size=0.07)
+    lamp(scene, (-0.75, 0.55, TABLE + 0.42), (0, 0, TABLE), (1.0, 0.66, 0.36), power=15, size=0.07)
     lamp(scene, (0.9, -0.7, TABLE + 0.9), (0, 0, TABLE), (0.35, 0.5, 1.0), power=5, size=0.9)
 
     pinned = next((on(s["spot"]) for s in shots if s["spot"]), None)
-    middle = on((0.46, 0.55))
+    middle = on((0.42, 0.56))
     cameras = {
         "country": Camera(
-            middle + Vector((0.04, -0.36, 0.40)), middle + Vector((0, 0.01, 0)), 45, 5.6
+            middle + Vector((0.04, -0.40, 0.45)), middle + Vector((0, 0.01, 0)), 45, 5.6
         )
     }
     head, tags = None, {}
@@ -45,7 +45,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
     for shot in shots:
         if shot["text"] and shot["text"] not in tags:
             tag = tags[shot["text"]] = label(scene, shot["text"], 0.0085 if shot["spot"] else 0.017)
-            foot = pinned + Vector((-0.014, -0.034, 0)) if shot["spot"] else on((0.42, 0.80))
+            foot = pinned + Vector((0.006, -0.031, 0)) if shot["spot"] else on((0.24, 0.72))
             tag.location = foot + Vector((0, 0, 0.0012))
             tag.rotation_euler.z = math.radians(3 if shot["spot"] else -2)
 

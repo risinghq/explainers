@@ -18,7 +18,8 @@ RINGS, AROUND = 40, 10
 
 def build(scene: bpy.types.Scene, *_: object) -> Set:
     table = surface("bench", (0.02, 0.014, 0.01), 0.35)
-    add(scene, "bench", solid("bench", [(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)],
+    # The bench stops behind the jar, so that light also comes through the water from below.
+    add(scene, "bench", solid("bench", [(-2, -2, 0), (2, -2, 0), (2, 0.07, 0), (-2, 0.07, 0)],
                               [(0, 1, 2, 3)]), table)  # fmt: skip
     r, w = RADIUS, WALL
     glass = clear("jar glass", (0.93, 0.98, 0.95), 1.5)
@@ -27,15 +28,17 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
         (r - 0.004, 0.116), (r - 0.005, 0.118), (r - 0.004 - w, 0.116), (r - 0.004 - w, 0.106),
         (r - w, 0.097), (r - w, 0.007), (r - w - 0.003, 0.004), (0.0001, 0.004),
     ], 96), glass)  # fmt: skip
-    inside = r - w - 0.0002
-    # The water climbs the wall a little.
+    # The water runs into the glass: a gap of air between them would turn the light back.
+    inside = r - w + 0.0003
+    # It climbs the wall a little.
     add(scene, "water", turned("water", [
         (0.0001, 0.0045), (inside - 0.003, 0.0045), (inside, 0.0075), (inside, SURFACE + 0.0014),
         (inside - 0.0012, SURFACE + 0.0003), (inside - 0.004, SURFACE), (0.0001, SURFACE),
-    ], 96), clear("water", (0.86, 0.78, 0.55), 1.33))  # fmt: skip
+    ], 96), clear("water", (0.96, 0.92, 0.80), 1.33))  # fmt: skip
 
-    lamp(scene, (0.0, 0.42, 0.10), (0, 0, 0.05), (1.0, 0.62, 0.28), power=2.6, size=0.34)
-    lamp(scene, (-0.4, -0.1, 0.35), (0, 0, 0.05), (0.4, 0.6, 1.0), power=1.6, size=0.25)
+    backdrop(scene)
+    fill = lamp(scene, (-0.4, -0.1, 0.35), (0, 0, 0.05), (0.4, 0.6, 1.0), power=1.6, size=0.25)
+    fill.visible_transmission = fill.visible_glossy = False
 
     chance = random.Random(7)
     body = skin()
@@ -56,6 +59,30 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
         pose,
         bounces=14,
     )
+
+
+def backdrop(scene: bpy.types.Scene) -> None:
+    """A glowing sheet with no edge in sight: the water bends an edge into a shape of its own."""
+    material = bpy.data.materials.new("backdrop")
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    nodes.clear()
+    ball = nodes.new("ShaderNodeTexGradient")
+    ball.gradient_type = "SPHERICAL"
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], ball.inputs["Vector"])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "EASE"
+    ramp.color_ramp.elements[0].color = (0.010, 0.006, 0.004, 1)
+    ramp.color_ramp.elements[1].color = (1.0, 0.66, 0.30, 1)
+    ramp.color_ramp.elements.new(0.6).color = (0.30, 0.13, 0.04, 1)
+    links.new(ball.outputs["Fac"], ramp.inputs[0])
+    glow = nodes.new("ShaderNodeEmission")
+    glow.inputs["Strength"].default_value = 0.6
+    links.new(ramp.outputs[0], glow.inputs["Color"])
+    links.new(glow.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    corners = [(-4, 0, -4), (4, 0, -4), (4, 0, 4), (-4, 0, 4)]
+    sheet = add(scene, "backdrop", solid("backdrop", corners, [(0, 1, 2, 3)]), material)
+    # The gradient reaches one unit from the middle.
+    sheet.location, sheet.scale = (0.0, 0.6, 0.06), (0.7, 0.7, 0.7)
 
 
 def clear(name: str, colour: tuple[float, float, float], ior: float) -> bpy.types.Material:

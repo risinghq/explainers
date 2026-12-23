@@ -35,8 +35,12 @@ When sources disagree, say so on screen.
 
 - Change the picture every one to four seconds. A new camera on the same screen counts.
 - One look for every source, so old film and new film belong together.
-- The map keeps its place between shots. It never jumps.
-- One accent colour and one typeface. A card carries one number or a few words.
+- The camera stands still. Move it once, for the line that matters most.
+- Show a number as things that can be counted, and the words as something printed or pressed. Flat
+  graphics look clean and belong to no place.
+- Music sits well under the voice. Check the mix by transcribing it: a word the transcript loses is
+  a word a viewer loses.
+- One accent colour. A card carries one number or a few words.
 - Label archive film with its real place and year. Never let it pass for another event.
 
 ## 5. Learn from it

@@ -38,7 +38,7 @@ def received(picture: NDArray[np.uint8], frame: int, *, static: float = 0.0) -> 
 
     y = lowpass(wire, 0.19)
     # The peaking a set adds to look sharp.
-    y = y + 0.75 * (y - lowpass(y, 0.09))
+    y = y + 0.4 * (y - lowpass(y, 0.09))
     i = 2 * lowpass(wire * np.cos(turn), 0.035)
     q = 2 * lowpass(wire * np.sin(turn), 0.03)
     # The heads read colour late, and two lines low.

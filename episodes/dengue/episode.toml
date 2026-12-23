@@ -39,8 +39,8 @@ at = 19.4
 say = "Tampa, 1945. Este chico revisa el jardín de una vecina."
 claims = ["tampa"]
 shots = [
-  { media = "tampa", at = 545, text = "TAMPA, 1945", camera = "room" },
-  { media = "tampa", at = 558, camera = "screen" },
+  { media = "tampa", at = 545, camera = "room" },
+  { media = "tampa", at = 558, text = "TAMPA, 1945", camera = "screen" },
 ]
 
 [[beats]]

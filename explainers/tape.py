@@ -14,8 +14,9 @@ from explainers import drawn
 from explainers.broadcast import received
 from explainers.drawn import HEIGHT, WIDTH
 from explainers.episode import FPS, Beat, Episode, Shot
-from explainers.media import cache, download, duration, ffmpeg
+from explainers.media import cache, download, duration, ffmpeg, loudness
 
+SPEECH = -16.0  # LUFS
 STATIC = 4  # frames of static when the television goes from film to a card
 
 
@@ -125,15 +126,19 @@ def mix(
     if not track.exists():
         raise SystemExit(f"download {music.title!r} from {music.page} to {track}")
     total = sum(map(sum, counts)) / FPS
+    speech = ("-f", "concat", "-i", listing)
+    tune = ("-ss", music.at, "-t", total, "-i", track)
+    # Voices and tracks arrive at any level, so each is brought to its own from what it measures.
+    raise_speech = SPEECH - loudness(*speech)
+    raise_tune = SPEECH - music.under - loudness(*tune)
     graph = (
-        "[0:a]asplit[said][key];"
-        f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={music.volume},"
+        f"[0:a]volume={raise_speech:.2f}dB,asplit[said][key];"
+        f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={raise_tune:.2f}dB,"
         f"afade=in:d=0.6,afade=out:st={total - 0.9}:d=0.9[tune];"
         "[tune][key]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=500[under];"
-        "[said][under]amix=inputs=2:normalize=0[mix]"
+        "[said][under]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0[mix]"
     )
-    ffmpeg("-f", "concat", "-i", listing, "-ss", music.at, "-t", total, "-i", track,
-           "-filter_complex", graph, "-map", "[mix]", "-t", total, target)  # fmt: skip
+    ffmpeg(*speech, *tune, "-filter_complex", graph, "-map", "[mix]", "-t", total, target)
 
 
 def beat_sound(
