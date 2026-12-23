@@ -1,0 +1,71 @@
+"""An episode file: its claims, its footage and its beats."""
+
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Claim:
+    title: str
+    url: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class Footage:
+    title: str
+    page: str
+    file: str
+    license: str
+
+
+@dataclass(frozen=True)
+class Shot:
+    """Footage from a second of its source, or a black card when `media` is empty."""
+
+    media: str = ""
+    at: float = 0.0
+    text: str = ""
+    weight: float = 1.0
+
+
+@dataclass(frozen=True)
+class Beat:
+    say: str
+    shots: tuple[Shot, ...]
+    claims: tuple[str, ...] = ()
+    opinion: bool = False
+    hold: float = 0.35
+
+
+@dataclass(frozen=True)
+class Episode:
+    folder: Path
+    question: str
+    voice: str
+    claims: dict[str, Claim]
+    media: dict[str, Footage]
+    beats: tuple[Beat, ...]
+
+
+def load(folder: Path) -> Episode:
+    raw = tomllib.loads((folder / "episode.toml").read_text(encoding="utf-8"))
+    beats = tuple(
+        Beat(
+            say=b["say"],
+            shots=tuple(Shot(**s) for s in b["shots"]),
+            claims=tuple(b.get("claims", ())),
+            opinion=b.get("opinion", False),
+            hold=b.get("hold", 0.35),
+        )
+        for b in raw["beats"]
+    )
+    return Episode(
+        folder=folder,
+        question=raw["question"],
+        voice=raw["voice"],
+        claims={k: Claim(**v) for k, v in raw["claims"].items()},
+        media={k: Footage(**v) for k, v in raw["media"].items()},
+        beats=beats,
+    )

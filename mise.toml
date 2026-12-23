@@ -1,0 +1,27 @@
+[settings.python]
+uv_venv_auto = true
+
+[tools]
+python = "3.15.3"
+uv = "0.13.14"
+
+[tasks.install]
+description = "Install the dependencies from the lockfile"
+alias = "i"
+run = "uv sync --locked"
+
+[tasks.fix]
+description = "Format and lint-fix the code"
+alias = "f"
+run = ["uv run ruff format .", "uv run ruff check . --fix"]
+
+[tasks.check]
+description = "Every check CI runs: lint, format, types, tests and the episode ledgers"
+alias = "c"
+run = [
+    "uv run ruff check . --no-fix",
+    "uv run ruff format --check .",
+    "uv run mypy .",
+    "uv run pytest -q",
+    "uv run explainers check episodes/dengue",
+]

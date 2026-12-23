@@ -1,0 +1,27 @@
+[project]
+name = "explainers"
+version = "0.0.1"
+description = "Short documentaries built from a ledger of sourced claims and licensed footage"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["edge-tts>=7", "pillow>=11"]
+
+[project.scripts]
+explainers = "explainers.cli:main"
+
+[dependency-groups]
+dev = ["mypy", "pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+strict = true
