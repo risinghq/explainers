@@ -10,7 +10,8 @@ from mathutils import Vector
 from parts import FPS, Camera, Set, add, bring, label, lamp, roughen, solid, surface
 
 FIRST = 0.4  # seconds into the shot when the first pin lands
-SIZES = {"boats": 0.046, "houses": 0.026}
+# How long each thing is, and how far apart the rows stand, in lengths.
+SIZES = {"boats": (0.046, 1.25), "houses": (0.026, 1.85)}
 
 
 def build(scene: bpy.types.Scene, models: Path, _out: Path, shots: list[dict]) -> Set:
@@ -18,13 +19,14 @@ def build(scene: bpy.types.Scene, models: Path, _out: Path, shots: list[dict]) -
     bring(scene, models, "wooden_table_02")[0].scale = (1.5, 1.2, 1)
     paper = surface("folded", (0.74, 0.68, 0.55), 0.85)
     roughen(paper, 90, 0.0002)
-    size, chance = SIZES[kind], random.Random(count)
+    (size, gap), chance = SIZES[kind], random.Random(count)
     thing = boat(size) if kind == "boats" else house(size)
     thing.materials.append(paper)
+    thing.materials.append(surface("roof", (0.13, 0.17, 0.22), 0.8))
     top = max(v.co.z for v in thing.vertices)
     wide = math.ceil(math.sqrt(count * 2))
     deep = math.ceil(count / wide)
-    across, back = size * 1.35, size * 1.25
+    across, back = size * 1.35, size * gap
     tops = []
     for k in range(count):
         x = (k % wide - (wide - 1) / 2) * across + chance.uniform(-0.1, 0.1) * size
@@ -84,6 +86,7 @@ def boat(size: float) -> bpy.types.Mesh:
 
 
 def house(size: float) -> bpy.types.Mesh:
+    """Its gable faces the viewer and its roof is of darker paper, or from above it is a box."""
     x, y, wall, ridge = size * 0.42, size * 0.34, size * 0.5, size * 0.88
     eave, drop = size * 0.09, size * 0.08
     points = [
@@ -98,4 +101,7 @@ def house(size: float) -> bpy.types.Mesh:
         (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 9, 5), (3, 0, 4, 8, 7),
         (10, 11, 15, 14), (12, 13, 14, 15),
     ]  # fmt: skip
-    return solid("house", points, faces, smooth=False)
+    mesh = solid("house", [(-y, x, z) for x, y, z in points], faces, smooth=False)
+    for roof in mesh.polygons[-2:]:
+        roof.material_index = 1
+    return mesh

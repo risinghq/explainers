@@ -54,10 +54,10 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
 
     middle, drop = on((0.5, 0.5)), reading(4.6 / DAYS)
     cameras = {
-        "form": Camera(middle + Vector((0.02, -0.33, 0.37)), middle, 44, 5.6),
-        "signs": Camera(drop + Vector((0.072, -0.17, 0.20)), drop + Vector((0.060, 0.030, 0)),
-                        44, 14),
-        "line": Camera(drop + Vector((0.035, -0.17, 0.15)), drop + Vector((0.012, 0.012, 0)),
+        "form": Camera(middle + Vector((0.02, -0.33, 0.37)), middle, 40, 5.6),
+        "signs": Camera(drop + Vector((0.072, -0.17, 0.20)), drop + Vector((0.060, 0.036, 0)),
+                        42, 14),
+        "line": Camera(drop + Vector((0.035, -0.17, 0.18)), drop + Vector((0.012, 0.034, 0)),
                        44, 5.6),
     }  # fmt: skip
 
