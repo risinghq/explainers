@@ -38,15 +38,17 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
             frames = counts[b][s]
             if shot.clear:
                 tables[shot.set] = Table()
+            table = tables.setdefault(shot.set, Table())
+            slides = bool(shot.paper) and shot.paper not in table.papers
             shots.append({
                 "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
                 "push": shot.push, "first": first, "frames": frames, "text": shot.text,
                 "count": shot.count, "marked": shot.marked, "level": shot.level, "still": still,
-                # What a shot adds waits until the camera is nearly there.
-                "wait": min(0.9 if moves else 0.25, 0.35 * frames / FPS),
+                # What a shot adds waits until the camera is nearly there and its paper lies still.
+                "wait": min(0.9 if moves or slides else 0.25, 0.35 * frames / FPS),
                 "switch": stays and shot.set == "tv" and before is not None
                           and bool(before.media) != bool(shot.media),
-                **added(episode, tables.setdefault(shot.set, Table()), shot),
+                **added(episode, table, shot),
             })  # fmt: skip
             first += frames
             before = shot
