@@ -33,7 +33,7 @@ def problems(episode: Episode) -> list[str]:
         ]
         cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
         support = numbers(" ".join(f"{c.title} {c.quote}" for c in cited))
-        counted = [str(s.count) for s in beat.shots if s.count]
+        counted = [str(n) for s in beat.shots for n in (s.count, len(s.free)) if n]
         shown = " ; ".join([beat.say, *(s.text for s in beat.shots), *counted])
         found += [f"{where}: no cited source states {n}" for n in sorted(numbers(shown) - support)]
     return found

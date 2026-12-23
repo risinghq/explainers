@@ -31,7 +31,7 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
     # The water runs into the glass: a gap of air between them would turn the light back.
     inside = r - w + 0.0003
     # It climbs the wall a little.
-    add(scene, "water", turned("water", [
+    water = add(scene, "water", turned("water", [
         (0.0001, 0.0045), (inside - 0.003, 0.0045), (inside, 0.0075), (inside, SURFACE + 0.0014),
         (inside - 0.0012, SURFACE + 0.0003), (inside - 0.004, SURFACE), (0.0001, SURFACE),
     ], 96), clear("water", (0.96, 0.92, 0.80), 1.33))  # fmt: skip
@@ -43,9 +43,23 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
     chance = random.Random(7)
     body = skin()
     larvae = [Larva(scene, chance, body, k) for k in range(26)]
-    crumbs(scene, chance)
+    adrift = crumbs(scene, chance)
+    laid = eggs(scene)
+    still = [c for v in water.data.vertices for c in v.co]
 
     def pose(shot: dict, n: int) -> None:
+        """A shot that gives the water a level shows the eggs, before anything hatches."""
+        level = shot["level"]
+        for thing in (*adrift, *(larva.body for larva in larvae)):
+            thing.hide_render = bool(level)
+        laid.hide_render = not level
+        start, end = level or (1.0, 1.0)
+        rise = (start + (end - start) * n / max(shot["frames"] - 1, 1) - 1) * SURFACE
+        # The rings of its foot stay on the bottom.
+        water.data.vertices.foreach_set("co", [
+            c + rise if k % 3 == 2 and c > 0.01 else c for k, c in enumerate(still)
+        ])  # fmt: skip
+        water.data.update()
         second = (shot["first"] + n) / FPS
         for larva in larvae:
             larva.move(second)
@@ -55,6 +69,7 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
         {
             "jar": Camera((0.03, -0.30, 0.085), (0, 0, 0.058), 60, 5.6),
             "larvae": Camera((0.004, -0.125, 0.066), (0.002, -0.012, 0.0755), 70, 11),
+            "eggs": Camera((0.012, -0.118, 0.094), (0.001, -0.0395, 0.0855), 80, 11),
         },
         pose,
         bounces=14,
@@ -161,7 +176,7 @@ class Larva:
         along = self.mesh.attributes.new("along", "FLOAT", "POINT")
         values = [i / (RINGS - 1) for i in range(RINGS) for _ in range(AROUND)]
         along.data.foreach_set("value", values + [0.4] * (3 * len(self.hairs)))
-        add(scene, "larva", self.mesh, body)
+        self.body = add(scene, "larva", self.mesh, body)
 
     def move(self, second: float) -> None:
         self.mesh.vertices.foreach_set("co", [c for p in self.points(second) for c in p])
@@ -198,9 +213,39 @@ class Larva:
         return points
 
 
-def crumbs(scene: bpy.types.Scene, chance: random.Random) -> None:
-    """Bits of leaf and dirt, on the bottom and adrift."""
+def eggs(scene: bpy.types.Scene) -> bpy.types.Object:
+    """Stuck to the inside of the glass, a little above the water."""
+    chance = random.Random(5)
+    points, faces = [], []
+    rings, around, long, thick = 9, 8, 0.00048, 0.00015
+    for _ in range(46):
+        turn = -math.pi / 2 + chance.gauss(0.02, 0.13)
+        out = Vector((math.cos(turn), math.sin(turn), 0))
+        middle = out * (RADIUS - WALL - thick) + Vector(
+            (0, 0, SURFACE + min(max(chance.gauss(0.0050, 0.0016), 0.0022), 0.0090))
+        )
+        side, lean = out.cross(Vector((0, 0, 1))), chance.uniform(0, math.pi)
+        along = side * math.cos(lean) + Vector((0, 0, math.sin(lean)))
+        across, first = along.cross(out), len(points)
+        for i in range(rings):
+            bow = math.pi * (0.03 + 0.94 * i / (rings - 1))
+            for k in range(around):
+                a = 2 * math.pi * k / around
+                ring = (across * math.cos(a) + out * math.sin(a)) * thick * math.sin(bow)
+                points.append(middle + along * long * math.cos(bow) + ring)
+        faces += [
+            (first + i * around + k, first + i * around + (k + 1) % around,
+             first + (i + 1) * around + (k + 1) % around, first + (i + 1) * around + k)
+            for i in range(rings - 1) for k in range(around)
+        ]  # fmt: skip
+    shell = surface("egg", (0.012, 0.009, 0.007), 0.3)
+    return add(scene, "eggs", solid("eggs", points, faces), shell)
+
+
+def crumbs(scene: bpy.types.Scene, chance: random.Random) -> list[bpy.types.Object]:
+    """Bits of leaf and dirt, on the bottom and adrift. Returns those adrift."""
     dirt = surface("dirt", (0.05, 0.03, 0.012), 0.9)
+    adrift = []
     for k in range(260):
         far, turn = 0.036 * math.sqrt(chance.random()), chance.uniform(0, 2 * math.pi)
         high = 0.0052 if k < 200 else chance.uniform(0.01, SURFACE - 0.004)
@@ -211,4 +256,8 @@ def crumbs(scene: bpy.types.Scene, chance: random.Random) -> None:
              high + chance.uniform(0, size))
             for _ in range(4)
         ]  # fmt: skip
-        add(scene, "crumb", solid("crumb", corners, [(0, 1, 2), (0, 2, 3), (0, 1, 3)]), dirt)
+        bit = solid("crumb", corners, [(0, 1, 2), (0, 2, 3), (0, 1, 3)])
+        crumb = add(scene, "crumb", bit, dirt)
+        if k >= 200:
+            adrift.append(crumb)
+    return adrift

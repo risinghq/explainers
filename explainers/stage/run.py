@@ -16,11 +16,19 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import atlas  # noqa: E402
 import candles  # noqa: E402
+import chart  # noqa: E402
 import jar  # noqa: E402
 import television  # noqa: E402
 from parts import Set, aim  # noqa: E402
 
-SETS = {"tv": television, "map": atlas, "jar": jar, "candles": candles}
+SETS = {
+    "tv": television,
+    "map": atlas,
+    "continent": atlas,
+    "jar": jar,
+    "candles": candles,
+    "chart": chart,
+}
 
 
 def main() -> None:

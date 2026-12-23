@@ -1,4 +1,4 @@
-"""A printed map on a wooden table, a pin that lands on a place, and label tape."""
+"""A printed map on a wooden table, pins that land on it, and label tape."""
 
 import math
 import random
@@ -11,11 +11,23 @@ from parts import FPS, Camera, Set, add, bring, label, lamp, solid, surface, tur
 TABLE = 0.799
 WIDE = 0.42
 LANDS = 0.55  # seconds into the shot
+RED, WHITE = (0.62, 0.02, 0.015), (0.80, 0.76, 0.66)
+# Where a camera looks, as shares of the sheet, where it stands from there, its lens, and where
+# its label lies and how tall that is.
+VIEWS = {
+    "country": ((0.42, 0.56), (0.04, -0.40, 0.45), 45, (0.24, 0.72), 0.017),
+    "whole": ((0.53, 0.50), (0.03, -0.42, 0.56), 46, (0.27, 0.68), 0.017),
+    "north": ((0.27, 0.15), (0.03, -0.24, 0.26), 45, (0.25, 0.205), 0.011),
+    "border": ((0.215, 0.215), (0.03, -0.20, 0.17), 48, (0.20, 0.27), 0.0085),
+    "caribbean": ((0.565, 0.305), (0.03, -0.18, 0.15), 48, (0.56, 0.36), 0.0085),
+    "middle": ((0.37, 0.33), (0.03, -0.18, 0.15), 48, (0.31, 0.385), 0.0085),
+    "amazon": ((0.80, 0.475), (0.03, -0.20, 0.14), 48, (0.79, 0.525), 0.0085),
+}
 
 
 def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) -> Set:
     bring(scene, models, "wooden_table_02")[0].scale = (1.5, 1.2, 1)
-    picture = bpy.data.images.load(str(out / "map.png"))
+    picture = bpy.data.images.load(str(out / f"{shots[0]['set']}.png"))
     tall = WIDE * picture.size[1] / picture.size[0]
     chart = add(scene, "map", folded(tall), printed(picture))
     chart.location.z = TABLE + 0.001
@@ -29,38 +41,65 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
     lamp(scene, (-0.75, 0.55, TABLE + 0.42), (0, 0, TABLE), (1.0, 0.66, 0.36), power=15, size=0.07)
     lamp(scene, (0.9, -0.7, TABLE + 0.9), (0, 0, TABLE), (0.35, 0.5, 1.0), power=5, size=0.9)
 
-    pinned = next((on(s["spot"]) for s in shots if s["spot"]), None)
-    middle = on((0.42, 0.56))
     cameras = {
-        "country": Camera(
-            middle + Vector((0.04, -0.40, 0.45)), middle + Vector((0, 0.01, 0)), 45, 5.6
-        )
+        name: Camera(on(spot) + Vector(eye), on(spot) + Vector((0, 0.01, 0)), lens, 5.6)
+        for name, (spot, eye, lens, _, _) in VIEWS.items()
     }
-    head, tags = None, {}
-    if pinned:
-        head = pin(scene)
-        cameras["place"] = Camera(
-            pinned + Vector((0.03, -0.165, 0.10)), pinned + Vector((0.004, -0.008, 0.008)), 58, 5.6
-        )
+    heads = {}
+    for shot in shots:
+        for where, red, _ in stuck(shot):
+            if (where, red) not in heads:
+                heads[where, red] = pin(scene, RED if red else WHITE)
+    tags = {}
     for shot in shots:
         if shot["text"] and shot["text"] not in tags:
-            tag = tags[shot["text"]] = label(scene, shot["text"], 0.0085 if shot["spot"] else 0.017)
-            foot = pinned + Vector((0.006, -0.031, 0)) if shot["spot"] else on((0.24, 0.72))
-            tag.location = foot + Vector((0, 0, 0.0012))
+            foot, height = (0, 0), 0.0085
+            if not shot["spot"]:
+                *_, foot, height = VIEWS[shot["camera"]]
+            tag = tags[shot["text"]] = label(scene, shot["text"], height)
+            place = on(shot["spot"]) + Vector((0.006, -0.031, 0)) if shot["spot"] else on(foot)
+            # Stiff tape rests on the highest fold under it.
+            under = [relief(place.x + v.co.x, place.y + v.co.y, tall) for v in tag.data.vertices]
+            tag.location = (place.x, place.y, TABLE + 0.0014 + max(under))
             tag.rotation_euler.z = math.radians(3 if shot["spot"] else -2)
 
     def pose(shot: dict, n: int) -> None:
-        if not head:
-            return
-        head.hide_render = not shot["spot"]
-        late = n / FPS - LANDS
-        lean = Vector((0.22, 0.10, 1)).normalized()
-        high = 0.16 * min(late / 0.14, 0.0) ** 2 if late < 0 else 0.0
-        shake = 0.05 * math.exp(-late * 9) * math.sin(late * 55) if late > 0 else 0.0
-        head.location = pinned + lean * high
-        head.rotation_euler = (lean + Vector((shake, 0, 0))).to_track_quat("Z", "Y").to_euler()
+        if shot["spot"]:
+            foot = on(shot["spot"])
+            cameras["place"] = Camera(
+                foot + Vector((0.03, -0.165, 0.10)), foot + Vector((0.004, -0.008, 0.008)), 58, 5.6
+            )
+        for head in heads.values():
+            for part in (head, *head.children):
+                part.hide_render = True
+        pins = stuck(shot)
+        landing = [where for where, _, lands in pins if lands]
+        # Many pins land one after another, and the last is in before the shot ends.
+        apart = (shot["frames"] / FPS * 0.7 - LANDS) / max(len(landing) - 1, 1)
+        for where, red, lands in pins:
+            late = n / FPS - LANDS - apart * landing.index(where) if lands else math.inf
+            heads[where, red].scale = [1.0 if shot["camera"] in ("place", "whole") else 0.62] * 3
+            stick(heads[where, red], on(where), late)
 
     return Set(scene, cameras, pose, labels={t: [tag, *tag.children] for t, tag in tags.items()})
+
+
+def stuck(shot: dict) -> list[tuple[tuple[float, float], bool, bool]]:
+    """Each pin in the shot: where, whether it is red, and whether it lands or already stood."""
+    if shot["set"] == "continent":
+        return [(tuple(p["spot"]), p["red"], p["lands"]) for p in shot["pins"]]
+    return [(tuple(shot["spot"]), True, True)] if shot["spot"] else []
+
+
+def stick(head: bpy.types.Object, foot: Vector, late: float) -> None:
+    """The pin, `late` seconds after it lands."""
+    lean = Vector((0.22, 0.10, 1)).normalized()
+    high = 0.16 * (late / 0.14) ** 2 if late < 0 else 0.0
+    shake = 0.05 * math.exp(-late * 9) * math.sin(late * 55) if 0 < late < 2 else 0.0
+    for part in (head, *head.children):
+        part.hide_render = high > 1
+    head.location = foot + lean * high
+    head.rotation_euler = (lean + Vector((shake, 0, 0))).to_track_quat("Z", "Y").to_euler()
 
 
 def relief(x: float, y: float, tall: float) -> float:
@@ -106,12 +145,12 @@ def printed(picture: bpy.types.Image) -> bpy.types.Material:
     return material
 
 
-def pin(scene: bpy.types.Scene) -> bpy.types.Object:
+def pin(scene: bpy.types.Scene, colour: tuple[float, float, float]) -> bpy.types.Object:
     """Its point is at the origin."""
     steps = [math.pi * k / 16 for k in range(17)]
     ball = [(max(0.0036 * math.sin(a), 0.0001), 0.0215 - 0.0036 * math.cos(a)) for a in steps]
-    red = surface("pin", (0.62, 0.02, 0.015), 0.16, coat_weight=0.6)
-    head = add(scene, "pin", turned("pin", ball, 32), red)
+    plastic = surface("pin", colour, 0.16, coat_weight=0.6)
+    head = add(scene, "pin", turned("pin", ball, 32), plastic)
     steel = surface("steel", (0.7, 0.7, 0.72), 0.22, metallic=1.0)
     needle = turned("needle", [(0.00005, -0.001), (0.0004, 0.003), (0.0004, 0.019)], 12)
     add(scene, "needle", needle, steel).parent = head

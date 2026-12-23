@@ -22,6 +22,147 @@ title = "Notes from the Field: Dengue Outbreak, Peru, 2023, MMWR"
 url = "https://www.cdc.gov/mmwr/volumes/73/wr/mm7304a4.htm"
 quote = "In the first 30 weeks of the year, 222,620 cases (exceeding the previous 5-year average by a factor of approximately 10) and 381 dengue-associated deaths were reported."
 
+[claims.inspection]
+title = "Aedes aegypti control, US Public Health Service, 1945"
+url = "https://archive.org/details/AedesAegyptiControl"
+quote = "It describes the habitat and life cycle of Aedes aegypti mosquito, the inspector's work, his equipment, inspections, report, and follow-up of the report"
+
+[claims.pact]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "launched by the Pan American Health Organization (PAHO) in 1947"
+
+[claims.free]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "By mid-1962, PAHO had certified 15 countries of the Americas as Aedes aegypti free: Belize, Bolivia, Brazil, Costa Rica, Chile, Ecuador, El Salvador, Guatemala, French Guiana, Honduras, Nicaragua, Panama (including the Canal Zone), Paraguay, Peru, and Uruguay."
+
+[claims.border]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "In 1956, for example, when Mexico ran the risk of being reinfested by Aedes aegypti, the country’s Secretary of Health, Ignacio Morones Prieto, proposed to the U.S. Surgeon General, Leonard A. Scheele (1948-1956), that the two countries organize simultaneous campaigns against the mosquito along their shared border and in Gulf of Mexico ports. But Scheele skirted the issue."
+
+[claims.late]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "initial program work, begun in February 1964"
+
+[claims.outside]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "the U.S. program did nothing to identify or eliminate mosquito breeding grounds inside of private residences"
+
+[claims.doors]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "Citizens there, unlike their peers in other countries of the Americas, would not open their homes to health agents."
+
+[claims.brazil]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "Threat turned into reality in 1967, when Brazil informed PAHO that its territory had been reinfested by Aedes aegypti, eradicated in 1958. The mosquito had been found in Belém"
+
+[claims.closed]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "In May 1969, Surgeon General William H. Stewart advised PAHO that the U.S. Eradication Program would be closed"
+
+[claims.five]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "reinfestations in at least five countries of the Americas where Aedes aegypti had been successfully eradicated: Panama, Honduras, El Salvador, Mexico, and Brazil"
+
+[claims.suspended]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "Jamaica, Haiti, the Dominican Republic, and Martinique had suspended their eradication programs"
+
+[claims.resistant]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "first in Trinidad and later in Puerto Rico - that the new invaders appeared to be resistant to DDT, dieldrin, and other insecticides"
+
+[claims.wall]
+title = "Life Cycle of Aedes Mosquitoes, CDC"
+url = "https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html"
+quote = "lay eggs on the inner walls of containers with water, above the waterline"
+
+[claims.dry]
+title = "Life Cycle of Aedes Mosquitoes, CDC"
+url = "https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html"
+quote = "Eggs can survive drying out for up to 8 months."
+
+[claims.week]
+title = "Life Cycle of Aedes Mosquitoes, CDC"
+url = "https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html"
+quote = "A mosquito egg takes 7–10 days to develop into an adult mosquito."
+
+[claims.river]
+title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
+url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
+quote = "only accessible by airplane or river travel"
+
+[claims.surveyed]
+title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
+url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
+quote = "In February, May, August, and October of 2013 we surveyed"
+
+[claims.barges]
+title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
+url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
+quote = "Of the 32 individual barges sampled, adult Ae. aegypti were found in 23 barges"
+
+[claims.puddles]
+title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
+url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
+quote = "were produced in puddles formed in cargo holds"
+
+[claims.trip]
+title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
+url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
+quote = "with an average path distance of 570 km per trip"
+
+[claims.houses]
+title = "Dengue Epidemic -- Peru, 1990, MMWR"
+url = "https://www.cdc.gov/mmwr/preview/mmwrhtml/00001924.htm"
+quote = "the percentage of houses inspected that had larval Ae. aegypti) of 10%; by 1988, the index had increased to 26%."
+
+[claims.epidemic]
+title = "Dengue Epidemic -- Peru, 1990, MMWR"
+url = "https://www.cdc.gov/mmwr/preview/mmwrhtml/00001924.htm"
+quote = "an estimated 76,000 persons in Iquitos may have experienced a dengue-like illness"
+
+[claims.piura]
+title = "Notes from the Field: Dengue Outbreak, Peru, 2023, MMWR"
+url = "https://www.cdc.gov/mmwr/volumes/73/wr/mm7304a4.htm"
+quote = "affected by extreme rainfall in early March 2023 related to Cyclone Yaku"
+
+[claims.lima]
+title = "Notes from the Field: Dengue Outbreak, Peru, 2023, MMWR"
+url = "https://www.cdc.gov/mmwr/volumes/73/wr/mm7304a4.htm"
+quote = "including in neighborhoods that have not historically reported dengue cases"
+
+[claims.critical]
+title = "Clinical Features of Dengue, CDC"
+url = "https://www.cdc.gov/dengue/hcp/clinical-signs/index.html"
+quote = "The critical phase of dengue begins at defervescence and typically lasts 24–48 hours."
+
+[claims.signs]
+title = "Symptoms of Dengue and Testing, CDC"
+url = "https://www.cdc.gov/dengue/signs-symptoms/index.html"
+quote = "Immediately go to a local clinic or emergency room if you or a family member has any of the following warning signs"
+
+[claims.scrub]
+title = "Preventing Mosquito Bites, CDC"
+url = "https://www.cdc.gov/mosquitoes/prevention/index.html"
+quote = "Once a week, empty and scrub, turn over, cover, or throw out items that hold water"
+
+[media.inspector]
+title = "Aedes aegypti control (1945)"
+page = "https://archive.org/details/AedesAegyptiControl"
+file = "https://archive.org/download/AedesAegyptiControl/hmdvid-9000303A.mp4"
+license = "public domain"
+
 [media.tampa]
 title = "It's Up To You: Dengue-Yellow Fever Control (1945)"
 page = "https://archive.org/details/ItsUpToYouDengue-yellowFeverControl1945"
@@ -97,4 +238,331 @@ hold = 1.2
 shots = [
   { media = "tampa", at = 970, text = "TAMPA, 1945", camera = "tight" },
   { text = "¿QUIÉN LO\nDEJÓ VOLVER?", camera = "screen", push = 0.1, weight = 1.7 },
+]
+
+[[beats]]
+chapter = true
+say = "Esa película la hizo el gobierno de Estados Unidos. Y tiene final feliz."
+claims = ["tampa"]
+shots = [
+  { media = "tampa", at = 5, camera = "room" },
+  { media = "tampa", at = 1010, camera = "side", weight = 0.8 },
+]
+
+[[beats]]
+say = "A la familia que cumplía le pegaban un cartel en la ventana: aquí no se cría el mosquito del dengue."
+claims = ["tampa"]
+hold = 0.4
+shots = [
+  { media = "tampa", at = 493, camera = "screen" },
+  { media = "tampa", at = 635, camera = "tight" },
+  { media = "tampa", at = 727, camera = "screen", text = "TAMPA, 1945" },
+]
+
+[[beats]]
+say = "En 1947, los países de América se propusieron lo mismo: eliminarlo, país por país."
+claims = ["pact"]
+hold = 0.3
+shots = [
+  { media = "inspector", at = 53, camera = "room", weight = 0.8 },
+  { set = "continent", camera = "whole", text = "1947" },
+]
+
+[[beats]]
+say = "El método era simple, y pesado. Un inspector toca la puerta, entra, y busca agua."
+claims = ["inspection"]
+shots = [
+  { media = "inspector", at = 280, camera = "side", text = "EE. UU., 1945" },
+  { media = "inspector", at = 305, camera = "screen" },
+  { media = "inspector", at = 314, camera = "tight" },
+]
+
+[[beats]]
+say = "Florero por florero. Barril por barril. Casa por casa."
+claims = ["inspection"]
+hold = 0.3
+shots = [
+  { media = "inspector", at = 333, camera = "screen" },
+  { media = "inspector", at = 398, camera = "side" },
+  { media = "inspector", at = 541, camera = "room" },
+]
+
+[[beats]]
+say = "Y funcionó. A mediados de 1962, 15 países tenían certificado: libres del mosquito. El Perú, entre ellos."
+claims = ["free"]
+hold = 0.4
+shots = [
+  { media = "tampa", at = 885, camera = "tight", weight = 0.45 },
+  { set = "continent", camera = "whole", text = "1962: 15 PAÍSES", weight = 1.6, free = [
+    "Paraguay", "Uruguay", "Chile", "Bolivia", "Brasil", "Ecuador", "Guayana Francesa", "Panamá",
+    "Costa Rica", "Nicaragua", "Honduras", "El Salvador", "Guatemala", "Belice", "Perú",
+  ] },
+  { set = "continent", camera = "whole", weight = 0.7 },
+]
+
+[[beats]]
+say = "Ahora busca a Estados Unidos, el país de la película. No está."
+claims = ["free", "tampa"]
+hold = 0.5
+shots = [{ set = "continent", camera = "north", text = "SIN CERTIFICADO" }]
+
+[[beats]]
+say = "México le había propuesto atacar al mosquito juntos, a los dos lados de la frontera. Fue en 1956. El jefe de salud estadounidense esquivó el tema."
+claims = ["border"]
+hold = 0.3
+shots = [
+  { set = "continent", camera = "border" },
+  { media = "tampa", at = 189, camera = "side" },
+  { media = "tampa", at = 206, camera = "tight" },
+]
+
+[[beats]]
+say = "Su programa recién empezó en febrero de 1964. Y no revisaba dentro de las casas."
+claims = ["late", "outside"]
+shots = [
+  { text = "1964", camera = "screen", weight = 0.7 },
+  { media = "inspector", at = 594, camera = "side" },
+  { media = "inspector", at = 615, camera = "room" },
+]
+
+[[beats]]
+say = "La gente no quería abrirle la puerta a un inspector."
+claims = ["doors"]
+hold = 0.3
+shots = [{ media = "inspector", at = 684, camera = "tight" }]
+
+[[beats]]
+say = "En la película, todos abren. En la vida real, no."
+claims = ["doors", "inspection"]
+hold = 0.4
+shots = [
+  { media = "inspector", at = 553, camera = "screen" },
+  { media = "inspector", at = 626, camera = "screen" },
+]
+
+[[beats]]
+chapter = true
+say = "En 1967, el mosquito volvió a Brasil. Lo encontraron en Belém, a la entrada del Amazonas."
+claims = ["brazil"]
+hold = 0.4
+shots = [
+  { media = "inspector", at = 152, camera = "tight", weight = 0.7 },
+  { set = "continent", camera = "amazon", text = "BELÉM, 1967", back = ["Brasil"] },
+]
+
+[[beats]]
+say = "En 1969, Estados Unidos avisó que cerraba su programa."
+claims = ["closed"]
+shots = [
+  { media = "tampa", at = 1004, camera = "side" },
+  { text = "1969:\nCERRADO", camera = "screen" },
+]
+
+[[beats]]
+say = "Para entonces, el mosquito ya había vuelto a por lo menos cinco países que lo habían eliminado."
+claims = ["five"]
+hold = 0.5
+shots = [
+  { set = "continent", camera = "middle", weight = 1.3, back = [
+    "México", "El Salvador", "Honduras", "Panamá",
+  ] },
+  { set = "continent", camera = "whole" },
+]
+
+[[beats]]
+say = "Sería cómodo dejarlo ahí, y echarle la culpa a uno solo. Pero no fue el único."
+opinion = true
+shots = [
+  { media = "tampa", at = 1021, camera = "screen" },
+  { media = "tampa", at = 1015, camera = "tight" },
+]
+
+[[beats]]
+say = "Jamaica, Haití, República Dominicana y Martinica habían suspendido sus campañas."
+claims = ["suspended"]
+shots = [{ set = "continent", camera = "caribbean" }]
+
+[[beats]]
+say = "Y en Trinidad y en Puerto Rico aparecieron mosquitos que resistían el insecticida."
+claims = ["resistant"]
+hold = 0.3
+shots = [
+  { media = "inspector", at = 899, camera = "side" },
+  { media = "inspector", at = 157, camera = "screen" },
+]
+
+[[beats]]
+say = "Además, este mosquito sabe esperar."
+claims = ["wall", "dry"]
+hold = 0.3
+shots = [{ media = "inspector", at = 176, camera = "tight" }]
+
+[[beats]]
+say = "Pone sus huevos en la pared del recipiente, justo encima del agua."
+claims = ["wall"]
+shots = [{ set = "jar", camera = "eggs", level = [1.0, 1.0] }]
+
+[[beats]]
+say = "El agua se seca, y los huevos aguantan. Hasta 8 meses."
+claims = ["dry"]
+hold = 0.4
+shots = [
+  { set = "jar", camera = "jar", level = [1.0, 0.15] },
+  { set = "jar", camera = "eggs", level = [0.15, 0.15] },
+]
+
+[[beats]]
+say = "Vuelve el agua. Y en 7 a 10 días, hay mosquitos nuevos."
+claims = ["week"]
+hold = 0.6
+shots = [
+  { set = "jar", camera = "eggs", level = [0.94, 1.11] },
+  { media = "inspector", at = 217, camera = "screen", weight = 1.4 },
+]
+
+[[beats]]
+chapter = true
+say = "¿Y cómo llegó a Iquitos? A Iquitos solo se entra por avión o por río."
+claims = ["river"]
+hold = 0.2
+shots = [
+  { set = "map", camera = "place", place = [-73.25, -3.75] },
+  { media = "inspector", at = 80, camera = "side", weight = 0.8 },
+]
+
+[[beats]]
+say = "No hemos encontrado una prueba de cómo entró en 1984. Pero hay una pista."
+claims = ["returned"]
+hold = 0.3
+shots = [
+  { set = "map", camera = "country" },
+  { media = "inspector", at = 947, camera = "tight" },
+]
+
+[[beats]]
+say = "En 2013, unos investigadores revisaron 32 barcazas en Iquitos. En 23 encontraron al mosquito adulto."
+claims = ["surveyed", "barges"]
+hold = 0.5
+shots = [
+  { media = "inspector", at = 950, camera = "side" },
+  { media = "inspector", at = 955, camera = "screen" },
+  { text = "23 DE 32\nBARCAZAS", camera = "screen" },
+]
+
+[[beats]]
+say = "Se criaba en los charcos de la bodega, y viajaba con la carga: 570 kilómetros por viaje, en promedio."
+claims = ["puddles", "trip"]
+hold = 0.3
+shots = [
+  { set = "jar", camera = "larvae" },
+  { set = "map", camera = "country", text = "570 KM POR VIAJE" },
+]
+
+[[beats]]
+say = "Una vez en Iquitos, se quedó. Para 1988, el 26% de las casas revisadas tenía larvas."
+claims = ["houses"]
+shots = [
+  { media = "inspector", at = 305, camera = "side" },
+  { text = "26%", camera = "screen" },
+]
+
+[[beats]]
+say = "En 1990 llegó la epidemia. Solo en Iquitos, se calcula que pudieron enfermarse unas setenta y seis mil personas."
+claims = ["epidemic"]
+hold = 0.5
+shots = [
+  { media = "inspector", at = 160, camera = "tight" },
+  { text = "76,000", camera = "screen" },
+]
+
+[[beats]]
+say = "Y en 2023, tras las lluvias del ciclón Yaku, estalló en Piura."
+claims = ["piura"]
+shots = [{ set = "map", camera = "place", place = [-80.63, -5.19], text = "PIURA, 2023" }]
+
+[[beats]]
+say = "En Lima llegó hasta barrios donde antes no se reportaban casos."
+claims = ["lima"]
+hold = 0.4
+shots = [{ set = "map", camera = "place", place = [-77.03, -12.05], text = "LIMA, 2023" }]
+
+[[beats]]
+chapter = true
+say = "Si alguien en tu casa tiene dengue, mira la fiebre."
+claims = ["critical"]
+shots = [{ set = "chart", camera = "form", level = [0.0, 0.5] }]
+
+[[beats]]
+say = "Cuando baja, parece que ya pasó. Es al revés: ahí empieza la etapa crítica, que dura entre 24 y 48 horas."
+claims = ["critical"]
+hold = 0.3
+shots = [
+  { set = "chart", camera = "line", level = [0.5, 0.72] },
+  { set = "chart", camera = "line", level = [0.72, 0.93], place = [5.4, 37.75], text = "24 A 48 HORAS" },
+]
+
+[[beats]]
+say = "Dolor de barriga. Vómitos seguidos. Sangrado. Mucho cansancio, o inquietud."
+claims = ["signs"]
+shots = [
+  { text = "DOLOR DE\nBARRIGA", camera = "screen" },
+  { text = "VÓMITOS", camera = "tight", weight = 0.9 },
+  { text = "SANGRADO", camera = "screen", weight = 0.7 },
+  { text = "CANSANCIO\nO INQUIETUD", camera = "tight", weight = 1.5 },
+]
+
+[[beats]]
+say = "Con una sola de esas señales, a emergencia. No esperes a mañana."
+claims = ["signs"]
+hold = 0.3
+shots = [{ text = "A EMERGENCIA", camera = "screen", push = 0.08 }]
+
+[[beats]]
+say = "Entonces, ¿quién lo dejó volver?"
+opinion = true
+hold = 0.5
+shots = [{ set = "continent", camera = "whole", push = 0.06 }]
+
+[[beats]]
+say = "No fue un país, ni un solo error. Fue creer que ya habíamos ganado."
+opinion = true
+hold = 0.4
+shots = [
+  { media = "tampa", at = 971, camera = "tight" },
+  { media = "tampa", at = 1029, camera = "room" },
+]
+
+[[beats]]
+say = "Una campaña termina. El mosquito no se entera."
+opinion = true
+hold = 0.4
+shots = [{ media = "inspector", at = 226, camera = "screen" }]
+
+[[beats]]
+say = "Así que, una vez por semana, bota el agua y escobilla las paredes. Ahí están los huevos."
+claims = ["scrub", "wall"]
+hold = 0.3
+shots = [
+  { media = "tampa", at = 557, camera = "side" },
+  { media = "inspector", at = 572, camera = "tight" },
+  { set = "jar", camera = "eggs", level = [1.0, 1.0] },
+]
+
+[[beats]]
+say = "Macetas. Latas. Llantas."
+claims = ["tampa"]
+hold = 0.3
+shots = [
+  { media = "tampa", at = 746, camera = "tight" },
+  { media = "tampa", at = 596, camera = "side" },
+  { media = "tampa", at = 846, camera = "tight" },
+]
+
+[[beats]]
+say = "Esa película de 1945 se llama: Depende de ti."
+claims = ["tampa"]
+hold = 1.7
+shots = [
+  { media = "tampa", at = 8, camera = "side" },
+  { text = "DEPENDE\nDE TI", camera = "screen", push = 0.1, weight = 1.3 },
 ]

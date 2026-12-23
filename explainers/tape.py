@@ -1,4 +1,4 @@
-"""What the sets need before the camera rolls: the shot list, the tape, the map and the sound."""
+"""What the sets need before the camera rolls: the shot list, the tape, the sheets and the sound."""
 
 import json
 import shutil
@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from explainers import drawn
+from explainers import drawn, sheets
 from explainers.broadcast import received
 from explainers.drawn import HEIGHT, WIDTH
 from explainers.episode import FPS, Beat, Episode, Shot
@@ -21,7 +21,7 @@ STATIC = 4  # frames of static when the television goes from film to a card
 
 
 def build(episode: Episode, voices: list[Path]) -> None:
-    """Write out/shots.json, out/tape/00001.jpg on, out/map.png and out/sound.wav."""
+    """Write out/shots.json, out/tape/00001.jpg on, the printed sheets and out/sound.wav."""
     tape = episode.out / "tape"
     shutil.rmtree(tape, ignore_errors=True)
     tape.mkdir(parents=True)
@@ -29,8 +29,13 @@ def build(episode: Episode, voices: list[Path]) -> None:
     counts = [split(b, duration(v)) for b, v in zip(episode.beats, voices, strict=True)]
     shots = planned(episode, counts)
     (episode.out / "shots.json").write_text(json.dumps(shots, indent=1), encoding="utf-8")
-    if any(s["set"] == "map" for s in shots):
-        drawn.printed_map().save(episode.out / "map.png")
+    printed = {
+        "map": lambda: sheets.printed_map(sheets.PERU),
+        "continent": lambda: sheets.printed_map(sheets.AMERICAS),
+        "chart": sheets.fever_chart,
+    }
+    for name in printed.keys() & {s["set"] for s in shots}:
+        printed[str(name)]().save(episode.out / f"{name}.png")
     with tempfile.TemporaryDirectory() as work:
         listed = [shot for beat in episode.beats for shot in beat.shots]
         for shot, plan in zip(listed, shots, strict=True):
@@ -42,13 +47,20 @@ def build(episode: Episode, voices: list[Path]) -> None:
 def planned(episode: Episode, counts: list[list[int]]) -> list[dict[str, object]]:
     shots: list[dict[str, object]] = []
     first, before = 1, None
+    standing: dict[str, bool] = {}  # the pinned places, and whether each pin is red
     for b, beat in enumerate(episode.beats):
         for s, shot in enumerate(beat.shots):
+            landing = dict.fromkeys(shot.free, False) | dict.fromkeys(shot.back, True)
+            standing |= landing
+            sheet = sheets.CHART if shot.set == "chart" else sheets.PERU
             on_air = before is not None and before.set == shot.set == "tv"
             shots.append({
                 "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
                 "push": shot.push, "first": first, "frames": counts[b][s], "text": shot.text,
-                "spot": drawn.spot(shot.place) if shot.place else None, "count": shot.count,
+                "spot": sheet.spot(shot.place) if shot.place else None, "count": shot.count,
+                "pins": [{"spot": sheets.AMERICAS.spot(sheets.PLACES[place]), "red": red,
+                          "lands": place in landing} for place, red in standing.items()],
+                "level": shot.level,
                 "switch": on_air and bool(before and before.media) != bool(shot.media),
             })  # fmt: skip
             first += counts[b][s]
@@ -127,7 +139,7 @@ def mix(
         raise SystemExit(f"download {music.title!r} from {music.page} to {track}")
     total = sum(map(sum, counts)) / FPS
     speech = ("-f", "concat", "-i", listing)
-    tune = ("-ss", music.at, "-t", total, "-i", track)
+    tune = ("-stream_loop", -1, "-ss", music.at, "-t", total, "-i", track)
     # Voices and tracks arrive at any level, so each is brought to its own from what it measures.
     raise_speech = SPEECH - loudness(*speech)
     raise_tune = SPEECH - music.under - loudness(*tune)
