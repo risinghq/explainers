@@ -28,8 +28,12 @@ class Shot:
 
     The television plays footage from a second of its source, or else a card with the text. The
     other sets show the text as a label. `place` is a longitude and latitude for the map's pin,
-    and `count` is how many candles burn. `push` is the share of the way to its subject that the
-    camera travels: leave it at 0 unless the line asks for it.
+    or a day and a temperature for a label on the fever chart. `count` is how many candles burn. On
+    the continent, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin
+    lands, and it stays for the rest of the episode. `level` is where something starts and ends: the
+    water in the jar, as a share of full, or the line on the fever chart, as a share of the days.
+    `push` is the share of the way to its subject that the camera travels: leave it at 0 unless the
+    line asks for it.
     """
 
     set: str = "tv"
@@ -39,6 +43,9 @@ class Shot:
     text: str = ""
     place: tuple[float, float] | None = None
     count: int = 0
+    free: tuple[str, ...] = ()
+    back: tuple[str, ...] = ()
+    level: tuple[float, float] | None = None
     push: float = 0.0
     weight: float = 1.0
 
@@ -62,6 +69,7 @@ class Beat:
     claims: tuple[str, ...] = ()
     opinion: bool = False
     hold: float = 0.15
+    chapter: bool = False  # starts a new take of the voice
 
 
 @dataclass(frozen=True)

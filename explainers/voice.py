@@ -1,6 +1,7 @@
-"""Record the whole script as one take, then cut it into beats.
+"""Record each chapter of the script as one take, then cut it into beats.
 
-One take keeps the tone running across beats. Needs ELEVENLABS_API_KEY.
+One take keeps the tone running across beats. Each take is asked for with the chapter before it as
+context, so a changed line records its own chapter and the next one again. Needs ELEVENLABS_API_KEY.
 """
 
 import base64
@@ -21,16 +22,28 @@ MARGIN = 0.06
 
 def record(episode: Episode) -> list[Path]:
     """One wav per beat, with the silence around it trimmed."""
-    lines = [beat.say for beat in episode.beats]
-    take, times = one_take(episode, " ".join(lines))
     folder = episode.out / "voice"
     folder.mkdir(parents=True, exist_ok=True)
-    paths = []
-    for number, (start, end) in enumerate(spans(lines, times)):
-        path = folder / f"{number:02}.wav"
-        ffmpeg("-ss", start, "-to", end, "-i", take, "-ar", 48000, "-ac", 2, path)
-        paths.append(path)
+    paths: list[Path] = []
+    before = ""
+    for lines in chapters(episode):
+        text = " ".join(lines)
+        take, times = one_take(episode, text, before)
+        for start, end in spans(lines, times):
+            path = folder / f"{len(paths):02}.wav"
+            ffmpeg("-ss", start, "-to", end, "-i", take, "-ar", 48000, "-ac", 2, path)
+            paths.append(path)
+        before = text
     return paths
+
+
+def chapters(episode: Episode) -> list[list[str]]:
+    found: list[list[str]] = []
+    for beat in episode.beats:
+        if beat.chapter or not found:
+            found.append([])
+        found[-1].append(beat.say)
+    return found
 
 
 def spans(lines: list[str], times: dict[str, Any]) -> list[tuple[float, float]]:
@@ -46,9 +59,12 @@ def spans(lines: list[str], times: dict[str, Any]) -> list[tuple[float, float]]:
     return found
 
 
-def one_take(episode: Episode, text: str) -> tuple[Path, dict[str, Any]]:
+def one_take(episode: Episode, text: str, before: str) -> tuple[Path, dict[str, Any]]:
     settings = {"stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "speed": episode.speed}
-    body = json.dumps({"text": text, "model_id": MODEL, "voice_settings": settings}).encode()
+    asked = {"text": text, "model_id": MODEL, "voice_settings": settings}
+    if before:
+        asked["previous_text"] = before
+    body = json.dumps(asked).encode()
     name = hashlib.sha256(episode.voice.encode() + body).hexdigest()[:16]
     audio, times = cache() / f"{name}.mp3", cache() / f"{name}.json"
     if not times.exists():
@@ -60,7 +76,7 @@ def one_take(episode: Episode, text: str) -> tuple[Path, dict[str, Any]]:
                 "Content-Type": "application/json",
             },
         )
-        with urllib.request.urlopen(request, timeout=90) as answer:
+        with urllib.request.urlopen(request, timeout=300) as answer:
             take = json.load(answer)
         audio.write_bytes(base64.b64decode(take["audio_base64"]))
         times.write_text(json.dumps(take["alignment"]), encoding="utf-8")
