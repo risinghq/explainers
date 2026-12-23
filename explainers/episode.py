@@ -20,6 +20,7 @@ class Footage:
     page: str
     file: str
     license: str
+    white: float = 1.0  # how bright its whites are shown: less for a scan that burns out on the set
 
 
 @dataclass(frozen=True)

@@ -162,6 +162,7 @@ title = "Aedes aegypti control (1945)"
 page = "https://archive.org/details/AedesAegyptiControl"
 file = "https://archive.org/download/AedesAegyptiControl/hmdvid-9000303A.mp4"
 license = "public domain"
+white = 0.78
 
 [media.tampa]
 title = "It's Up To You: Dengue-Yellow Fever Control (1945)"
@@ -255,7 +256,7 @@ claims = ["tampa"]
 hold = 0.4
 shots = [
   { media = "tampa", at = 493, camera = "screen" },
-  { media = "tampa", at = 635, camera = "tight" },
+  { media = "tampa", at = 634.5, camera = "tight" },
   { media = "tampa", at = 727, camera = "screen", text = "TAMPA, 1945" },
 ]
 
@@ -264,7 +265,7 @@ say = "En 1947, los países de América se propusieron lo mismo: eliminarlo, pa�
 claims = ["pact"]
 hold = 0.3
 shots = [
-  { media = "inspector", at = 53, camera = "room", weight = 0.8 },
+  { media = "inspector", at = 24, camera = "room", weight = 0.8 },
   { set = "continent", camera = "whole", text = "1947" },
 ]
 
@@ -272,8 +273,8 @@ shots = [
 say = "El método era simple, y pesado. Un inspector toca la puerta, entra, y busca agua."
 claims = ["inspection"]
 shots = [
-  { media = "inspector", at = 280, camera = "side", text = "EE. UU., 1945" },
-  { media = "inspector", at = 305, camera = "screen" },
+  { media = "inspector", at = 276.4, camera = "side", text = "EE. UU., 1945" },
+  { media = "inspector", at = 306, camera = "screen" },
   { media = "inspector", at = 314, camera = "tight" },
 ]
 
@@ -282,7 +283,7 @@ say = "Florero por florero. Barril por barril. Casa por casa."
 claims = ["inspection"]
 hold = 0.3
 shots = [
-  { media = "inspector", at = 333, camera = "screen" },
+  { media = "inspector", at = 329, camera = "screen" },
   { media = "inspector", at = 398, camera = "side" },
   { media = "inspector", at = 541, camera = "room" },
 ]
@@ -312,8 +313,8 @@ claims = ["border"]
 hold = 0.3
 shots = [
   { set = "continent", camera = "border" },
-  { media = "tampa", at = 189, camera = "side" },
-  { media = "tampa", at = 206, camera = "tight" },
+  { media = "tampa", at = 189, camera = "side", weight = 1.1 },
+  { media = "tampa", at = 205.9, camera = "tight", weight = 0.85 },
 ]
 
 [[beats]]
@@ -346,7 +347,7 @@ say = "En 1967, el mosquito volvió a Brasil. Lo encontraron en Belém, a la ent
 claims = ["brazil"]
 hold = 0.4
 shots = [
-  { media = "inspector", at = 152, camera = "tight", weight = 0.7 },
+  { media = "inspector", at = 153, camera = "tight", weight = 0.7 },
   { set = "continent", camera = "amazon", text = "BELÉM, 1967", back = ["Brasil"] },
 ]
 
@@ -354,7 +355,7 @@ shots = [
 say = "En 1969, Estados Unidos avisó que cerraba su programa."
 claims = ["closed"]
 shots = [
-  { media = "tampa", at = 1004, camera = "side" },
+  { media = "tampa", at = 1003.4, camera = "side" },
   { text = "1969:\nCERRADO", camera = "screen" },
 ]
 
@@ -373,8 +374,8 @@ shots = [
 say = "Sería cómodo dejarlo ahí, y echarle la culpa a uno solo. Pero no fue el único."
 opinion = true
 shots = [
-  { media = "tampa", at = 1021, camera = "screen" },
-  { media = "tampa", at = 1015, camera = "tight" },
+  { media = "tampa", at = 1018.1, camera = "screen", weight = 1.2 },
+  { media = "tampa", at = 1023.5, camera = "tight" },
 ]
 
 [[beats]]
@@ -395,7 +396,7 @@ shots = [
 say = "Además, este mosquito sabe esperar."
 claims = ["wall", "dry"]
 hold = 0.3
-shots = [{ media = "inspector", at = 176, camera = "tight" }]
+shots = [{ media = "inspector", at = 177, camera = "tight" }]
 
 [[beats]]
 say = "Pone sus huevos en la pared del recipiente, justo encima del agua."
@@ -444,9 +445,9 @@ say = "En 2013, unos investigadores revisaron 32 barcazas en Iquitos. En 23 enco
 claims = ["surveyed", "barges"]
 hold = 0.5
 shots = [
-  { media = "inspector", at = 950, camera = "side" },
-  { media = "inspector", at = 955, camera = "screen" },
-  { text = "23 DE 32\nBARCAZAS", camera = "screen" },
+  { media = "inspector", at = 951.2, camera = "side", weight = 0.7 },
+  { media = "inspector", at = 954, camera = "screen", weight = 1.15 },
+  { text = "23 DE 32\nBARCAZAS", camera = "screen", weight = 1.15 },
 ]
 
 [[beats]]
@@ -462,7 +463,7 @@ shots = [
 say = "Una vez en Iquitos, se quedó. Para 1988, el 26% de las casas revisadas tenía larvas."
 claims = ["houses"]
 shots = [
-  { media = "inspector", at = 305, camera = "side" },
+  { media = "inspector", at = 351, camera = "side" },
   { text = "26%", camera = "screen" },
 ]
 
@@ -471,7 +472,7 @@ say = "En 1990 llegó la epidemia. Solo en Iquitos, se calcula que pudieron enfe
 claims = ["epidemic"]
 hold = 0.5
 shots = [
-  { media = "inspector", at = 160, camera = "tight" },
+  { media = "inspector", at = 158.1, camera = "tight" },
   { text = "76,000", camera = "screen" },
 ]
 
@@ -543,7 +544,7 @@ say = "Así que, una vez por semana, bota el agua y escobilla las paredes. Ahí 
 claims = ["scrub", "wall"]
 hold = 0.3
 shots = [
-  { media = "tampa", at = 557, camera = "side" },
+  { media = "tampa", at = 557.6, camera = "side" },
   { media = "inspector", at = 572, camera = "tight" },
   { set = "jar", camera = "eggs", level = [1.0, 1.0] },
 ]

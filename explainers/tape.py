@@ -40,7 +40,8 @@ def build(episode: Episode, voices: list[Path]) -> None:
         listed = [shot for beat in episode.beats for shot in beat.shots]
         for shot, plan in zip(listed, shots, strict=True):
             if shot.set == "tv":
-                develop(shot, plan, films, tape, Path(work))
+                white = episode.media[shot.media].white if shot.media else 1.0
+                develop(shot, plan, films, white, tape, Path(work))
         mix(episode, voices, counts, films, shots, Path(work))
 
 
@@ -80,11 +81,16 @@ def split(beat: Beat, voice: float) -> list[int]:
 
 
 def develop(
-    shot: Shot, plan: dict[str, object], films: dict[str, Path], tape: Path, work: Path
+    shot: Shot,
+    plan: dict[str, object],
+    films: dict[str, Path],
+    white: float,
+    tape: Path,
+    work: Path,
 ) -> None:
     first, count, switch = int(str(plan["first"])), int(str(plan["frames"])), plan["switch"]
     if shot.media:
-        pictures = footage(films[shot.media], shot, count, work / str(first))
+        pictures = footage(films[shot.media], shot, white, count, work / str(first))
     else:
         pictures = iter([drawn.card(shot.text)] * count)
 
@@ -98,10 +104,14 @@ def develop(
         list(pool.map(keep, enumerate(pictures)))
 
 
-def footage(film: Path, shot: Shot, count: int, folder: Path) -> Iterator[Image.Image]:
+def footage(
+    film: Path, shot: Shot, white: float, count: int, folder: Path
+) -> Iterator[Image.Image]:
     folder.mkdir()
     # The scan has a dark edge.
     look = f"fps={FPS},crop=iw*0.95:ih*0.95,scale={WIDTH}:{HEIGHT}:flags=lanczos,format=rgb24"
+    if white < 1:
+        look += f",curves=all='0/0.02 0.5/{0.42 * white:.3f} 1/{white}'"
     ffmpeg("-ss", shot.at, "-t", count / FPS + 0.3, "-i", film, "-vf", look, "-frames:v", count,
            folder / "%05d.png")  # fmt: skip
     letters = drawn.title(shot.text)
