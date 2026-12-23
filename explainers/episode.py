@@ -22,10 +22,15 @@ class Footage:
 
 @dataclass(frozen=True)
 class Shot:
-    """Footage from a second of its source, or a black card when `media` is empty."""
+    """Footage from a second of its source, a map, or else a black card.
+
+    `place` is a longitude and latitude the map travels to.
+    """
 
     media: str = ""
     at: float = 0.0
+    map: bool = False
+    place: tuple[float, float] | None = None
     text: str = ""
     weight: float = 1.0
 

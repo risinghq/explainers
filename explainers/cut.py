@@ -1,28 +1,35 @@
-"""Render an episode: guide voice, graded footage, type and black cards."""
+"""Render an episode: guide voice, graded footage, cards and maps."""
 
 import asyncio
 import hashlib
 import os
 import subprocess
 import urllib.request
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import edge_tts
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
+from explainers import drawn
+from explainers.drawn import HEIGHT, WIDTH
 from explainers.episode import Beat, Episode, Footage, Shot
 
-WIDTH, HEIGHT, FPS = 1920, 1080, 24
-FONT = Path(__file__).parent.parent / "assets" / "Anton-Regular.ttf"
-YELLOW = (245, 190, 40, 255)
-# Fill 16:9 from the upper part of a 4:3 frame, where the faces are, then one look for all film.
+FPS = 24
+# Drop the dark film edge, fill 16:9 from the upper part of a 4:3 frame, where the faces are, then
+# give all film one look.
 GRADE = (
-    f"fps={FPS},scale={WIDTH}:-2:flags=lanczos,crop={WIDTH}:{HEIGHT}:0:(ih-oh)*0.35,"
+    f"fps={FPS},crop=iw*0.95:ih*0.95,scale={WIDTH}:-2:flags=lanczos,"
+    f"crop={WIDTH}:{HEIGHT}:0:(ih-oh)*0.35,"
     "eq=contrast=1.08:saturation=1.12,"
     "curves=r='0/0.03 0.5/0.52 1/0.98':b='0/0.05 0.5/0.47 1/0.9',"
-    "vignette=PI/5,noise=alls=7:allf=t,setsar=1,format=yuv420p"
+    "vignette=PI/5,noise=alls=5:allf=t,setsar=1"
 )
+GPU = ("-c:v", "h264_nvenc", "-preset", "p6", "-rc", "vbr", "-cq", 21, "-b:v", 0,
+       "-maxrate", "20M", "-bufsize", "40M")  # fmt: skip
+CPU = ("-c:v", "libx264", "-preset", "veryfast", "-crf", 18, "-threads", 2,
+       "-maxrate", "20M", "-bufsize", "40M")  # fmt: skip
 
 
 def render(episode: Episode) -> Path:
@@ -30,17 +37,19 @@ def render(episode: Episode) -> Path:
     out.mkdir(exist_ok=True)
     films = {key: download(footage) for key, footage in episode.media.items()}
     voices = asyncio.run(narrate(episode))
-    jobs: list[tuple[Shot, float, Path]] = []
+    encoder = GPU if has_gpu() else CPU
+    print(f"encoder: {encoder[1]}")
+    jobs: list[tuple[Shot, int, Path]] = []
     sound: list[Path] = []
     for b, (beat, voice) in enumerate(zip(episode.beats, voices, strict=True)):
-        lengths = shot_lengths(beat, duration(voice))
+        frames = shot_frames(beat, duration(voice))
         padded = out / f"{b:02}.wav"
-        ffmpeg("-i", voice, "-af", "apad", "-t", sum(lengths), "-ar", 48000, "-ac", 2, padded)
+        ffmpeg("-i", voice, "-af", "apad", "-t", sum(frames) / FPS, padded)
         sound.append(padded)
-        for s, (shot, length) in enumerate(zip(beat.shots, lengths, strict=True)):
-            jobs.append((shot, length, out / f"{b:02}-{s:02}.mp4"))
-    with ThreadPoolExecutor(3) as pool:
-        list(pool.map(lambda job: picture(films.get(job[0].media), *job), jobs))
+        for s, (shot, count) in enumerate(zip(beat.shots, frames, strict=True)):
+            jobs.append((shot, count, out / f"{b:02}-{s:02}.mp4"))
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(lambda job: picture(films.get(job[0].media), *job, encoder=encoder), jobs))
     video = join([path for _, _, path in jobs], out / "picture.mp4")
     audio = join(sound, out / "voice.wav")
     final = out / "cut.mp4"
@@ -50,7 +59,7 @@ def render(episode: Episode) -> Path:
     return final
 
 
-def shot_lengths(beat: Beat, voice: float) -> list[float]:
+def shot_frames(beat: Beat, voice: float) -> list[int]:
     """Split the beat by weight, in whole frames, so picture and sound end together."""
     frames = round((voice + beat.hold) * FPS)
     total = sum(s.weight for s in beat.shots)
@@ -58,51 +67,50 @@ def shot_lengths(beat: Beat, voice: float) -> list[float]:
     for shot in beat.shots:
         passed += shot.weight
         edges.append(round(frames * passed / total))
-    return [(b - a) / FPS for a, b in zip(edges, edges[1:], strict=False)]
+    return [b - a for a, b in zip(edges, edges[1:], strict=False)]
 
 
-def picture(film: Path | None, shot: Shot, length: float, target: Path) -> None:
-    title = target.with_suffix(".png")
-    lettering(shot.text, centred=film is None).save(title)
+def picture(
+    film: Path | None, shot: Shot, frames: int, target: Path, *, encoder: tuple[object, ...]
+) -> None:
+    finish = ("-map", "[v]", "-an", "-frames:v", frames, "-r", FPS, *encoder, target)
     if film:
-        source = ["-ss", shot.at, "-t", length + 0.2, "-i", film]
-        look = GRADE
+        title = target.with_suffix(".png")
+        drawn.lettering(shot.text).save(title)
+        graph = f"[0:v]{GRADE}[p];[p][1:v]overlay=0:0,format=yuv420p[v]"
+        ffmpeg("-ss", shot.at, "-t", frames / FPS + 0.2, "-i", film, "-i", title,
+               "-filter_complex", graph, *finish)  # fmt: skip
+        return
+    if shot.map:
+        images = drawn.travel(shot.text, shot.place, frames)
     else:
-        source = ["-f", "lavfi", "-i", f"color=0x0a0a0a:s={WIDTH}x{HEIGHT}:r={FPS}"]
-        look = "noise=alls=5:allf=t,format=yuv420p"
-    graph = f"[0:v]{look}[p];[p][1:v]overlay=0:0,format=yuv420p[v]"
-    ffmpeg(*source, "-i", title, "-filter_complex", graph, "-map", "[v]", "-an",
-           "-frames:v", round(length * FPS), "-r", FPS,
-           "-c:v", "libx264", "-crf", 17, "-preset", "veryfast", "-threads", 2, target)  # fmt: skip
+        images = drawn.card(shot.text, frames)
+    draw(images, "-filter_complex", "[0:v]noise=alls=4:allf=t,format=yuv420p[v]", *finish)
 
 
-def lettering(text: str, *, centred: bool) -> Image.Image:
-    image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    if not text:
-        return image
-    draw = ImageDraw.Draw(image)
-    size = 250 if centred else 120
-    font = ImageFont.truetype(str(FONT), size)
-    while draw.multiline_textbbox((0, 0), text, font=font)[2] > WIDTH - 240:
-        size -= 6
-        font = ImageFont.truetype(str(FONT), size)
-    if centred:
-        at, anchor = (WIDTH / 2, HEIGHT / 2), "mm"
-    else:
-        at, anchor = (110, HEIGHT - 90), "ld"
-        draw.multiline_text((at[0] + 4, at[1] + 5), text, font=font, fill=(0, 0, 0, 170),
-                            anchor=anchor)  # fmt: skip
-    draw.multiline_text(at, text, font=font, fill=YELLOW, anchor=anchor, align="center")
-    return image
+def draw(images: Iterable[Image.Image], *args: object) -> None:
+    source = ("-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", FPS)
+    command = ["ffmpeg", "-v", "error", "-y", *map(str, (*source, "-i", "-", *args))]
+    with subprocess.Popen(command, stdin=subprocess.PIPE) as process:
+        assert process.stdin
+        for image in images:
+            process.stdin.write(image.tobytes())
+        process.stdin.close()
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, command)
 
 
 async def narrate(episode: Episode) -> list[Path]:
     async def one(beat: Beat) -> Path:
         name = hashlib.sha256(f"{episode.voice}|{beat.say}".encode()).hexdigest()[:16]
-        path = cache() / f"{name}.mp3"
+        path = cache() / f"{name}.wav"
         if not path.exists():
-            part = path.with_suffix(".part")
-            await edge_tts.Communicate(beat.say, episode.voice).save(str(part))
+            raw = path.with_suffix(".mp3")
+            await edge_tts.Communicate(beat.say, episode.voice).save(str(raw))
+            # The service pads each line with silence. The beat's own `hold` sets the pause.
+            edge = "silenceremove=start_periods=1:start_threshold=-45dB,areverse"
+            part = path.with_suffix(".part.wav")
+            ffmpeg("-i", raw, "-af", f"{edge},{edge}", "-ar", 48000, "-ac", 2, part)
             part.replace(path)
         return path
 
@@ -122,6 +130,12 @@ def cache() -> Path:
     base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "explainers"
     base.mkdir(parents=True, exist_ok=True)
     return base
+
+
+def has_gpu() -> bool:
+    """ffmpeg lists NVENC on machines with no NVIDIA card, so encode a second to find out."""
+    test = ["-f", "lavfi", "-i", "testsrc2=s=1280x720:d=1", "-c:v", "h264_nvenc", "-f", "null", "-"]
+    return subprocess.run(["ffmpeg", "-nostdin", *test], capture_output=True).returncode == 0
 
 
 def duration(path: Path) -> float:

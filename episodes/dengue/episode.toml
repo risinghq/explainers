@@ -48,30 +48,33 @@ shots = [
 say = "Está buscando esto."
 claims = ["tampa"]
 hold = 1.6
-shots = [{ media = "tampa", at = 517 }]
+shots = [{ media = "tampa", at = 519 }]
 
 [[beats]]
 say = "Son larvas del mosquito que transmite el dengue."
 claims = ["tampa"]
-shots = [{ media = "tampa", at = 942, weight = 0.8 }, { media = "tampa", at = 80 }]
+shots = [{ media = "tampa", at = 943 }]
 
 [[beats]]
 say = "En 1958, el Perú fue declarado libre de ese mosquito."
 claims = ["eradicated"]
 hold = 0.9
-shots = [{ text = "1958" }, { text = "PERÚ: LIBRE" }]
+shots = [
+  { media = "tampa", at = 98.1, text = "1958", weight = 0.7 },
+  { map = true, text = "PERÚ: LIBRE" },
+]
 
 [[beats]]
 say = "En 1984 apareció de nuevo, en Iquitos."
 claims = ["returned"]
 hold = 0.6
-shots = [{ text = "1984" }, { text = "IQUITOS" }]
+shots = [{ map = true, place = [-73.25, -3.75], text = "IQUITOS, 1984" }]
 
 [[beats]]
 say = "Y en las primeras 30 semanas de 2023, el Perú reportó 381 muertes asociadas al dengue."
 claims = ["deaths"]
 hold = 1.0
-shots = [{ text = "2023" }, { text = "381 MUERTES" }]
+shots = [{ map = true, text = "PERÚ, 2023" }, { text = "381 MUERTES" }]
 
 [[beats]]
 say = "Ya le habíamos ganado. ¿Quién lo dejó volver?"
