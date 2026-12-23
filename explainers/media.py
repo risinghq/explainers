@@ -1,0 +1,56 @@
+"""ffmpeg, and the files that outlive a render."""
+
+import hashlib
+import os
+import subprocess
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from explainers.episode import Footage
+
+PIECE = 8 * 1024 * 1024
+
+
+def download(footage: Footage) -> Path:
+    """Fetch a film in pieces: archives often slow each connection, not each visitor."""
+    path = cache() / (hashlib.sha256(footage.file.encode()).hexdigest()[:16] + ".film")
+    if path.exists():
+        return path
+    with urllib.request.urlopen(footage.file, timeout=60) as answer:
+        size = int(answer.headers["Content-Length"])
+        address = answer.url
+    part = path.with_suffix(".part")
+    with part.open("wb") as file, ThreadPoolExecutor(8) as pool:
+        for data in pool.map(lambda start: piece(address, start, size), range(0, size, PIECE)):
+            file.write(data)
+    part.replace(path)
+    return path
+
+
+def piece(address: str, start: int, size: int) -> bytes:
+    end = min(start + PIECE, size)
+    wanted = {"Range": f"bytes={start}-{end - 1}"}
+    with urllib.request.urlopen(urllib.request.Request(address, headers=wanted), timeout=60) as a:
+        data: bytes = a.read()
+    if len(data) != end - start:
+        raise OSError(f"{address} sent {len(data)} bytes of {end - start}")
+    return data
+
+
+def cache() -> Path:
+    base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "explainers"
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+def duration(path: Path) -> float:
+    answer = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+        check=True, capture_output=True, text=True,
+    )  # fmt: skip
+    return float(answer.stdout)
+
+
+def ffmpeg(*args: object) -> None:
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *map(str, args)], check=True)

@@ -1,110 +1,102 @@
-"""Pictures drawn frame by frame: lettering, slow-moving cards and the map."""
+"""Graphics as an old broadcast computer would draw them: few pixels, hard edges."""
 
 import json
 import math
 from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-WIDTH, HEIGHT = 1920, 1080
+WIDTH, HEIGHT = 640, 480
+COARSE = 2  # screen pixels to one drawn pixel
 ASSETS = Path(__file__).parent.parent / "assets"
 FONT = str(ASSETS / "Anton-Regular.ttf")
-YELLOW = (245, 190, 40)
-BLACK = (10, 10, 10)
+YELLOW = (250, 196, 40)
+GROUND = (12, 20, 48)
+LAND = (34, 52, 92)
 COUNTRY = "PER"
-CENTRE = (-75.0, -9.3)
-WIDE, CLOSE = 48.0, 120.0  # pixels per degree
+CLOSE = 60.0
 
 
-def lettering(text: str, *, centred: bool = False) -> Image.Image:
+@dataclass(frozen=True)
+class View:
+    centre: tuple[float, float]
+    scale: float  # pixels to a degree
+
+
+# Peru sits right of the middle, clear of the label.
+COUNTRY_VIEW = View((-79.0, -9.0), 21.0)
+
+Borders = dict[str, list[list[list[float]]]]
+
+
+def lettering(text: str) -> Image.Image:
+    """A label in the lower left, inside the part of the picture a tube shows."""
     image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    if not text:
-        return image
-    draw = ImageDraw.Draw(image)
-    size = 300 if centred else 130
-    font = ImageFont.truetype(FONT, size)
-    while draw.textlength(text, font=font) > WIDTH - 240:
-        size -= 6
-        font = ImageFont.truetype(FONT, size)
-    if centred:
-        draw.text((WIDTH / 2, HEIGHT / 2), text, font=font, fill=YELLOW, anchor="mm")
-    else:
-        x, y = 110, HEIGHT - 90
-        draw.text((x + 4, y + 5), text, font=font, fill=(0, 0, 0, 170), anchor="ld")
-        draw.text((x, y), text, font=font, fill=YELLOW, anchor="ld")
+    if text:
+        draw = ImageDraw.Draw(image)
+        font = ImageFont.truetype(FONT, 58)
+        left, top, right, bottom = draw.textbbox((52, HEIGHT - 72), text, font=font, anchor="ld")
+        draw.rectangle((left - 12, top - 10, right + 12, bottom + 10), fill=GROUND)
+        draw.text((52, HEIGHT - 72), text, font=font, fill=YELLOW, anchor="ld")
     return image
 
 
 def card(text: str, frames: int) -> Iterator[Image.Image]:
-    """One line on black that drifts towards the viewer."""
-    still = Image.new("RGB", (WIDTH, HEIGHT), BLACK)
-    letters = lettering(text, centred=True)
-    still.paste(letters, mask=letters)
-    for n in range(frames):
-        z = 1 / (1 + 0.06 * n / frames)
-        shift = (WIDTH * (1 - z) / 2, HEIGHT * (1 - z) / 2)
-        yield still.transform(
-            still.size,
-            Image.Transform.AFFINE,
-            (z, 0, shift[0], 0, z, shift[1]),
-            Image.Resampling.BICUBIC,
-        )
+    image = Image.new("RGB", (WIDTH, HEIGHT), GROUND)
+    draw = ImageDraw.Draw(image)
+    size = 200
+    font = ImageFont.truetype(FONT, size)
+    while draw.multiline_textbbox((0, 0), text, font=font)[2] > WIDTH - 110:
+        size -= 4
+        font = ImageFont.truetype(FONT, size)
+    middle = (WIDTH / 2, HEIGHT / 2)
+    draw.multiline_text(middle, text, font=font, fill=YELLOW, anchor="mm", align="center")
+    for _ in range(frames):
+        yield image
 
 
-def travel(text: str, place: tuple[float, float] | None, frames: int) -> Iterator[Image.Image]:
-    """The country, or a push from the country to a marked place."""
-    borders: dict[str, list[list[list[float]]]] = json.loads(
-        (ASSETS / "south-america.json").read_text(encoding="utf-8")
-    )
+def travel(text: str, start: View, end: View, frames: int) -> Iterator[Image.Image]:
+    """Move the map from one view to the next. It starts where the last map stopped."""
+    borders: Borders = json.loads((ASSETS / "south-america.json").read_text(encoding="utf-8"))
     letters = lettering(text)
+    marked = end.centre if end != COUNTRY_VIEW else None
     for n in range(frames):
-        t = n / max(frames - 1, 1)
-        if place:
-            move = ease(min(t / 0.7, 1))
-            centre = (mix(CENTRE[0], place[0], move), mix(CENTRE[1], place[1], move))
-            scale = WIDE * (CLOSE / WIDE) ** move
-        else:
-            centre, scale = CENTRE, WIDE * (1 + 0.05 * t)
-        frame = chart(borders, centre, scale, place, pulse=n / 24)
-        frame.paste(letters, mask=letters)
-        yield frame
+        # The machine redraws every third frame.
+        t = ease(min(n // 3 * 3 / (frames * 0.6), 1))
+        view = View(
+            (mix(start.centre[0], end.centre[0], t), mix(start.centre[1], end.centre[1], t)),
+            start.scale * (end.scale / start.scale) ** t,
+        )
+        image = chart(borders, view, marked, blink=n % 12 < 7)
+        image.paste(letters, mask=letters)
+        yield image
 
 
 def chart(
-    borders: dict[str, list[list[list[float]]]],
-    centre: tuple[float, float],
-    scale: float,
-    place: tuple[float, float] | None,
-    pulse: float,
+    borders: Borders, view: View, marked: tuple[float, float] | None, *, blink: bool
 ) -> Image.Image:
-    big = Image.new("RGB", (WIDTH * 2, HEIGHT * 2), BLACK)
-    draw = ImageDraw.Draw(big)
+    width, height = WIDTH // COARSE, HEIGHT // COARSE
+    image = Image.new("RGB", (width, height), GROUND)
+    draw = ImageDraw.Draw(image)
+    scale = view.scale / COARSE
 
-    def at(point: tuple[float, float]) -> tuple[float, float]:
-        x = WIDTH + (point[0] - centre[0]) * scale * 2
-        y = HEIGHT - (point[1] - centre[1]) * scale * 2
-        return x, y
+    def at(x: float, y: float) -> tuple[float, float]:
+        return width / 2 + (x - view.centre[0]) * scale, height / 2 - (y - view.centre[1]) * scale
 
     for code in sorted(borders, key=lambda c: c == COUNTRY):
         for ring in borders[code]:
-            line = [at((p[0], p[1])) for p in ring]
+            line = [at(p[0], p[1]) for p in ring]
             if code == COUNTRY:
-                draw.polygon(line, fill=(58, 47, 18))
-                draw.line(line, fill=YELLOW, width=6, joint="curve")
+                draw.polygon(line, fill=(128, 48, 30))
+                draw.line(line, fill=YELLOW, width=2)
             else:
-                draw.polygon(line, fill=(26, 26, 26))
-                draw.line(line, fill=(44, 44, 44), width=3)
-    if place:
-        x, y = at(place)
-        ring_size = 30 + 90 * (pulse % 1)
-        fade = 1 - pulse % 1
-        colour = tuple(round(mix(b, c, fade)) for b, c in zip((58, 47, 18), YELLOW, strict=True))
-        draw.ellipse(
-            (x - ring_size, y - ring_size, x + ring_size, y + ring_size), outline=colour, width=6
-        )
-        draw.ellipse((x - 24, y - 24, x + 24, y + 24), fill=YELLOW)
-    return big.resize((WIDTH, HEIGHT), Image.Resampling.BOX)
+                draw.polygon(line, fill=LAND, outline=(60, 84, 130))
+    if marked and blink:
+        x, y = at(*marked)
+        draw.rectangle((x - 4, y - 4, x + 4, y + 4), fill=(255, 60, 40), outline=(255, 255, 255))
+    return image.resize((WIDTH, HEIGHT), Image.Resampling.NEAREST)
 
 
 def mix(a: float, b: float, t: float) -> float:
