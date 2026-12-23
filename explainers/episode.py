@@ -4,6 +4,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+FPS = 24
+
 
 @dataclass(frozen=True)
 class Claim:
@@ -22,9 +24,9 @@ class Footage:
 
 @dataclass(frozen=True)
 class Shot:
-    """Footage from a second of its source, a map, or else a black card.
+    """What the television shows: footage from a second of its source, a map, or else a card.
 
-    `place` is a longitude and latitude the map travels to.
+    `place` is a longitude and latitude the map travels to. `camera` names a move in studio.py.
     """
 
     media: str = ""
@@ -33,6 +35,7 @@ class Shot:
     place: tuple[float, float] | None = None
     text: str = ""
     weight: float = 1.0
+    camera: str = "screen"
 
 
 @dataclass(frozen=True)
@@ -41,7 +44,7 @@ class Beat:
     shots: tuple[Shot, ...]
     claims: tuple[str, ...] = ()
     opinion: bool = False
-    hold: float = 0.35
+    hold: float = 0.15
 
 
 @dataclass(frozen=True)
@@ -49,27 +52,26 @@ class Episode:
     folder: Path
     question: str
     voice: str
+    speed: float
     claims: dict[str, Claim]
     media: dict[str, Footage]
     beats: tuple[Beat, ...]
+
+    @property
+    def out(self) -> Path:
+        return self.folder / "out"
 
 
 def load(folder: Path) -> Episode:
     raw = tomllib.loads((folder / "episode.toml").read_text(encoding="utf-8"))
     beats = tuple(
-        Beat(
-            say=b["say"],
-            shots=tuple(Shot(**s) for s in b["shots"]),
-            claims=tuple(b.get("claims", ())),
-            opinion=b.get("opinion", False),
-            hold=b.get("hold", 0.35),
-        )
-        for b in raw["beats"]
+        Beat(**{**b, "shots": tuple(Shot(**s) for s in b["shots"])}) for b in raw["beats"]
     )
     return Episode(
         folder=folder,
         question=raw["question"],
         voice=raw["voice"],
+        speed=raw.get("speed", 1.0),
         claims={k: Claim(**v) for k, v in raw["claims"].items()},
         media={k: Footage(**v) for k, v in raw["media"].items()},
         beats=beats,

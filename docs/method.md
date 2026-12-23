@@ -28,15 +28,16 @@ When sources disagree, say so on screen.
 - Open on the strangest evidence. The first frame has no logo and no greeting.
 - Ask the question within 40 seconds. Every section answers one question and opens the next.
 - One idea per sentence, in words you would say aloud.
-- Show the thing while you name it. Hold the shot when it is worth looking at.
-- Leave silence after the line that matters.
+- Show the thing while you name it.
+- Leave a short silence after the line that matters, and nowhere else.
 
 ## 4. Cut it
 
+- Change the picture every one to four seconds. A new camera on the same screen counts.
 - One look for every source, so old film and new film belong together.
+- The map keeps its place between shots. It never jumps.
 - One accent colour and one typeface. A card carries one number or a few words.
 - Label archive film with its real place and year. Never let it pass for another event.
-- The generated voice is a guide for timing. A person records the final narration.
 
 ## 5. Learn from it
 
