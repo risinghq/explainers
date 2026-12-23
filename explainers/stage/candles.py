@@ -51,7 +51,10 @@ def build(scene: bpy.types.Scene, _models: object, _out: object, shots: list[dic
         tag.location = (0, -edge - 0.13, 0.03)
         tag.rotation_euler.x = math.radians(38)
         # The flames stand behind the label, so it needs a light of its own.
-        lamp(scene, (0.25, -edge - 0.75, 0.55), tag.location, (1.0, 0.6, 0.3), power=2.5, size=0.2)
+        front = (0.25, -edge - 0.75, 0.55)
+        light = lamp(scene, front, tag.location, (1.0, 0.6, 0.3), power=4, size=0.2)
+        # Its reflection would strike the text through.
+        light.visible_glossy = False
 
     def pose(shot: dict, n: int) -> None:
         second = (shot["first"] + n) / FPS

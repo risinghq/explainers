@@ -96,5 +96,5 @@ claims = ["eradicated", "returned", "tampa"]
 hold = 1.2
 shots = [
   { media = "tampa", at = 970, text = "TAMPA, 1945", camera = "tight" },
-  { text = "¿QUIÉN LO\nDEJÓ VOLVER?", camera = "room", push = 0.12, weight = 1.7 },
+  { text = "¿QUIÉN LO\nDEJÓ VOLVER?", camera = "screen", push = 0.1, weight = 1.7 },
 ]

@@ -54,7 +54,7 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
         scene,
         {
             "jar": Camera((0.03, -0.30, 0.085), (0, 0, 0.058), 60, 5.6),
-            "larvae": Camera((0.004, -0.125, 0.066), (0.002, -0.012, 0.0705), 70, 11),
+            "larvae": Camera((0.004, -0.125, 0.066), (0.002, -0.012, 0.0755), 70, 11),
         },
         pose,
         bounces=14,
