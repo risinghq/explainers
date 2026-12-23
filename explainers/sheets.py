@@ -1,6 +1,7 @@
 """What is printed on paper before a set lights it: the maps and the fever chart."""
 
 import json
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -10,7 +11,7 @@ from explainers.drawn import ASSETS, clouds
 
 SERIF, ITALIC = str(ASSETS / "OldStandard-Regular.ttf"), str(ASSETS / "OldStandard-Italic.ttf")
 INK, PAPER, SEA = (58, 40, 28), (222, 202, 160), (186, 190, 168)
-SHADED, FAINT = (214, 150, 104), (150, 132, 104)
+SHADED, FAINT, WATER = (214, 150, 104), (150, 132, 104), (96, 122, 124)
 
 Project = Callable[[float, float], tuple[float, float]]
 
@@ -111,6 +112,47 @@ PLACES = {
     "Perú": (-75.2, -7.4),
     "Uruguay": (-56.0, -32.8),
 }
+RIVERS: dict[str, list[list[list[float]]]] = json.loads(
+    (ASSETS / "rivers.json").read_text(encoding="utf-8")
+)
+
+
+def course(river: str, start: tuple[float, float], end: tuple[float, float]) -> list[list[float]]:
+    """The river between the points of its course nearest to two places."""
+    line = RIVERS[river][0]
+    a, b = (min(range(len(line)), key=lambda k: math.dist(line[k], p)) for p in (start, end))
+    return line[a : b + 1] if a <= b else line[b : a + 1][::-1]
+
+
+def ring(east: float, north: float, wide: float, tall: float) -> list[list[float]]:
+    """A loop by hand around a place: it does not close where it began."""
+    turns = [math.tau * (k / 40 * 1.06 + 0.2) for k in range(41)]
+    return [
+        [east + (wide + 0.012 * k * wide / 4) * math.cos(a), north + tall * math.sin(a)]
+        for k, a in enumerate(turns)
+    ]
+
+
+IQUITOS, PUCALLPA, BELEM = (-73.25, -3.75), (-74.55, -8.38), (-48.5, -1.45)
+UPSTREAM = course("Amazonas", (-52.71, -1.58), IQUITOS)
+# What a pencil draws on a map. A boat from Belém passes behind the island of Marajó.
+ROUTES = {
+    "amazonas": [list(BELEM), [-49.4, -1.75], [-50.6, -1.75], [-51.6, -1.45], *UPSTREAM],
+    "amazonas-peru": [p for p in UPSTREAM if p[0] < -66.3],
+    "ucayali": [
+        *course("Ucayali", PUCALLPA, (-73.49, -4.44)),
+        *course("Amazonas", (-73.49, -4.44), IQUITOS),
+    ],
+    "frontera": [
+        [-117.1, 32.5], [-114.8, 32.5], [-111.1, 31.3], [-108.2, 31.3], [-108.2, 31.8],
+        [-106.5, 31.8], [-104.9, 30.6], [-103.2, 29.0], [-102.4, 29.8], [-101.4, 29.8],
+        [-100.3, 28.3], [-99.5, 27.5], [-99.1, 26.4], [-97.2, 25.9],
+    ],
+    "jamaica": ring(-77.3, 18.1, 1.7, 0.9),
+    "haiti": ring(-72.9, 18.9, 1.5, 1.4),
+    "dominicana": ring(-70.1, 18.8, 1.8, 1.4),
+    "martinica": ring(-61.0, 14.65, 0.8, 0.9),
+}  # fmt: skip
 CHART = Sheet(-0.9, 7.7, 35.0, 41.6)
 
 
@@ -134,6 +176,10 @@ def printed_map(area: Map) -> Image.Image:
     for code, ring in rings:
         width = 9 if code in area.shaded else 5
         draw.line([*ring, ring[0]], fill=INK, width=width, joint="curve")
+    for branches in RIVERS.values():
+        for river in branches:
+            draw.line([at(p[0], p[1]) for p in river], fill=WATER, width=area.degree // 22,
+                      joint="curve")  # fmt: skip
     graticule(draw, area, size)
     for name, (x, y), points in area.names:
         font = ImageFont.truetype(SERIF, points)

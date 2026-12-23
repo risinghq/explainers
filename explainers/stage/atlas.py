@@ -1,12 +1,14 @@
-"""A printed map on a wooden table, pins that land on it, and label tape."""
+"""A printed map on a wooden table, pins that land on it, routes in pencil, and label tape."""
 
 import math
 import random
+from collections.abc import Callable
 from pathlib import Path
 
 import bpy
 from mathutils import Vector, noise
 from parts import FPS, Camera, Set, add, bring, label, lamp, solid, surface, turned
+from pencil import Line, drawing, hold, pencil
 
 TABLE = 0.799
 WIDE = 0.42
@@ -21,6 +23,7 @@ VIEWS = {
     "border": ((0.215, 0.215), (0.03, -0.20, 0.17), 48, (0.20, 0.27), 0.0085),
     "caribbean": ((0.565, 0.305), (0.03, -0.18, 0.15), 48, (0.56, 0.36), 0.0085),
     "middle": ((0.37, 0.33), (0.03, -0.18, 0.15), 48, (0.31, 0.385), 0.0085),
+    "river": ((0.66, 0.34), (0.03, -0.27, 0.27), 45, (0.80, 0.352), 0.0105),
     "amazon": ((0.80, 0.475), (0.03, -0.20, 0.14), 48, (0.79, 0.525), 0.0085),
 }
 
@@ -50,6 +53,15 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         for where, red, _ in stuck(shot):
             if (where, red) not in heads:
                 heads[where, red] = pin(scene, RED if red else WHITE)
+    lines = {}
+    width = 0.0034 if shots[0]["set"] == "map" else 0.0026
+    for shot in shots:
+        for route in shot["routes"]:
+            key = route["name"], route["maybe"]
+            # Two ribbons in the same place hide each other.
+            if key not in lines:
+                lines[key] = Line(scene, traced(route["points"], on), width, dashed=route["maybe"])
+    hand = pencil(scene) if lines else None
     tags = {}
     for shot in shots:
         if shot["text"] and shot["text"] not in tags:
@@ -69,6 +81,17 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             cameras["place"] = Camera(
                 foot + Vector((0.03, -0.165, 0.10)), foot + Vector((0.004, -0.008, 0.008)), 58, 5.6
             )
+        far, lifted = drawing(shot, n)
+        mine = [lines[route["name"], route["maybe"]] for route in shot["routes"]]
+        for line in lines.values():
+            line.upto(0.0)
+        for k, line in enumerate(mine):
+            # One after another, as one hand draws them.
+            line.upto(min(max(far * len(mine) - k, 0.0), 1.0))
+        if hand:
+            k = min(int(far * len(mine)), len(mine) - 1)
+            tip = mine[k].at(far * len(mine) - k) if mine else None
+            hold(hand, tip, n / FPS, lifted)
         for head in heads.values():
             for part in (head, *head.children):
                 part.hide_render = True
@@ -86,9 +109,19 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
 
 def stuck(shot: dict) -> list[tuple[tuple[float, float], bool, bool]]:
     """Each pin in the shot: where, whether it is red, and whether it lands or already stood."""
-    if shot["set"] == "continent":
-        return [(tuple(p["spot"]), p["red"], p["lands"]) for p in shot["pins"]]
-    return [(tuple(shot["spot"]), True, True)] if shot["spot"] else []
+    return [(tuple(p["spot"]), p["red"], p["lands"]) for p in shot["pins"]]
+
+
+def traced(points: list[list[float]], on: Callable[[tuple[float, float]], Vector]) -> list[Vector]:
+    """The route on the paper, in steps short enough to follow its folds."""
+    found = []
+    for a, b in zip(points, points[1:], strict=False):
+        steps = max(round(math.dist(a, b) * WIDE / 0.0012), 1)
+        for k in range(steps):
+            share = k / steps
+            found.append(on((a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share)))
+    found.append(on(tuple(points[-1])))
+    return [point + Vector((0, 0, 0.0005)) for point in found]
 
 
 def stick(head: bpy.types.Object, foot: Vector, late: float) -> None:

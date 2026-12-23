@@ -1,6 +1,6 @@
 question = "¿Quién dejó volver al mosquito del dengue?"
 voice = "kIVGrdJmAh9zNqLfBLUo" # Giancarlos, a Peruvian narrator from the ElevenLabs library
-speed = 1.08
+pace = 15.5
 
 [claims.tampa]
 title = "It's Up To You: Dengue-Yellow Fever Control, US Public Health Service, 1945"
@@ -178,6 +178,7 @@ file = "Twin Lynches - Density & Time.mp3"
 at = 19.4
 
 [[beats]]
+tone = "curious, fast-paced"
 say = "Tampa, 1945. Este chico revisa el jardín de una vecina."
 claims = ["tampa"]
 shots = [
@@ -195,6 +196,7 @@ shots = [
 ]
 
 [[beats]]
+tone = "intrigued"
 say = "Está buscando esto."
 claims = ["tampa"]
 hold = 0.7
@@ -218,12 +220,14 @@ shots = [
 ]
 
 [[beats]]
+tone = "surprised"
 say = "En 1984 apareció de nuevo, en Iquitos."
 claims = ["returned"]
 hold = 0.3
 shots = [{ set = "map", camera = "place", place = [-73.25, -3.75], text = "IQUITOS, 1984" }]
 
 [[beats]]
+tone = "serious"
 say = "Y en las primeras 30 semanas de 2023, el Perú reportó 381 muertes asociadas al dengue."
 claims = ["deaths"]
 hold = 0.6
@@ -233,6 +237,7 @@ shots = [
 ]
 
 [[beats]]
+tone = "incredulous"
 say = "Ya le habíamos ganado. ¿Quién lo dejó volver?"
 claims = ["eradicated", "returned", "tampa"]
 hold = 1.2
@@ -243,6 +248,7 @@ shots = [
 
 [[beats]]
 chapter = true
+tone = "curious, fast-paced"
 say = "Esa película la hizo el gobierno de Estados Unidos. Y tiene final feliz."
 claims = ["tampa"]
 shots = [
@@ -270,6 +276,7 @@ shots = [
 ]
 
 [[beats]]
+tone = "energetic"
 say = "El método era simple, y pesado. Un inspector toca la puerta, entra, y busca agua."
 claims = ["inspection"]
 shots = [
@@ -289,6 +296,7 @@ shots = [
 ]
 
 [[beats]]
+tone = "excited"
 say = "Y funcionó. A mediados de 1962, 15 países tenían certificado: libres del mosquito. El Perú, entre ellos."
 claims = ["free"]
 hold = 0.4
@@ -302,6 +310,7 @@ shots = [
 ]
 
 [[beats]]
+tone = "intrigued"
 say = "Ahora busca a Estados Unidos, el país de la película. No está."
 claims = ["free", "tampa"]
 hold = 0.5
@@ -312,7 +321,7 @@ say = "México le había propuesto atacar al mosquito juntos, a los dos lados de
 claims = ["border"]
 hold = 0.3
 shots = [
-  { set = "continent", camera = "border" },
+  { set = "continent", camera = "border", routes = ["frontera"] },
   { media = "tampa", at = 189, camera = "side", weight = 1.1 },
   { media = "tampa", at = 205.9, camera = "tight", weight = 0.85 },
 ]
@@ -321,7 +330,7 @@ shots = [
 say = "Su programa recién empezó en febrero de 1964. Y no revisaba dentro de las casas."
 claims = ["late", "outside"]
 shots = [
-  { text = "1964", camera = "screen", weight = 0.7 },
+  { set = "continent", camera = "north", text = "1964", weight = 0.9 },
   { media = "inspector", at = 594, camera = "side" },
   { media = "inspector", at = 615, camera = "room" },
 ]
@@ -333,6 +342,7 @@ hold = 0.3
 shots = [{ media = "inspector", at = 684, camera = "tight" }]
 
 [[beats]]
+tone = "wry"
 say = "En la película, todos abren. En la vida real, no."
 claims = ["doors", "inspection"]
 hold = 0.4
@@ -343,11 +353,12 @@ shots = [
 
 [[beats]]
 chapter = true
+tone = "curious, fast-paced"
 say = "En 1967, el mosquito volvió a Brasil. Lo encontraron en Belém, a la entrada del Amazonas."
 claims = ["brazil"]
 hold = 0.4
 shots = [
-  { media = "inspector", at = 153, camera = "tight", weight = 0.7 },
+  { media = "inspector", at = 153, camera = "tight", weight = 0.6 },
   { set = "continent", camera = "amazon", text = "BELÉM, 1967", back = ["Brasil"] },
 ]
 
@@ -356,11 +367,11 @@ say = "En 1969, Estados Unidos avisó que cerraba su programa."
 claims = ["closed"]
 shots = [
   { media = "tampa", at = 1003.4, camera = "side" },
-  { text = "1969:\nCERRADO", camera = "screen" },
+  { set = "continent", camera = "north", text = "1969: CERRADO" },
 ]
 
 [[beats]]
-say = "Para entonces, el mosquito ya había vuelto a por lo menos cinco países que lo habían eliminado."
+say = "Y el mosquito ya había vuelto a por lo menos cinco países que lo habían eliminado."
 claims = ["five"]
 hold = 0.5
 shots = [
@@ -371,6 +382,7 @@ shots = [
 ]
 
 [[beats]]
+tone = "wry"
 say = "Sería cómodo dejarlo ahí, y echarle la culpa a uno solo. Pero no fue el único."
 opinion = true
 shots = [
@@ -381,7 +393,7 @@ shots = [
 [[beats]]
 say = "Jamaica, Haití, República Dominicana y Martinica habían suspendido sus campañas."
 claims = ["suspended"]
-shots = [{ set = "continent", camera = "caribbean" }]
+shots = [{ set = "continent", camera = "caribbean", routes = ["jamaica", "haiti", "dominicana", "martinica"] }]
 
 [[beats]]
 say = "Y en Trinidad y en Puerto Rico aparecieron mosquitos que resistían el insecticida."
@@ -393,6 +405,7 @@ shots = [
 ]
 
 [[beats]]
+tone = "intrigued"
 say = "Además, este mosquito sabe esperar."
 claims = ["wall", "dry"]
 hold = 0.3
@@ -423,12 +436,13 @@ shots = [
 
 [[beats]]
 chapter = true
+tone = "curious, fast-paced"
 say = "¿Y cómo llegó a Iquitos? A Iquitos solo se entra por avión o por río."
 claims = ["river"]
 hold = 0.2
 shots = [
-  { set = "map", camera = "place", place = [-73.25, -3.75] },
-  { media = "inspector", at = 80, camera = "side", weight = 0.8 },
+  { set = "map", camera = "place", place = [-73.25, -3.75], weight = 0.7 },
+  { set = "map", camera = "river", routes = ["ucayali", "amazonas-peru"], maybe = true, weight = 1.3 },
 ]
 
 [[beats]]
@@ -436,44 +450,46 @@ say = "No hemos encontrado una prueba de cómo entró en 1984. Pero hay una pist
 claims = ["returned"]
 hold = 0.3
 shots = [
-  { set = "map", camera = "country" },
-  { media = "inspector", at = 947, camera = "tight" },
+  { set = "continent", camera = "whole", routes = ["amazonas"], maybe = true },
+  { media = "inspector", at = 947, camera = "tight", weight = 0.7 },
 ]
 
 [[beats]]
+tone = "excited"
 say = "En 2013, unos investigadores revisaron 32 barcazas en Iquitos. En 23 encontraron al mosquito adulto."
 claims = ["surveyed", "barges"]
 hold = 0.5
 shots = [
-  { media = "inspector", at = 951.2, camera = "side", weight = 0.7 },
-  { media = "inspector", at = 954, camera = "screen", weight = 1.15 },
-  { text = "23 DE 32\nBARCAZAS", camera = "screen", weight = 1.15 },
+  { media = "inspector", at = 951.2, camera = "side", weight = 0.6 },
+  { set = "boats", camera = "near", count = 32, weight = 0.8 },
+  { set = "boats", camera = "all", count = 32, marked = 23, text = "23 DE 32", weight = 1.5 },
 ]
 
 [[beats]]
-say = "Se criaba en los charcos de la bodega, y viajaba con la carga: 570 kilómetros por viaje, en promedio."
+say = "Se criaba en los charcos de la bodega. Y viajaba con la carga: 570 kilómetros por viaje, en promedio, en las barcazas grandes."
 claims = ["puddles", "trip"]
 hold = 0.3
 shots = [
-  { set = "jar", camera = "larvae" },
-  { set = "map", camera = "country", text = "570 KM POR VIAJE" },
+  { set = "jar", camera = "larvae", weight = 0.7 },
+  { set = "map", camera = "river", routes = ["ucayali"], text = "570 KM POR VIAJE", weight = 1.4 },
 ]
 
 [[beats]]
 say = "Una vez en Iquitos, se quedó. Para 1988, el 26% de las casas revisadas tenía larvas."
 claims = ["houses"]
 shots = [
-  { media = "inspector", at = 351, camera = "side" },
-  { text = "26%", camera = "screen" },
+  { media = "inspector", at = 351, camera = "side", weight = 0.6 },
+  { set = "houses", camera = "all", count = 100, marked = 26, text = "26%, 1988" },
 ]
 
 [[beats]]
+tone = "serious"
 say = "En 1990 llegó la epidemia. Solo en Iquitos, se calcula que pudieron enfermarse unas setenta y seis mil personas."
 claims = ["epidemic"]
 hold = 0.5
 shots = [
-  { media = "inspector", at = 158.1, camera = "tight" },
-  { text = "76,000", camera = "screen" },
+  { media = "inspector", at = 158.1, camera = "tight", weight = 0.7 },
+  { set = "map", camera = "place", place = [-73.25, -3.75], text = "76,000 EN IQUITOS" },
 ]
 
 [[beats]]
@@ -489,40 +505,49 @@ shots = [{ set = "map", camera = "place", place = [-77.03, -12.05], text = "LIMA
 
 [[beats]]
 chapter = true
+tone = "calm, urgent"
 say = "Si alguien en tu casa tiene dengue, mira la fiebre."
 claims = ["critical"]
-shots = [{ set = "chart", camera = "form", level = [0.0, 0.5] }]
+shots = [
+  { set = "chart", camera = "form", level = [0.0, 0.5] },
+]
 
 [[beats]]
 say = "Cuando baja, parece que ya pasó. Es al revés: ahí empieza la etapa crítica, que dura entre 24 y 48 horas."
 claims = ["critical"]
 hold = 0.3
 shots = [
-  { set = "chart", camera = "line", level = [0.5, 0.72] },
-  { set = "chart", camera = "line", level = [0.72, 0.93], place = [5.4, 37.75], text = "24 A 48 HORAS" },
+  { set = "chart", camera = "line", level = [0.5, 0.66], weight = 0.8 },
+  { set = "chart", camera = "signs", level = [0.66, 1.0], place = [5.9, 37.8], text = "24 A 48 HORAS" },
 ]
 
 [[beats]]
 say = "Dolor de barriga. Vómitos seguidos. Sangrado. Mucho cansancio, o inquietud."
 claims = ["signs"]
 shots = [
-  { text = "DOLOR DE\nBARRIGA", camera = "screen" },
-  { text = "VÓMITOS", camera = "tight", weight = 0.9 },
-  { text = "SANGRADO", camera = "screen", weight = 0.7 },
-  { text = "CANSANCIO\nO INQUIETUD", camera = "tight", weight = 1.5 },
+  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 40.0], text = "DOLOR DE BARRIGA", weight = 1.1 },
+  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 39.55], text = "VÓMITOS SEGUIDOS", weight = 1.0 },
+  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 39.1], text = "SANGRADO", weight = 0.7 },
+  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 38.65], text = "CANSANCIO O INQUIETUD", weight = 1.5 },
 ]
 
 [[beats]]
+tone = "urgent"
 say = "Con una sola de esas señales, a emergencia. No esperes a mañana."
 claims = ["signs"]
 hold = 0.3
-shots = [{ text = "A EMERGENCIA", camera = "screen", push = 0.08 }]
+shots = [
+  { set = "chart", camera = "signs", level = [1.0, 1.0], push = 0.03 },
+]
 
 [[beats]]
+tone = "intrigued"
 say = "Entonces, ¿quién lo dejó volver?"
 opinion = true
 hold = 0.5
-shots = [{ set = "continent", camera = "whole", push = 0.06 }]
+shots = [
+  { set = "continent", camera = "whole", routes = ["amazonas"], maybe = true, level = [1.0, 1.0], push = 0.06 },
+]
 
 [[beats]]
 say = "No fue un país, ni un solo error. Fue creer que ya habíamos ganado."
@@ -534,12 +559,14 @@ shots = [
 ]
 
 [[beats]]
+tone = "quiet"
 say = "Una campaña termina. El mosquito no se entera."
 opinion = true
 hold = 0.4
 shots = [{ media = "inspector", at = 226, camera = "screen" }]
 
 [[beats]]
+tone = "warm, energetic"
 say = "Así que, una vez por semana, bota el agua y escobilla las paredes. Ahí están los huevos."
 claims = ["scrub", "wall"]
 hold = 0.3
@@ -564,6 +591,7 @@ say = "Esa película de 1945 se llama: Depende de ti."
 claims = ["tampa"]
 hold = 1.7
 shots = [
-  { media = "tampa", at = 8, camera = "side" },
-  { text = "DEPENDE\nDE TI", camera = "screen", push = 0.1, weight = 1.3 },
+  { media = "tampa", at = 5, camera = "side" },
+  { media = "tampa", at = 7.5, camera = "screen", push = 0.1, weight = 1.3 },
 ]
+

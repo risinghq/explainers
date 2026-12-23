@@ -39,7 +39,8 @@ def main() -> None:
 
 def run(stage: str, episode: Episode) -> Path:
     if stage == "voice":
-        return voice.record(episode)[0].parent
+        voice.record(episode)
+        return episode.out / "voice"
     if stage == "previs":
         # Frames filmed from an older tape would mix with the new one.
         for frames in ("draft", "look", "final"):

@@ -32,8 +32,8 @@ uv run explainers check --online episodes/dengue
 ```
 
 `voice` and the stages after it need `ffmpeg` and `ELEVENLABS_API_KEY`. Recorded takes are kept in
-`~/.cache/explainers`, one for each chapter of the script. A changed line records its chapter and the
-one after it again, and the rest stay as they were. `previs`, `look` and `final` need Blender 5. Set `BLENDER` to its path. From WSL that can be the Windows `blender.exe`. They use
+`~/.cache/explainers`, one for each chapter of the script. A changed line records its chapter again,
+and the rest stay as they were. `previs`, `look` and `final` need Blender 5. Set `BLENDER` to its path. From WSL that can be the Windows `blender.exe`. They use
 an NVIDIA RTX card if there is one, and the processor if not, which is much slower.
 
 Music is not in this repository, because its licence does not let us hand it on. An episode names
@@ -42,5 +42,6 @@ its track and page. Download it to `~/.cache/explainers/music`.
 How we choose and tell a story: [docs/method.md](docs/method.md).
 
 The code is MIT. The fonts in [assets](assets) are under the SIL Open Font License. The models
-are CC0, from [Poly Haven](https://polyhaven.com). Each film keeps the licence its episode file
+are CC0, from [Poly Haven](https://polyhaven.com). The borders and rivers are public domain, from
+[Natural Earth](https://www.naturalearthdata.com). Each film keeps the licence its episode file
 records.

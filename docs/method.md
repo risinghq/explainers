@@ -38,6 +38,13 @@ When sources disagree, say so on screen.
 - The camera stands still. Move it once, for the line that matters most.
 - Show a number as things that can be counted, and the words as something printed or pressed. Flat
   graphics look clean and belong to no place.
+- On a map, draw the way something travelled. A solid line is a route a source names. A dashed line
+  is only a possible one, and the narrator says so.
+- The television plays film. A date, a number or a warning goes on the object it is about.
+- A label lands while the line says it, and the pencil is out of the way before that.
+- Give each part of the script a tone. A voice that never changes loses the viewer.
+- Only one person speaks at a time. Film murmurs under the narrator, or the narrator stops and the
+  film speaks. Its sound fades at every cut.
 - Music sits well under the voice. Check the mix by transcribing it: a word the transcript loses is
   a word a viewer loses.
 - One accent colour. A card carries one number or a few words.

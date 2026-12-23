@@ -8,6 +8,7 @@ from explainers.cli import main
 EPISODE = """
 question = "Q"
 voice = "es-PE-AlexNeural"
+pace = 15
 [claims.deaths]
 title = "Report, 2023"
 url = "https://example.org"

@@ -1,7 +1,7 @@
 """Record each chapter of the script as one take, then cut it into beats.
 
-One take keeps the tone running across beats. Each take is asked for with the chapter before it as
-context, so a changed line records its own chapter and the next one again. Needs ELEVENLABS_API_KEY.
+One take keeps the tone running across beats, and a changed line records only its own chapter again.
+Needs ELEVENLABS_API_KEY.
 """
 
 import base64
@@ -12,58 +12,88 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from explainers.episode import Episode
-from explainers.media import cache, ffmpeg
+import numpy as np
+
+from explainers.episode import Beat, Episode
+from explainers.media import RATE, Sound, cache, ffmpeg, samples
 
 API = "https://api.elevenlabs.io/v1/text-to-speech"
-MODEL = "eleven_multilingual_v2"
+MODEL = "eleven_v3"
 MARGIN = 0.06
+FASTEST = 1.2  # a voice sped up more than this sounds hurried
+SILENCE = 0.008  # the loudest sample in a pause of the voice
+QUIET = 6  # hundredths of a second: longer than the stop inside a word
 
 
-def record(episode: Episode) -> list[Path]:
-    """One wav per beat, with the silence around it trimmed."""
+def record(episode: Episode) -> list[Path | None]:
+    """One wav per beat, with the silence around it trimmed, or None where a film speaks."""
     folder = episode.out / "voice"
     folder.mkdir(parents=True, exist_ok=True)
-    paths: list[Path] = []
-    before = ""
-    for lines in chapters(episode):
-        text = " ".join(lines)
-        take, times = one_take(episode, text, before)
-        for start, end in spans(lines, times):
-            path = folder / f"{len(paths):02}.wav"
-            ffmpeg("-ss", start, "-to", end, "-i", take, "-ar", 48000, "-ac", 2, path)
-            paths.append(path)
-        before = text
+    paths: list[Path | None] = [None] * len(episode.beats)
+    for chapter in chapters(episode):
+        lines = [f"[{beat.tone}] {beat.say}" if beat.tone else beat.say for _, beat in chapter]
+        take, times = one_take(episode, " ".join(lines))
+        cuts = opened(samples("-i", take), spans(lines, times))
+        # The model keeps its own pace from take to take, so each is brought to the episode's.
+        pace = sum(len(beat.say) for _, beat in chapter) / sum(end - start for start, end in cuts)
+        tempo = min(max(episode.pace / pace, 1.0), FASTEST)
+        for (number, _), (start, end) in zip(chapter, cuts, strict=True):
+            path = paths[number] = folder / f"{number:02}.wav"
+            ffmpeg("-ss", start, "-to", end, "-i", take, "-af", f"atempo={tempo:.3f}",
+                   "-ar", 48000, "-ac", 2, path)  # fmt: skip
     return paths
 
 
-def chapters(episode: Episode) -> list[list[str]]:
-    found: list[list[str]] = []
-    for beat in episode.beats:
+def chapters(episode: Episode) -> list[list[tuple[int, Beat]]]:
+    found: list[list[tuple[int, Beat]]] = []
+    for number, beat in enumerate(episode.beats):
         if beat.chapter or not found:
             found.append([])
-        found[-1].append(beat.say)
+        if beat.say:
+            found[-1].append((number, beat))
     return found
 
 
 def spans(lines: list[str], times: dict[str, Any]) -> list[tuple[float, float]]:
-    """When each line is spoken, from the times of its first and last characters."""
+    """When each line is spoken, from the times of its first and last characters.
+
+    A tone in brackets is never spoken, so the line starts after it.
+    """
     starts = times["character_start_times_seconds"]
     ends = times["character_end_times_seconds"]
     found, first = [], 0
     for line in lines:
         last = first + len(line) - 1
-        before = ends[first - 1] if first else 0.0
-        found.append((max(starts[first] - MARGIN, before, 0.0), ends[last] + MARGIN))
+        said = first + (line.index("] ") + 2 if line.startswith("[") else 0)
+        before = ends[first - 2] if first else 0.0
+        found.append((max(starts[said] - MARGIN, before), ends[last] + MARGIN))
         first = last + 2
     return found
 
 
-def one_take(episode: Episode, text: str, before: str) -> tuple[Path, dict[str, Any]]:
-    settings = {"stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "speed": episode.speed}
+def opened(take: Sound, cuts: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Move each start to where the sound begins: the model reports many words early or late."""
+    step = RATE // 100
+    peaks = np.abs(take[: len(take) // step * step]).reshape(-1, step * 2).max(axis=1)
+    loud = peaks > SILENCE
+    found, before = [], 0.0
+    for start, end in cuts:
+        at, first = int(start * 100), int(before * 100)
+        while at > first and loud[max(at - QUIET, first) : at + 1].any():
+            at -= 1
+        while at < end * 100 and not loud[at : at + QUIET + 1].any():
+            at += 1
+        found.append((at / 100, end))
+        before = end
+    return found
+
+
+def one_take(episode: Episode, text: str) -> tuple[Path, dict[str, Any]]:
+    settings = {
+        "stability": 0.5,
+        "similarity_boost": 0.8,
+    }
     asked = {"text": text, "model_id": MODEL, "voice_settings": settings}
-    if before:
-        asked["previous_text"] = before
     body = json.dumps(asked).encode()
     name = hashlib.sha256(episode.voice.encode() + body).hexdigest()[:16]
     audio, times = cache() / f"{name}.mp3", cache() / f"{name}.json"

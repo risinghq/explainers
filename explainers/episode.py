@@ -31,8 +31,11 @@ class Shot:
     other sets show the text as a label. `place` is a longitude and latitude for the map's pin,
     or a day and a temperature for a label on the fever chart. `count` is how many candles burn. On
     the continent, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin
-    lands, and it stays for the rest of the episode. `level` is where something starts and ends: the
-    water in the jar, as a share of full, or the line on the fever chart, as a share of the days.
+    lands, and it stays for the rest of the episode. `routes` names lines in `sheets.ROUTES` that a
+    pencil draws, dashed when the shot says `maybe`. On boats and houses, `count` is how many stand
+    there and `marked` how many get a pin. `level` is where something starts and ends: the
+    water in the jar, as a share of full, the line on the fever chart, as a share of the days, or a
+    route, as a share of its length.
     `push` is the share of the way to its subject that the camera travels: leave it at 0 unless the
     line asks for it.
     """
@@ -46,6 +49,9 @@ class Shot:
     count: int = 0
     free: tuple[str, ...] = ()
     back: tuple[str, ...] = ()
+    routes: tuple[str, ...] = ()
+    maybe: bool = False
+    marked: int = 0
     level: tuple[float, float] | None = None
     push: float = 0.0
     weight: float = 1.0
@@ -65,8 +71,15 @@ class Music:
 
 @dataclass(frozen=True)
 class Beat:
-    say: str
+    """A line of the narrator, or `plays` seconds in which the first shot's film speaks instead.
+
+    `tone` tells the voice how to say the line, in English, as an actor would be told.
+    """
+
     shots: tuple[Shot, ...]
+    say: str = ""
+    plays: float = 0.0
+    tone: str = ""
     claims: tuple[str, ...] = ()
     opinion: bool = False
     hold: float = 0.15
@@ -78,7 +91,7 @@ class Episode:
     folder: Path
     question: str
     voice: str
-    speed: float
+    pace: float  # characters spoken in a second
     claims: dict[str, Claim]
     media: dict[str, Footage]
     beats: tuple[Beat, ...]
@@ -98,7 +111,7 @@ def load(folder: Path) -> Episode:
         folder=folder,
         question=raw["question"],
         voice=raw["voice"],
-        speed=raw.get("speed", 1.0),
+        pace=raw["pace"],
         claims={k: Claim(**v) for k, v in raw["claims"].items()},
         media={k: Footage(**v) for k, v in raw["media"].items()},
         beats=beats,

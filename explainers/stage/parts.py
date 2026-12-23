@@ -131,11 +131,12 @@ def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types
     tape = bpy.data.materials.get("tape") or surface("tape", (0.42, 0.018, 0.014), 0.28)
     white = bpy.data.materials.get("pressed") or surface("pressed", (0.78, 0.74, 0.68), 0.6)
     half, tall, thick = long / 2, height / 2, height * 0.03
-    # A strip never lies quite flat: both ends lift.
+    # A strip never lies quite flat: both ends lift, past the last letter.
+    curl = max(6, len(text) * 0.8)
     steps = 40
     spine = [-half + long * k / steps for k in range(steps + 1)]
     points = [
-        (x, y, thick + height * 0.12 * abs(x / half) ** 6) for x in spine for y in (-tall, tall)
+        (x, y, thick + height * 0.12 * abs(x / half) ** curl) for x in spine for y in (-tall, tall)
     ]
     faces = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(steps)]
     strip = add(scene, "tape", solid("tape", points, faces), tape)
@@ -156,6 +157,19 @@ def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types
         thing.rotation_euler.z = 0.03 * slip
         thing.parent = strip
     return strip
+
+
+def arrive(things: list[bpy.types.Object], shown: bool, lands: float | None, n: int) -> None:
+    """A label drops into its place `lands` seconds into the shot, or already lies there."""
+    late = n / FPS - lands if lands is not None else math.inf
+    for thing in things:
+        thing.hide_render = not shown or late < -0.25
+    strip = things[0]
+    if "rest" not in strip:
+        strip["rest"], strip["turn"] = strip.location.z, strip.rotation_euler.y
+    high = min(-late / 0.2, 1.3) ** 2 if late < 0 else 0.0
+    strip.location.z = strip["rest"] + 0.10 * high
+    strip.rotation_euler.y = strip["turn"] + 0.35 * high
 
 
 def aim(view: bpy.types.Object, camera: Camera, push: float) -> None:

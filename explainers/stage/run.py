@@ -18,8 +18,9 @@ import atlas  # noqa: E402
 import candles  # noqa: E402
 import chart  # noqa: E402
 import jar  # noqa: E402
+import tally  # noqa: E402
 import television  # noqa: E402
-from parts import Set, aim  # noqa: E402
+from parts import Set, aim, arrive  # noqa: E402
 
 SETS = {
     "tv": television,
@@ -28,6 +29,8 @@ SETS = {
     "jar": jar,
     "candles": candles,
     "chart": chart,
+    "boats": tally,
+    "houses": tally,
 }
 
 
@@ -67,9 +70,9 @@ def film(stage: Set, shots: list[dict], target: Path, quality: str) -> None:
 
 def ready(stage: Set, shot: dict, n: int) -> None:
     """Everything in its place for frame `n` of the shot."""
+    shown = {tag["text"]: tag["lands"] for tag in shot["labels"]}
     for text, things in stage.labels.items():
-        for thing in things:
-            thing.hide_render = text != shot["text"]
+        arrive(things, text in shown, shown.get(text), n)
     stage.pose(shot, n)
     aim(stage.scene.camera, stage.cameras[shot["camera"]], shot["push"] * n / shot["frames"])
 

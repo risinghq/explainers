@@ -8,9 +8,15 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
+from numpy.typing import NDArray
+
 from explainers.episode import Footage
 
+Sound = NDArray[np.float32]
+
 PIECE = 8 * 1024 * 1024
+RATE = 48000
 
 
 def download(footage: Footage) -> Path:
@@ -60,6 +66,14 @@ def loudness(*source: object) -> float:
         check=True, capture_output=True, text=True,
     )  # fmt: skip
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", answer.stderr)[-1])
+
+
+def samples(*source: object) -> Sound:
+    """What an ffmpeg input sounds like, in stereo at `RATE`."""
+    command = ["ffmpeg", "-nostdin", "-v", "error", *map(str, source), "-vn"]
+    command += ["-ar", str(RATE), "-ac", "2", "-f", "f32le", "-"]
+    raw = subprocess.run(command, check=True, capture_output=True).stdout
+    return np.frombuffer(raw, "f4").reshape(-1, 2)
 
 
 def ffmpeg(*args: object) -> None:

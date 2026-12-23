@@ -23,6 +23,10 @@ def problems(episode: Episode) -> list[str]:
         where = f"beat {number}"
         if not beat.shots:
             found.append(f"{where}: has no picture")
+        if bool(beat.say) == bool(beat.plays):
+            found.append(f"{where}: needs either a line to say or seconds that a film plays")
+        if beat.plays and not (beat.shots and beat.shots[0].media):
+            found.append(f"{where}: plays a film but its first shot has none")
         if not beat.claims and not beat.opinion:
             found.append(f"{where}: cites no claim and is not marked as opinion")
         found += [f"{where}: unknown claim {c!r}" for c in beat.claims if c not in episode.claims]
@@ -33,7 +37,13 @@ def problems(episode: Episode) -> list[str]:
         ]
         cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
         support = numbers(" ".join(f"{c.title} {c.quote}" for c in cited))
-        counted = [str(n) for s in beat.shots for n in (s.count, len(s.free)) if n]
+        counted = [
+            str(n)
+            for s in beat.shots
+            for n in (s.count, s.marked, len(s.free))
+            # A hundred houses stand for all of them when the line gives a percentage.
+            if n and not (n == 100 and "%" in beat.say)
+        ]
         shown = " ; ".join([beat.say, *(s.text for s in beat.shots), *counted])
         found += [f"{where}: no cited source states {n}" for n in sorted(numbers(shown) - support)]
     return found
