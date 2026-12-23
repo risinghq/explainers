@@ -42,8 +42,8 @@ def title(text: str) -> Image.Image:
     image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     if text:
         mask = Image.new("L", (WIDTH, HEIGHT), 0)
-        font = ImageFont.truetype(FONT, 62)
-        ImageDraw.Draw(mask).text((52, HEIGHT - 56), text, font=font, fill=255, anchor="ld")
+        font = ImageFont.truetype(FONT, 46)
+        ImageDraw.Draw(mask).text((52, HEIGHT - 42), text, font=font, fill=255, anchor="ld")
         shade = mask.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(v * 2.6, 235))
         image.paste((8, 8, 10, 255), mask=shade)
         image.paste((*CREAM, 255), mask=worn(mask, len(text)))
