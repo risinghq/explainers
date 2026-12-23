@@ -63,6 +63,7 @@ PERU = Map(
         ("Iquitos", (-73.25, -3.75), "right"),
         ("Lima", (-77.03, -12.05), "right"),
         ("Pucallpa", (-74.55, -8.38), "left"),
+        ("Yurimaguas", (-76.11, -5.90), "left"),
     ),
 )
 AMERICAS = Map(
@@ -93,8 +94,11 @@ AMERICAS = Map(
     ),
     seas=(("Océano\nPacífico", (-104.0, -12.0)), ("Océano\nAtlántico", (-48.0, 26.0))),
 )
-# Where each country's pin goes on the map of the Americas.
+# Where a pin goes on the maps.
 PLACES = {
+    "Iquitos": (-73.25, -3.75),
+    "Pucallpa": (-74.55, -8.38),
+    "Yurimaguas": (-76.11, -5.90),
     "Belice": (-88.7, 17.3),
     "Bolivia": (-64.8, -14.6),
     "Brasil": (-48.5, -1.45),  # Belém, where the mosquito was found again
@@ -133,12 +137,15 @@ def ring(east: float, north: float, wide: float, tall: float) -> list[list[float
     ]
 
 
-IQUITOS, PUCALLPA, BELEM = (-73.25, -3.75), (-74.55, -8.38), (-48.5, -1.45)
-UPSTREAM = course("Amazonas", (-52.71, -1.58), IQUITOS)
-# What a pencil draws on a map. A boat from Belém passes behind the island of Marajó.
+IQUITOS, PUCALLPA, BELEM = PLACES["Iquitos"], PLACES["Pucallpa"], PLACES["Brasil"]
+DOWN = course("Amazonas", IQUITOS, (-52.71, -1.58))
+# A boat to Belém passes behind the island of Marajó.
+TO_BELEM = [*DOWN, [-51.6, -1.45], [-50.6, -1.75], [-49.4, -1.75], list(BELEM)]
+# What a pencil draws on a map, in the direction it draws it.
 ROUTES = {
-    "amazonas": [list(BELEM), [-49.4, -1.75], [-50.6, -1.75], [-51.6, -1.45], *UPSTREAM],
-    "amazonas-peru": [p for p in UPSTREAM if p[0] < -66.3],
+    "a-belem": TO_BELEM,
+    "a-iquitos": TO_BELEM[::-1],
+    "amazonas-peru": [p for p in DOWN if p[0] < -66.3],
     "ucayali": [
         *course("Ucayali", PUCALLPA, (-73.49, -4.44)),
         *course("Amazonas", (-73.49, -4.44), IQUITOS),

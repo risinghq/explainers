@@ -101,7 +101,7 @@ def pencil(scene: bpy.types.Scene) -> bpy.types.Object:
 
 
 def hold(stick: bpy.types.Object, tip: Vector | None, second: float, lifted: float = 0.0) -> None:
-    """The pencil at its point, `lifted` seconds after it left the paper, or out of the shot."""
+    """The pencil at its point, `lifted` seconds from touching the paper, or out of the shot."""
     away = tip is None or lifted > 0.6
     for part in (stick, *stick.children):
         part.hide_render = away
@@ -114,14 +114,14 @@ def hold(stick: bpy.types.Object, tip: Vector | None, second: float, lifted: flo
 
 
 def drawing(shot: dict, n: int) -> tuple[float, float]:
-    """How far the shot's line is at frame `n`, and for how many seconds the pencil has been up.
+    """How far the shot's line is at frame `n`, and how many seconds the pencil is from the paper.
 
-    The hand starts just after the cut and is done before the shot ends.
+    The hand comes down when the camera is there and is done before the shot ends.
     """
     start, end = shot["level"] or (0.0, 1.0)
     second, whole = n / FPS, shot["frames"] / FPS
     if start == end:
         return end, math.inf
-    begin, done = min(0.25, whole * 0.1), whole * 0.72
+    begin, done = shot["wait"], whole * 0.78
     part = min(max((second - begin) / (done - begin), 0.0), 1.0)
-    return start + (end - start) * part, max(second - done, 0.0)
+    return start + (end - start) * part, max(begin - second, second - done, 0.0)

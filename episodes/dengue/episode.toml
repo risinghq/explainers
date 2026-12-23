@@ -2,6 +2,81 @@ question = "¿Quién dejó volver al mosquito del dengue?"
 voice = "kIVGrdJmAh9zNqLfBLUo" # Giancarlos, a Peruvian narrator from the ElevenLabs library
 pace = 15.5
 
+[claims.letter]
+title = "Fred L. Soper to the Minister of Health of Brazil, 24 August 1967"
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X137-doc"
+quote = "It is indeed a shock to learn that Belém do Pará is once more infested with Aedes aegypti."
+read = "2026-12-23"
+
+[claims.threat]
+title = "Fred L. Soper to the Minister of Health of Brazil, 24 August 1967"
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X137-doc"
+quote = "The reinfestation of Belém, lying as it does at the mouth of the Amazon, represents a threat of ready reinfestation of the Amazon Valley of Brazil and Peru in the immediate future"
+read = "2026-12-23"
+
+[claims.visits]
+title = "Fred L. Soper to the Minister of Health of Brazil, 24 August 1967"
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X137-doc"
+quote = "required between 1931 and 1958, 617,000,000 house visits."
+read = "2026-12-23"
+
+[claims.boat]
+title = "Fred L. Soper to Paulo Antunes, 26 September 1968"
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X139-doc"
+quote = "that a boat arrived from Porto Velho at Manaos with Aedes aegypti breeding on board."
+read = "2026-12-23"
+
+[claims.grief]
+title = "Fred L. Soper to Paulo Antunes, 26 September 1968"
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X139-doc"
+quote = "during the past five years is one of the greatest disappointments I have ever experienced."
+read = "2026-12-23"
+
+[claims.guard]
+title = "Fred L. Soper papers, on the Aedes aegypti service in Brazil"
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-2935038RX297-leaf"
+quote = "The guarda who failed to die in an explosion in the Nichteroy Arsenal because of absence from duty, was discharged on reporting alive for duty the next day."
+read = "2026-12-23"
+
+[claims.head]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "Soper, a major advocate of Aedes aegypti eradication, had served as head of the Continental Campaign during its first ten years."
+
+[claims.downriver]
+title = "Boletín de la Oficina Sanitaria Panamericana, octubre de 1947"
+url = "https://iris.paho.org/handle/10665.2/12922"
+quote = "la terminación de las frecuentes infestaciones de Manaus y Belém (Brasil) por embarcaciones procedentes de Iquitos"
+read = "2026-12-23"
+
+[claims.craft]
+title = "Pan American Health Organization, press release 69/23, 2 October 1969"
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-2935038RX533-leaf"
+quote = "Small craft from Caribbean ports introduced Aedes aegypti into Belem, the Brazilian port-city at the mouth of the Amazon River in 1967"
+read = "2026-12-23"
+
+[claims.table]
+title = "Informe de marzo 1967 sobre la campaña de erradicación del Aedes aegypti en las Américas, CD17/15, anexo III"
+url = "https://iris.paho.org/handle/10665.2/5713"
+quote = "Perú I.40 XII.64 638.000 100,0 4.320 191 191 191 - E"
+read = "2026-12-23"
+
+[claims.watch]
+title = "Genetic structure of Aedes aegypti populations in Peru, Memórias do Instituto Oswaldo Cruz, 2001"
+url = "https://www.scielo.br/j/mioc/a/MWkHfvSTtbrsHzd6JhSjKMh/?lang=en"
+quote = "The control campaigns were replaced by local surveillance programs until 1964 when they were discontinued. Based on PAHO recommendations, surveillance programs were re-established in 1972. Unfortunately, these programs were progressively less organized."
+
+[claims.unnoticed]
+title = "Genetic structure of Aedes aegypti populations in Peru, Memórias do Instituto Oswaldo Cruz, 2001"
+url = "https://www.scielo.br/j/mioc/a/MWkHfvSTtbrsHzd6JhSjKMh/?lang=en"
+quote = "Based on the 1984 surveillance, it had become widely established in the towns of Iquitos and Yurimaguas (Departament of Loreto) and Pucallpa (Department of Ucayali) suggesting, that although it went unnoticed, the re-establishment of Ae. aegypti in the region must have occurred a few years earlier."
+
+[claims.yavari]
+title = "First reported outbreak of classical dengue fever at Iquitos, Bulletin of PAHO, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "The first cases of the epidemic reported here appeared among residents of Yavari Avenue in Iquitos near the end of March 1990."
+read = "2026-12-23"
+
 [claims.tampa]
 title = "It's Up To You: Dengue-Yellow Fever Control, US Public Health Service, 1945"
 url = "https://archive.org/details/ItsUpToYouDengue-yellowFeverControl1945"
@@ -52,35 +127,15 @@ title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde
 url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
 quote = "the U.S. program did nothing to identify or eliminate mosquito breeding grounds inside of private residences"
 
-[claims.doors]
-title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
-url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
-quote = "Citizens there, unlike their peers in other countries of the Americas, would not open their homes to health agents."
-
-[claims.brazil]
-title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
-url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
-quote = "Threat turned into reality in 1967, when Brazil informed PAHO that its territory had been reinfested by Aedes aegypti, eradicated in 1958. The mosquito had been found in Belém"
-
 [claims.closed]
 title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
 url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
 quote = "In May 1969, Surgeon General William H. Stewart advised PAHO that the U.S. Eradication Program would be closed"
 
-[claims.five]
-title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
-url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
-quote = "reinfestations in at least five countries of the Americas where Aedes aegypti had been successfully eradicated: Panama, Honduras, El Salvador, Mexico, and Brazil"
-
 [claims.suspended]
 title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
 url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
 quote = "Jamaica, Haiti, the Dominican Republic, and Martinique had suspended their eradication programs"
-
-[claims.resistant]
-title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
-url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
-quote = "first in Trinidad and later in Puerto Rico - that the new invaders appeared to be resistant to DDT, dieldrin, and other insecticides"
 
 [claims.wall]
 title = "Life Cycle of Aedes Mosquitoes, CDC"
@@ -97,11 +152,6 @@ title = "Life Cycle of Aedes Mosquitoes, CDC"
 url = "https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html"
 quote = "A mosquito egg takes 7–10 days to develop into an adult mosquito."
 
-[claims.river]
-title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
-url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
-quote = "only accessible by airplane or river travel"
-
 [claims.surveyed]
 title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
 url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
@@ -116,11 +166,6 @@ quote = "Of the 32 individual barges sampled, adult Ae. aegypti were found in 23
 title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
 url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
 quote = "were produced in puddles formed in cargo holds"
-
-[claims.trip]
-title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
-url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
-quote = "with an average path distance of 570 km per trip"
 
 [claims.houses]
 title = "Dengue Epidemic -- Peru, 1990, MMWR"
@@ -137,11 +182,6 @@ title = "Notes from the Field: Dengue Outbreak, Peru, 2023, MMWR"
 url = "https://www.cdc.gov/mmwr/volumes/73/wr/mm7304a4.htm"
 quote = "affected by extreme rainfall in early March 2023 related to Cyclone Yaku"
 
-[claims.lima]
-title = "Notes from the Field: Dengue Outbreak, Peru, 2023, MMWR"
-url = "https://www.cdc.gov/mmwr/volumes/73/wr/mm7304a4.htm"
-quote = "including in neighborhoods that have not historically reported dengue cases"
-
 [claims.critical]
 title = "Clinical Features of Dengue, CDC"
 url = "https://www.cdc.gov/dengue/hcp/clinical-signs/index.html"
@@ -156,6 +196,30 @@ quote = "Immediately go to a local clinic or emergency room if you or a family m
 title = "Preventing Mosquito Bites, CDC"
 url = "https://www.cdc.gov/mosquitoes/prevention/index.html"
 quote = "Once a week, empty and scrub, turn over, cover, or throw out items that hold water"
+
+[claims.holds]
+title = "Album of yellow fever control in Brazil, bulk 1938-1946, photograph 231"
+url = "https://resource.nlm.nih.gov/101084252X231"
+quote = "Inspecting a barge just after a rain. Note man bailing out water."
+read = "2026-12-23"
+
+[claims.zero]
+title = "Ministerio de Salud Pública y Asistencia Social del Perú, mapa, marzo de 1949"
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "En la selva la población mas importante, Iquitos, esta con 0.0%."
+read = "2026-12-23"
+
+[claims.adult]
+title = "Video Clips of Aedes aegypti Mosquito Life Cycle, CDC"
+url = "https://commons.wikimedia.org/wiki/File:Mosquito-aedes-aegypti-high-res.webm"
+quote = "Aedes aegypti mosquitoes can spread dengue, Zika, chikungunya, and yellow fever viruses."
+read = "2026-12-23"
+
+[media.aedes]
+title = "Aedes aegypti life cycle, CDC"
+page = "https://commons.wikimedia.org/wiki/File:Mosquito-aedes-aegypti-high-res.webm"
+file = "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/00/Mosquito-aedes-aegypti-high-res.webm/Mosquito-aedes-aegypti-high-res.webm.1080p.vp9.webm"
+license = "public domain"
 
 [media.inspector]
 title = "Aedes aegypti control (1945)"
@@ -195,6 +259,94 @@ page = "https://www.americatv.com.pe/noticias/amp/actualidad/dengue-se-desborda-
 file = "https://mdstrm.com/video/64618ca0f60d3b089885c87d.mp4"
 license = "quotation"
 
+[papers.carta]
+title = "Fred L. Soper to the Minister of Health of Brazil, 24 August 1967"
+page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X137-doc"
+file = "https://collections.nlm.nih.gov/pdf/nlm:nlmuid-101584650X137-doc"
+license = "quotation"
+at = [-0.36, 0.05]
+turn = 4
+[papers.carta.marks]
+belem = [0.440, 0.824, 0.3235]
+boca = [0.145, 0.854, 0.3380]
+valle = [0.145, 0.821, 0.3530]
+visitas = [0.145, 0.706, 0.4600]
+
+[papers.barco]
+title = "Fred L. Soper to Paulo Antunes, 26 September 1968, page 1"
+page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X139-doc"
+file = "https://collections.nlm.nih.gov/pdf/nlm:nlmuid-101584650X139-doc"
+license = "quotation"
+at = [-0.36, 0.05]
+turn = -3
+[papers.barco.marks]
+llega = [0.356, 0.810, 0.2990]
+criando = [0.130, 0.494, 0.3140]
+
+[papers.lancha]
+title = "Inspecting a barge, album of yellow fever control in Brazil, photograph 231"
+page = "https://resource.nlm.nih.gov/101084252X231"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-101084252X231-pgimg-2/pct:3.5,5,93.5,90/1600,/0/default.jpg"
+license = "quotation"
+at = [0.37, 0.09]
+wide = 0.23
+turn = -4
+photo = true
+
+[papers.mapa]
+title = "Ministerio de Salud Pública y Asistencia Social del Perú, mapa, marzo de 1949"
+page = "https://resource.nlm.nih.gov/2935038RX525"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-46/full/1800,/0/default.jpg"
+license = "quotation"
+at = [-0.61, 0.02]
+turn = -4
+[papers.mapa.marks]
+cero = [0.627, 0.802, 0.9440]
+
+[papers.iquitos]
+title = "Iquitos, December 1980, by LBM1948"
+page = "https://commons.wikimedia.org/wiki/File:Iquitos_1980_13.jpg"
+file = "https://upload.wikimedia.org/wikipedia/commons/d/d1/Iquitos_1980_13.jpg"
+license = "CC BY-SA"
+at = [0.36, 0.06]
+wide = 0.22
+turn = -5
+photo = true
+
+[papers.pena]
+title = "Fred L. Soper to Paulo Antunes, 26 September 1968, page 2"
+page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X139-doc"
+file = "https://collections.nlm.nih.gov/pdf/nlm:nlmuid-101584650X139-doc"
+license = "quotation"
+leaf = 2
+at = [-0.61, 0.02]
+turn = -5
+[papers.pena.marks]
+pena = [0.430, 0.842, 0.2600]
+jamas = [0.133, 0.300, 0.2740]
+
+[papers.tabla]
+title = "Informe de marzo 1967 sobre la campaña de erradicación del Aedes aegypti en las Américas, CD17/15, anexo III"
+page = "https://iris.paho.org/handle/10665.2/5713"
+file = "https://iris.paho.org/server/api/core/bitstreams/4e83d3c2-8ac4-4b5b-8555-9e146a45d0a6/content"
+license = "quotation"
+leaf = 70
+wide = 0.26
+at = [0.40, 0.03]
+turn = -3
+[papers.tabla.marks]
+bolivia = [0.131, 0.182, 0.2672]
+bolivia-v = [0.911, 0.931, 0.2650]
+brasil = [0.131, 0.174, 0.2780]
+brasil-v = [0.911, 0.931, 0.2760]
+chile = [0.131, 0.168, 0.3222]
+chile-v = [0.911, 0.931, 0.3205]
+ecuador = [0.131, 0.183, 0.3335]
+ecuador-v = [0.911, 0.931, 0.3315]
+peru = [0.131, 0.166, 0.4632]
+peru-e = [0.911, 0.931, 0.4610]
+fecha = [0.350, 0.402, 0.4605]
+
 [music]
 title = "Twin Lynches, by Density & Time"
 page = "https://studio.youtube.com (Audio library)"
@@ -202,123 +354,157 @@ license = "YouTube Audio Library"
 file = "Twin Lynches - Density & Time.mp3"
 at = 19.4
 
+# A letter from 1967, and the question.
+
 [[beats]]
+tone = "intrigued"
+say = "Agosto de 1967. Un hombre le escribe al ministro de Salud de Brasil. Está alarmado."
+claims = ["letter"]
+shots = [{ set = "continent", paper = "carta", push = 0.14 }]
+
+[[beats]]
+say = "El mosquito del dengue ha vuelto a Belém, en la boca del Amazonas."
+claims = ["letter", "threat"]
+shots = [
+  { set = "continent", paper = "carta", marks = ["belem"] },
+  { set = "continent", camera = "amazon", cue = "Belém", text = "BELÉM, 1967", back = ["Brasil"] },
+]
+
+[[beats]]
+say = "Y desde ahí, advierte, puede subir por el río. Hasta el Perú."
+claims = ["threat"]
+hold = 0.5
+shots = [
+  { set = "continent", camera = "basin", routes = ["a-iquitos"], maybe = true, boat = "a-iquitos", sails = [0.0, 0.88] },
+]
+
+[[beats]]
+tone = "serious"
+say = "El Perú estaba libre de ese mosquito desde 1958. En 1984 apareció en Iquitos."
+claims = ["eradicated", "returned"]
+hold = 0.3
+shots = [
+  { set = "map", camera = "country", text = "LIBRE DESDE 1958", clear = true },
+  { set = "map", camera = "place", cue = "En 1984", place = [-73.25, -3.75], text = "IQUITOS, 1984" },
+]
+
+[[beats]]
+say = "Y en 30 semanas de 2023, el país reportó 381 muertes asociadas al dengue."
+claims = ["deaths"]
+hold = 0.6
+shots = [
+  { set = "candles", camera = "one", count = 381 },
+  { set = "candles", camera = "all", cue = "el país", count = 381, text = "381 MUERTES, 2023", weight = 2 },
+]
+
+[[beats]]
+tone = "incredulous"
+say = "La carta tenía razón. ¿Quién lo dejó volver?"
+claims = ["threat", "returned"]
+hold = 1.3
+shots = [{ text = "¿QUIÉN LO\nDEJÓ VOLVER?", camera = "screen", push = 0.1 }]
+
+# How it was beaten.
+
+[[beats]]
+chapter = true
 tone = "curious, fast-paced"
-say = "Tampa, 1945. Este chico revisa el jardín de una vecina."
+say = "Primero, cómo le habíamos ganado. Tampa, 1945. Este chico revisa el jardín de una vecina."
 claims = ["tampa"]
 shots = [
   { media = "tampa", at = 545, camera = "room" },
-  { media = "tampa", at = 558, text = "TAMPA, 1945", camera = "screen" },
+  { media = "tampa", at = 558, camera = "room", cue = "Este chico", text = "TAMPA, 1945" },
 ]
 
 [[beats]]
 say = "Macetas. Latas. Llantas."
 claims = ["tampa"]
 shots = [
-  { media = "tampa", at = 501, camera = "tight" },
-  { media = "tampa", at = 592, camera = "side" },
-  { media = "tampa", at = 837, camera = "tight" },
+  { media = "tampa", at = 501, camera = "screen" },
+  { media = "tampa", at = 592, camera = "screen", cue = "Latas" },
+  { media = "tampa", at = 837, camera = "screen", cue = "Llantas" },
 ]
 
 [[beats]]
 tone = "intrigued"
-say = "Está buscando esto."
-claims = ["tampa"]
-hold = 0.7
-shots = [{ media = "tampa", at = 519, camera = "screen" }]
-
-[[beats]]
-say = "Larvas del mosquito que transmite el dengue."
-claims = ["tampa"]
+say = "Está buscando esto. Larvas de Aedes aegypti, el mosquito que transmite el dengue."
+claims = ["tampa", "adult"]
+hold = 0.5
 shots = [
-  { set = "jar", camera = "larvae" },
-  { set = "jar", camera = "jar" },
-]
-
-[[beats]]
-say = "En 1958, el Perú fue declarado libre de ese mosquito."
-claims = ["eradicated"]
-hold = 0.3
-shots = [
-  { media = "tampa", at = 98.1, camera = "side", weight = 0.8 },
-  { set = "map", camera = "country", text = "1958: LIBRE" },
-]
-
-[[beats]]
-tone = "surprised"
-say = "En 1984 apareció de nuevo, en Iquitos."
-claims = ["returned"]
-hold = 0.3
-shots = [{ set = "map", camera = "place", place = [-73.25, -3.75], text = "IQUITOS, 1984" }]
-
-[[beats]]
-tone = "serious"
-say = "Y en las primeras 30 semanas de 2023, el Perú reportó 381 muertes asociadas al dengue."
-claims = ["deaths"]
-hold = 0.6
-shots = [
-  { set = "candles", camera = "one", count = 381 },
-  { set = "candles", camera = "all", count = 381, text = "381 MUERTES, 2023" },
-]
-
-[[beats]]
-tone = "incredulous"
-say = "Ya le habíamos ganado. ¿Quién lo dejó volver?"
-claims = ["eradicated", "returned", "tampa"]
-hold = 1.2
-shots = [
-  { media = "tampa", at = 970, text = "TAMPA, 1945", camera = "tight" },
-  { text = "¿QUIÉN LO\nDEJÓ VOLVER?", camera = "screen", push = 0.1, weight = 1.7 },
-]
-
-[[beats]]
-chapter = true
-tone = "curious, fast-paced"
-say = "Esa película la hizo el gobierno de Estados Unidos. Y tiene final feliz."
-claims = ["tampa"]
-shots = [
-  { media = "tampa", at = 5, camera = "room" },
-  { media = "tampa", at = 1010, camera = "side", weight = 0.8 },
-]
-
-[[beats]]
-say = "A la familia que cumplía le pegaban un cartel en la ventana: aquí no se cría el mosquito del dengue."
-claims = ["tampa"]
-hold = 0.4
-shots = [
-  { media = "tampa", at = 493, camera = "screen" },
-  { media = "tampa", at = 634.5, camera = "tight" },
-  { media = "tampa", at = 727, camera = "screen", text = "TAMPA, 1945" },
-]
-
-[[beats]]
-say = "En 1947, los países de América se propusieron lo mismo: eliminarlo, país por país."
-claims = ["pact"]
-hold = 0.3
-shots = [
-  { media = "inspector", at = 24, camera = "room", weight = 0.8 },
-  { set = "continent", camera = "whole", text = "1947" },
+  { media = "tampa", at = 519, camera = "screen" },
+  { media = "aedes", at = 24.3, camera = "screen", cue = "Larvas" },
+  { media = "aedes", at = 163.4, camera = "screen", cue = "el mosquito" },
 ]
 
 [[beats]]
 tone = "energetic"
-say = "El método era simple, y pesado. Un inspector toca la puerta, entra, y busca agua."
+say = "El método era simple, y pesado. Un inspector entra a cada casa y busca agua. Florero por florero. Barril por barril."
 claims = ["inspection"]
 shots = [
   { media = "inspector", at = 276.4, camera = "side", text = "EE. UU., 1945" },
-  { media = "inspector", at = 306, camera = "screen" },
-  { media = "inspector", at = 314, camera = "tight" },
+  { media = "inspector", at = 306, camera = "side", cue = "Un inspector" },
+  { media = "inspector", at = 329, camera = "side", cue = "Florero" },
+  { media = "inspector", at = 398, camera = "side", cue = "Barril" },
 ]
 
 [[beats]]
-say = "Florero por florero. Barril por barril. Casa por casa."
-claims = ["inspection"]
+tone = "wry"
+say = "Y las reglas eran duras. En Brasil, un guardia debía estar en un arsenal el día en que explotó. Había faltado. Al día siguiente llegó vivo a trabajar, y lo despidieron."
+claims = ["guard"]
+hold = 0.6
+shots = [
+  { media = "inspector", at = 541, camera = "room" },
+  { media = "inspector", at = 153, camera = "room", cue = "un guardia" },
+  { media = "inspector", at = 594, camera = "room", cue = "Al día" },
+]
+
+[[beats]]
+tone = "curious, fast-paced"
+say = "El hombre de la carta se llamaba Fred Soper, y dirigió la campaña más grande de todas. Empezó en 1947: eliminar al mosquito de todo el continente, país por país."
+claims = ["head", "pact"]
+hold = 0.2
+shots = [
+  { set = "continent", camera = "table", paper = "carta", clear = true },
+  { set = "continent", camera = "whole", cue = "Empezó", text = "1947" },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "Ese año, Brasil se quejaba de los barcos que salían de Iquitos. Bajaban por el río y le llevaban el mosquito a Manaus y a Belém."
+claims = ["downriver"]
 hold = 0.3
 shots = [
-  { media = "inspector", at = 329, camera = "screen" },
-  { media = "inspector", at = 398, camera = "side" },
-  { media = "inspector", at = 541, camera = "room" },
+  { set = "continent", camera = "selva", weight = 0.4 },
+  { set = "continent", camera = "basin", cue = "Bajaban", routes = ["a-belem"], boat = "a-belem" },
 ]
+
+[[beats]]
+say = "Recuerda esa ruta."
+opinion = true
+hold = 0.5
+shots = [{ set = "continent", camera = "basin" }]
+
+[[beats]]
+tone = "energetic"
+say = "En Brasil, los inspectores revisaban hasta el fondo de las barcazas, y sacaban el agua de lluvia."
+claims = ["holds"]
+hold = 0.3
+shots = [{ set = "continent", paper = "lancha", push = 0.18 }]
+
+[[beats]]
+say = "Y en marzo de 1949, el ministerio de Salud del Perú hizo este mapa. Mira lo que dice abajo: Iquitos está con cero por ciento."
+claims = ["zero"]
+hold = 0.6
+shots = [
+  { set = "continent", paper = "mapa", push = 0.1 },
+  { set = "continent", paper = "mapa", cue = "Mira", marks = ["cero"] },
+]
+
+[[beats]]
+say = "Solo en Brasil, hicieron seiscientos diecisiete millones de visitas a casas. Seiscientos diecisiete millones."
+claims = ["visits"]
+hold = 0.3
+shots = [{ set = "continent", paper = "carta", marks = ["visitas"] }]
 
 [[beats]]
 tone = "excited"
@@ -326,65 +512,29 @@ say = "Y funcionó. A mediados de 1962, 15 países tenían certificado: libres d
 claims = ["free"]
 hold = 0.4
 shots = [
-  { media = "tampa", at = 885, camera = "tight", weight = 0.45 },
-  { set = "continent", camera = "whole", text = "1962: 15 PAÍSES", weight = 1.6, free = [
+  { set = "continent", camera = "whole", text = "1962: 15 PAÍSES", free = [
     "Paraguay", "Uruguay", "Chile", "Bolivia", "Brasil", "Ecuador", "Guayana Francesa", "Panamá",
     "Costa Rica", "Nicaragua", "Honduras", "El Salvador", "Guatemala", "Belice", "Perú",
   ] },
-  { set = "continent", camera = "whole", weight = 0.7 },
 ]
 
 [[beats]]
 tone = "intrigued"
-say = "Ahora busca a Estados Unidos, el país de la película. No está."
-claims = ["free", "tampa"]
-hold = 0.5
-shots = [{ set = "continent", camera = "north", text = "SIN CERTIFICADO" }]
-
-[[beats]]
-say = "México le había propuesto atacar al mosquito juntos, a los dos lados de la frontera. Fue en 1956. El jefe de salud estadounidense esquivó el tema."
-claims = ["border"]
+say = "Ahora busca a Estados Unidos. No está. En 1956, México le propuso atacar al mosquito juntos, a los dos lados de la frontera. Su jefe de salud esquivó el tema."
+claims = ["free", "border"]
 hold = 0.3
 shots = [
-  { set = "continent", camera = "border", routes = ["frontera"] },
-  { media = "tampa", at = 189, camera = "side", weight = 1.1 },
-  { media = "tampa", at = 205.9, camera = "tight", weight = 0.85 },
+  { set = "continent", camera = "north", text = "SIN CERTIFICADO" },
+  { set = "continent", camera = "border", cue = "México", routes = ["frontera"] },
 ]
 
 [[beats]]
-say = "Su programa recién empezó en febrero de 1964. Y no revisaba dentro de las casas."
+say = "Su programa recién empezó en febrero de 1964. Y no buscaba dentro de las casas."
 claims = ["late", "outside"]
-shots = [
-  { set = "continent", camera = "north", text = "1964", weight = 0.9 },
-  { media = "inspector", at = 594, camera = "side" },
-  { media = "inspector", at = 615, camera = "room" },
-]
-
-[[beats]]
-say = "La gente no quería abrirle la puerta a un inspector."
-claims = ["doors"]
 hold = 0.3
-shots = [{ media = "inspector", at = 684, camera = "tight" }]
-
-[[beats]]
-tone = "wry"
-say = "En la película, todos abren. En la vida real, no."
-claims = ["doors", "inspection"]
-hold = 0.4
 shots = [
-  { media = "inspector", at = 553, camera = "screen" },
-  { media = "inspector", at = 626, camera = "screen" },
-]
-
-[[beats]]
-chapter = true
-tone = "curious, fast-paced"
-say = "En 1967, el mosquito volvió a Brasil. Lo encontraron en Belém, a la entrada del Amazonas."
-claims = ["brazil"]
-hold = 0.4
-shots = [
-  { media = "inspector", at = 153, camera = "tight", weight = 0.6 },
-  { set = "continent", camera = "amazon", text = "BELÉM, 1967", back = ["Brasil"] },
+  { media = "inspector", at = 615, camera = "screen" },
+  { media = "inspector", at = 684, camera = "screen", cue = "Y no" },
 ]
 
 [[beats]]
@@ -392,33 +542,43 @@ plays = 5.5
 subtitle = "Guerra total contra este insecto:\nhay que erradicarlo por completo."
 shots = [{ media = "war", at = 563.0, camera = "screen", text = "EE. UU., 1965" }]
 
+# How it came back.
+
 [[beats]]
-say = "En 1969, Estados Unidos avisó que cerraba su programa."
-claims = ["closed"]
+chapter = true
+tone = "curious, fast-paced"
+say = "Dos años después, el mosquito estaba en Belém. Según la Organización Panamericana de la Salud, llegó en barcos pequeños, desde puertos del Caribe."
+claims = ["craft"]
+hold = 0.2
 shots = [
-  { media = "tampa", at = 1003.4, camera = "side" },
-  { set = "continent", camera = "north", text = "1969: CERRADO" },
+  { set = "continent", camera = "caribbean", clear = true },
+  { set = "continent", camera = "amazon", cue = "el mosquito", back = ["Brasil"], text = "BELÉM, 1967" },
+  { set = "continent", camera = "whole", cue = "llegó" },
 ]
 
 [[beats]]
-say = "Y el mosquito ya había vuelto a por lo menos cinco países que lo habían eliminado."
-claims = ["five"]
-hold = 0.5
+say = "Por eso la carta. Era la misma ruta de antes, pero al revés: río arriba, hacia el Perú."
+claims = ["threat", "downriver"]
+hold = 0.4
 shots = [
-  { set = "continent", camera = "middle", weight = 1.3, back = [
-    "México", "El Salvador", "Honduras", "Panamá",
-  ] },
-  { set = "continent", camera = "whole" },
+  { set = "continent", paper = "carta", marks = ["belem", "boca", "valle"] },
+  { set = "continent", camera = "basin", cue = "al revés", routes = ["a-iquitos"], maybe = true, boat = "a-iquitos", sails = [0.0, 0.7] },
+]
+
+[[beats]]
+say = "En 1968, Soper decía que la campaña de Estados Unidos era una de las mayores decepciones de su vida. En 1969, Estados Unidos avisó que la cerraba."
+claims = ["grief", "closed"]
+hold = 0.4
+shots = [
+  { set = "continent", paper = "pena", marks = ["pena", "jamas"] },
+  { set = "continent", camera = "north", cue = "En 1969", text = "1969: CERRADO" },
 ]
 
 [[beats]]
 tone = "wry"
-say = "Sería cómodo dejarlo ahí, y echarle la culpa a uno solo. Pero no fue el único."
+say = "Sería cómodo echarle la culpa a uno solo."
 opinion = true
-shots = [
-  { media = "tampa", at = 1018.1, camera = "screen", weight = 1.2 },
-  { media = "tampa", at = 1023.5, camera = "tight" },
-]
+shots = [{ media = "tampa", at = 1018.1, camera = "screen" }]
 
 [[beats]]
 plays = 4.6
@@ -426,58 +586,93 @@ subtitle = "Ay, cariño, no somos nosotros.\nSon los vecinos."
 shots = [{ media = "neighbors", at = 430.7, camera = "screen", text = "PELÍCULA DE 1966" }]
 
 [[beats]]
-say = "Jamaica, Haití, República Dominicana y Martinica habían suspendido sus campañas."
+say = "Pero Jamaica, Haití, República Dominicana y Martinica también habían suspendido sus campañas."
 claims = ["suspended"]
 shots = [{ set = "continent", camera = "caribbean", routes = ["jamaica", "haiti", "dominicana", "martinica"] }]
 
 [[beats]]
-say = "Y en Trinidad y en Puerto Rico aparecieron mosquitos que resistían el insecticida."
-claims = ["resistant"]
-hold = 0.3
-shots = [
-  { media = "inspector", at = 899, camera = "side" },
-  { media = "inspector", at = 157, camera = "screen" },
-]
-
-[[beats]]
 tone = "intrigued"
-say = "Además, este mosquito sabe esperar."
-claims = ["wall", "dry"]
-hold = 0.3
-shots = [{ media = "inspector", at = 177, camera = "tight" }]
-
-[[beats]]
-say = "Pone sus huevos en la pared del recipiente, justo encima del agua."
-claims = ["wall"]
-shots = [{ set = "jar", camera = "eggs", level = [1.0, 1.0] }]
-
-[[beats]]
-say = "El agua se seca, y los huevos aguantan. Hasta 8 meses."
-claims = ["dry"]
-hold = 0.4
+say = "¿Y el Perú? Esta tabla es de marzo de 1967. La E quiere decir: erradicación terminada. La V: con vigilancia."
+claims = ["table"]
+hold = 0.2
 shots = [
-  { set = "jar", camera = "jar", level = [1.0, 0.15] },
-  { set = "jar", camera = "eggs", level = [0.15, 0.15] },
+  { set = "continent", camera = "table", paper = "tabla", push = 0.12 },
 ]
 
 [[beats]]
-say = "Vuelve el agua. Y en 7 a 10 días, hay mosquitos nuevos."
-claims = ["week"]
+say = "Bolivia, Brasil, Chile y Ecuador tienen las dos letras. Alguien seguía buscando al mosquito."
+claims = ["table"]
+hold = 0.2
+shots = [{ set = "continent", paper = "tabla", marks = [
+  "bolivia", "bolivia-v", "brasil", "brasil-v", "chile", "chile-v", "ecuador", "ecuador-v",
+] }]
+
+[[beats]]
+tone = "serious"
+say = "El Perú tiene una sola. Y mira la fecha de su última inspección. Diciembre de 1964."
+claims = ["table", "watch"]
+hold = 0.8
+shots = [
+  { set = "continent", paper = "tabla", marks = ["peru", "peru-e"] },
+  { set = "continent", paper = "tabla", cue = "Y mira", marks = ["fecha"] },
+]
+
+[[beats]]
+say = "Ese año se acabó la vigilancia. Volvió en 1972, cada vez menos organizada. Habíamos dejado de buscar."
+claims = ["watch"]
 hold = 0.6
 shots = [
-  { set = "jar", camera = "eggs", level = [0.94, 1.11] },
-  { media = "inspector", at = 217, camera = "screen", weight = 1.4 },
+  { media = "inspector", at = 947, camera = "room" },
+  { media = "tampa", at = 1003.4, camera = "room", cue = "Volvió" },
 ]
 
 [[beats]]
 chapter = true
-tone = "curious, fast-paced"
-say = "¿Y cómo llegó a Iquitos? A Iquitos solo se entra por avión o por río."
-claims = ["river"]
+tone = "intrigued"
+say = "Y este mosquito sabe esperar. Pone sus huevos en la pared del recipiente, justo encima del agua."
+claims = ["wall", "dry"]
 hold = 0.2
 shots = [
-  { set = "map", camera = "place", place = [-73.25, -3.75], weight = 0.7 },
-  { set = "map", camera = "river", routes = ["ucayali", "amazonas-peru"], maybe = true, weight = 1.3 },
+  { set = "jar", camera = "jar", level = [1.0, 1.0] },
+  { set = "jar", camera = "eggs", cue = "Pone", level = [1.0, 1.0] },
+]
+
+[[beats]]
+say = "El agua se seca, y los huevos aguantan. Hasta 8 meses. Vuelve el agua, y en 7 a 10 días hay mosquitos nuevos."
+claims = ["dry", "week"]
+hold = 0.5
+shots = [
+  { set = "jar", camera = "eggs", level = [1.0, 0.15] },
+  { set = "jar", camera = "eggs", cue = "Vuelve", level = [0.15, 1.11] },
+  { media = "aedes", at = 142.5, camera = "screen", cue = "hay mosquitos" },
+]
+
+[[beats]]
+tone = "surprised"
+say = "En 1984 lo encontraron en Iquitos. Y también en Yurimaguas. Y en Pucallpa."
+claims = ["unnoticed"]
+hold = 0.3
+shots = [
+  { set = "map", camera = "place", place = [-73.25, -3.75], text = "IQUITOS, 1984", clear = true },
+  { set = "map", camera = "place", cue = "Yurimaguas", place = [-76.11, -5.90] },
+  { set = "map", camera = "place", cue = "Pucallpa", place = [-74.55, -8.38] },
+]
+
+[[beats]]
+tone = "serious"
+say = "Tenía que llevar unos años ahí. Y nadie se había dado cuenta."
+claims = ["unnoticed"]
+hold = 0.5
+shots = [{ set = "map", camera = "river", push = 0.08 }]
+
+[[beats]]
+tone = "curious, fast-paced"
+say = "¿Cómo entró? No hemos encontrado ningún documento que lo diga. Pero hay pistas."
+claims = ["returned"]
+hold = 1.6
+shots = [
+  { set = "map", paper = "iquitos", push = 0.14 },
+  { set = "map", camera = "river", cue = "Pero hay", routes = ["ucayali", "amazonas-peru"], maybe = true },
 ]
 
 [[beats]]
@@ -486,93 +681,75 @@ subtitle = "Está a 2,300 millas del Atlántico,\ny hasta aquí llegan barcos de
 shots = [{ media = "amazon", at = 518.6, camera = "screen", text = "PELÍCULA DE 1944" }]
 
 [[beats]]
-say = "No hemos encontrado una prueba de cómo entró en 1984. Pero hay una pista."
-claims = ["returned"]
+say = "En 1968, a Soper le contaron de un barco que llegó a Manaus con el mosquito criándose a bordo."
+claims = ["boat"]
 hold = 0.3
-shots = [
-  { set = "continent", camera = "whole", routes = ["amazonas"], maybe = true },
-  { media = "inspector", at = 947, camera = "tight", weight = 0.7 },
-]
+shots = [{ set = "continent", paper = "barco", marks = ["llega", "criando"], push = 0.12, clear = true }]
 
 [[beats]]
 tone = "excited"
-say = "En 2013, unos investigadores revisaron 32 barcazas en Iquitos. En 23 encontraron al mosquito adulto."
-claims = ["surveyed", "barges"]
-hold = 0.5
-shots = [
-  { media = "inspector", at = 951.2, camera = "side", weight = 0.6 },
-  { set = "boats", camera = "near", count = 32, weight = 0.8 },
-  { set = "boats", camera = "all", count = 32, marked = 23, text = "23 DE 32", weight = 1.5 },
-]
-
-[[beats]]
-say = "Se criaba en los charcos de la bodega. Y viajaba con la carga: 570 kilómetros por viaje, en promedio, en las barcazas grandes."
-claims = ["puddles", "trip"]
+say = "Y en 2013, unos investigadores revisaron 32 barcazas en Iquitos. En 23 encontraron al mosquito adulto. Se criaba en los charcos de la bodega."
+claims = ["surveyed", "barges", "puddles"]
 hold = 0.3
 shots = [
-  { set = "jar", camera = "larvae", weight = 0.7 },
-  { set = "map", camera = "river", routes = ["ucayali"], text = "570 KM POR VIAJE", weight = 1.4 },
-]
-
-[[beats]]
-say = "Una vez en Iquitos, se quedó. Para 1988, el 26% de las casas revisadas tenía larvas."
-claims = ["houses"]
-shots = [
-  { media = "inspector", at = 351, camera = "side", weight = 0.6 },
-  { set = "houses", camera = "all", count = 100, marked = 26, text = "26%, 1988" },
+  { set = "boats", camera = "near", count = 32 },
+  { set = "boats", camera = "all", cue = "En 23", count = 32, marked = 23, text = "23 DE 32" },
+  { media = "aedes", at = 27, camera = "screen", cue = "Se criaba" },
 ]
 
 [[beats]]
 tone = "serious"
-say = "En 1990 llegó la epidemia. Solo en Iquitos, se calcula que pudieron enfermarse unas setenta y seis mil personas."
-claims = ["epidemic"]
+say = "En Iquitos, para 1988, el 26% de las casas revisadas tenía larvas."
+claims = ["houses"]
+hold = 0.2
+shots = [{ set = "houses", camera = "all", count = 100, marked = 26, text = "26%, 1988" }]
+
+[[beats]]
+say = "En marzo de 1990, los primeros casos aparecieron en una avenida: la Yavarí. Se calcula que en la ciudad pudieron enfermarse unas setenta y seis mil personas."
+claims = ["yavari", "epidemic"]
 hold = 0.5
 shots = [
-  { media = "inspector", at = 158.1, camera = "tight", weight = 0.7 },
-  { set = "map", camera = "place", place = [-73.25, -3.75], text = "76,000 EN IQUITOS" },
+  { set = "map", camera = "river" },
+  { set = "map", camera = "place", cue = "en una avenida", place = [-73.25, -3.75], text = "76,000 ENFERMOS" },
 ]
 
 [[beats]]
 say = "Y en 2023, tras las lluvias del ciclón Yaku, estalló en Piura."
 claims = ["piura"]
-shots = [{ set = "map", camera = "place", place = [-80.63, -5.19], text = "PIURA, 2023" }]
+shots = [
+  { set = "map", camera = "place", place = [-80.63, -5.19], text = "PIURA, 2023" },
+]
 
 [[beats]]
 plays = 6.0
 shots = [{ media = "piura", at = 313.4, camera = "screen", text = "CUARTO PODER, 2023" }]
 
-[[beats]]
-say = "En Lima llegó hasta barrios donde antes no se reportaban casos."
-claims = ["lima"]
-hold = 0.4
-shots = [{ set = "map", camera = "place", place = [-77.03, -12.05], text = "LIMA, 2023" }]
+# What to do.
 
 [[beats]]
 chapter = true
 tone = "calm, urgent"
 say = "Si alguien en tu casa tiene dengue, mira la fiebre."
 claims = ["critical"]
-shots = [
-  { set = "chart", camera = "form", level = [0.0, 0.5] },
-]
+shots = [{ set = "chart", camera = "form", level = [0.0, 0.5] }]
 
 [[beats]]
 say = "Cuando baja, parece que ya pasó. Es al revés: ahí empieza la etapa crítica, que dura entre 24 y 48 horas."
 claims = ["critical"]
 hold = 0.3
 shots = [
-  { set = "chart", camera = "line", level = [0.5, 0.66], weight = 0.8 },
-  { set = "chart", camera = "signs", level = [0.66, 1.0], place = [5.9, 37.8], text = "24 A 48 HORAS" },
+  { set = "chart", camera = "line", level = [0.5, 0.66] },
+  { set = "chart", camera = "signs", cue = "ahí empieza", level = [0.66, 1.0], place = [5.9, 37.8], text = "24 A 48 HORAS" },
 ]
 
 [[beats]]
 say = "Dolor de barriga. Vómitos seguidos. Sangrado. Mucho cansancio, o inquietud."
 claims = ["signs"]
 shots = [
-  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 40.0], text = "DOLOR DE BARRIGA", weight = 1.1 },
-  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 39.55], text = "VÓMITOS SEGUIDOS", weight = 1.0 },
-  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 39.1], text = "SANGRADO", weight = 0.7 },
-  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 38.65], text = "CANSANCIO O INQUIETUD", weight = 1.5 },
+  { set = "chart", camera = "signs", level = [1.0, 1.0], place = [5.9, 40.0], text = "DOLOR DE BARRIGA" },
+  { set = "chart", camera = "signs", cue = "Vómitos", level = [1.0, 1.0], place = [5.9, 39.55], text = "VÓMITOS SEGUIDOS" },
+  { set = "chart", camera = "signs", cue = "Sangrado", level = [1.0, 1.0], place = [5.9, 39.1], text = "SANGRADO" },
+  { set = "chart", camera = "signs", cue = "Mucho", level = [1.0, 1.0], place = [5.9, 38.65], text = "CANSANCIO O INQUIETUD" },
 ]
 
 [[beats]]
@@ -580,34 +757,27 @@ tone = "urgent"
 say = "Con una sola de esas señales, a emergencia. No esperes a mañana."
 claims = ["signs"]
 hold = 0.3
-shots = [
-  { set = "chart", camera = "signs", level = [1.0, 1.0], push = 0.03 },
-]
+shots = [{ set = "chart", camera = "signs", level = [1.0, 1.0], push = 0.03 }]
 
 [[beats]]
 tone = "intrigued"
-say = "Entonces, ¿quién lo dejó volver?"
-opinion = true
-hold = 0.5
+say = "Entonces, ¿quién lo dejó volver? Varios países dejaron el trabajo a medias. Y el Perú, que ya había ganado, dejó de buscar."
+claims = ["suspended", "closed", "watch", "eradicated"]
+hold = 0.6
 shots = [
-  { set = "continent", camera = "whole", routes = ["amazonas"], maybe = true, level = [1.0, 1.0], push = 0.06 },
-]
-
-[[beats]]
-say = "No fue un país, ni un solo error. Fue creer que ya habíamos ganado."
-opinion = true
-hold = 0.4
-shots = [
-  { media = "tampa", at = 971, camera = "tight" },
-  { media = "tampa", at = 1029, camera = "room" },
+  { set = "continent", camera = "table", clear = true, routes = ["a-iquitos"], maybe = true, back = ["Brasil", "Perú"] },
+  { set = "continent", paper = "tabla", cue = "Y el Perú", marks = ["peru", "fecha"] },
 ]
 
 [[beats]]
 tone = "quiet"
 say = "Una campaña termina. El mosquito no se entera."
 opinion = true
-hold = 0.4
-shots = [{ media = "inspector", at = 226, camera = "screen" }]
+hold = 0.6
+shots = [
+  { media = "tampa", at = 971, camera = "screen", weight = 0.7 },
+  { media = "aedes", at = 163.2, camera = "screen", cue = "El mosquito", push = 0.06 },
+]
 
 [[beats]]
 tone = "warm, energetic"
@@ -616,26 +786,17 @@ claims = ["scrub", "wall"]
 hold = 0.3
 shots = [
   { media = "tampa", at = 557.6, camera = "side" },
-  { media = "inspector", at = 572, camera = "tight" },
-  { set = "jar", camera = "eggs", level = [1.0, 1.0] },
+  { media = "inspector", at = 572, camera = "side", cue = "escobilla" },
+  { set = "jar", camera = "eggs", cue = "Ahí", level = [1.0, 1.0] },
 ]
 
 [[beats]]
-say = "Macetas. Latas. Llantas."
-claims = ["tampa"]
-hold = 0.3
-shots = [
-  { media = "tampa", at = 746, camera = "tight" },
-  { media = "tampa", at = 596, camera = "side" },
-  { media = "tampa", at = 846, camera = "tight" },
-]
-
-[[beats]]
-say = "Esa película de 1945 se llama: Depende de ti."
+say = "Macetas. Latas. Llantas. Esa película de 1945 se llama: Depende de ti."
 claims = ["tampa"]
 hold = 1.7
 shots = [
-  { media = "tampa", at = 5, camera = "side" },
-  { media = "tampa", at = 7.5, camera = "screen", push = 0.1, weight = 1.3 },
+  { media = "tampa", at = 746, camera = "screen" },
+  { media = "tampa", at = 596, camera = "screen", cue = "Latas" },
+  { media = "tampa", at = 846, camera = "screen", cue = "Llantas" },
+  { media = "tampa", at = 5, camera = "screen", cue = "Esa", push = 0.1 },
 ]
-

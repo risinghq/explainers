@@ -12,11 +12,23 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from explainers import drawn, sheets
+from explainers import drawn, papers, sheets
 from explainers.broadcast import received
 from explainers.drawn import HEIGHT, WIDTH
-from explainers.episode import FPS, Beat, Episode, Music, Shot
-from explainers.media import RATE, Sound, cache, download, duration, ffmpeg, loudness, samples
+from explainers.episode import FPS, Episode, Music, Shot
+from explainers.media import (
+    RATE,
+    Sound,
+    cache,
+    download,
+    duration,
+    ffmpeg,
+    loudness,
+    samples,
+    silent,
+)
+from explainers.plan import planned, split
+from explainers.voice import Take
 
 SPEECH = -16.0  # LUFS
 UNDER = 24.0  # how far below the narrator a film murmurs, in loudness units
@@ -26,14 +38,16 @@ CLIP = "highpass=f=120,lowpass=f=7000"
 STATIC = 4  # frames of static when the television goes from film to a card
 
 
-def build(episode: Episode, voices: list[Path | None]) -> None:
+def build(episode: Episode, takes: list[Take | None]) -> None:
     """Write out/shots.json, out/tape/00001.jpg on, the printed sheets and out/sound.wav."""
     tape = episode.out / "tape"
     shutil.rmtree(tape, ignore_errors=True)
     tape.mkdir(parents=True)
     films = {key: download(footage) for key, footage in episode.media.items()}
+    voices = [take.path if take else None for take in takes]
     counts = [
-        split(b, duration(v) if v else b.plays) for b, v in zip(episode.beats, voices, strict=True)
+        split(b, duration(t.path), t.cues) if t else split(b, b.plays, ())
+        for b, t in zip(episode.beats, takes, strict=True)
     ]
     shots = planned(episode, counts)
     (episode.out / "shots.json").write_text(json.dumps(shots, indent=1), encoding="utf-8")
@@ -44,6 +58,8 @@ def build(episode: Episode, voices: list[Path | None]) -> None:
     }
     for name in printed.keys() & {s["set"] for s in shots}:
         printed[str(name)]().save(episode.out / f"{name}.png")
+    for key in {str(s["paper"]) for s in shots} - {""}:
+        papers.printed(episode.papers[key]).save(episode.out / f"paper-{key}.png")
     with tempfile.TemporaryDirectory() as work:
         listed = [(beat, shot) for beat in episode.beats for shot in beat.shots]
         for (beat, shot), plan in zip(listed, shots, strict=True):
@@ -53,66 +69,6 @@ def build(episode: Episode, voices: list[Path | None]) -> None:
                 letters = drawn.title(shot.text, beat.subtitle, top=beat.plays > 0)
                 develop(shot, plan, films, white, letters, tape, Path(work))
         mix(episode, voices, counts, films, shots, Path(work))
-
-
-def labelled(shot: Shot, before: Shot | None, standing: list[dict[str, object]]) -> None:
-    """Keep the labels that lie on a set while the camera stays on it, and add the shot's own."""
-    # What was stuck on the fever chart stays there. On the other sets a label belongs to its shot.
-    if before is None or before.set != shot.set:
-        standing.clear()
-    elif shot.set != "chart":
-        standing[:] = [tag for tag in standing if tag["text"] == shot.text]
-    for tag in standing:
-        tag["lands"] = None
-    if shot.text and all(tag["text"] != shot.text for tag in standing):
-        # The pin of a place goes in first.
-        standing.append({"text": shot.text, "lands": 0.85 if shot.place else 0.45})
-
-
-def planned(episode: Episode, counts: list[list[int]]) -> list[dict[str, object]]:
-    shots: list[dict[str, object]] = []
-    first, before = 1, None
-    pins: dict[str, dict[tuple[float, float], bool]] = {}  # on each map, and whether each is red
-    labels: list[dict[str, object]] = []
-    for b, beat in enumerate(episode.beats):
-        for s, shot in enumerate(beat.shots):
-            sheet = {"chart": sheets.CHART, "continent": sheets.AMERICAS}.get(shot.set, sheets.PERU)
-            stuck = pins.setdefault(shot.set, {})
-            landing = {sheet.spot(sheets.PLACES[p]): False for p in shot.free}
-            landing |= {sheet.spot(sheets.PLACES[p]): True for p in shot.back}
-            if shot.place and shot.set == "map" and sheet.spot(shot.place) not in stuck:
-                landing[sheet.spot(shot.place)] = True
-            stuck |= landing
-            labelled(shot, before, labels)
-            on_air = before is not None and before.set == shot.set == "tv"
-            shots.append({
-                "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
-                "push": shot.push, "first": first, "frames": counts[b][s], "text": shot.text,
-                "labels": [dict(tag) for tag in labels],
-                "spot": sheet.spot(shot.place) if shot.place else None,
-                "count": shot.count, "marked": shot.marked,
-                "pins": [{"spot": spot, "red": red, "lands": spot in landing}
-                         for spot, red in stuck.items()],
-                "routes": [{"name": name, "maybe": shot.maybe,
-                            "points": [sheet.spot((p[0], p[1])) for p in sheets.ROUTES[name]]}
-                           for name in shot.routes],
-                "level": shot.level,
-                "switch": on_air and bool(before and before.media) != bool(shot.media),
-            })  # fmt: skip
-            first += counts[b][s]
-            before = shot
-    return shots
-
-
-def split(beat: Beat, sound: float) -> list[int]:
-    """Share the beat's frames by weight, so picture and sound end together."""
-    frames = round((sound + beat.hold) * FPS)
-    total = sum(s.weight for s in beat.shots)
-    edges, passed = [0], 0.0
-    for shot in beat.shots:
-        passed += shot.weight
-        edges.append(round(frames * passed / total))
-    return [b - a for a, b in zip(edges, edges[1:], strict=False)]
 
 
 def develop(
@@ -174,7 +130,7 @@ def mix(
     """
     total = sum(map(sum, counts))
     said, room = (np.zeros((round(total / FPS * RATE), 2), "f4") for _ in range(2))
-    levels = {key: loudness("-i", film) for key, film in films.items()}
+    levels = {key: loudness("-i", film) for key, film in films.items() if not silent(film)}
     voice = np.concatenate([samples("-i", v) for v in voices if v])
     raise_voice = SPEECH - measured(voice, work)
     plans, start = iter(shots), 0
@@ -186,7 +142,7 @@ def mix(
             clip = excerpt(films[speaks.media], speaks.at, beat.plays, CLIP)
             lay(said, clip * gain(SPEECH - measured(clip, work)), start)
         for shot, count in zip(beat.shots, frames, strict=True):
-            if shot.media and not beat.plays:
+            if shot.media in levels and not beat.plays:
                 # Each excerpt fades over its neighbours, so no sound stops at a cut.
                 clip = excerpt(films[shot.media], shot.at, count / FPS, MURMUR, spill=FADE)
                 lay(room, clip * gain(SPEECH - UNDER - levels[shot.media]), start - FADE * FPS)

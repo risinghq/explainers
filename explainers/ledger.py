@@ -21,8 +21,20 @@ def problems(episode: Episode) -> list[str]:
     ]
     if episode.music and episode.music.license not in PLAYABLE:
         found.append(f"music: licence {episode.music.license!r} does not allow use in a video")
+    found += [
+        f"paper {key}: licence {p.license!r} does not allow reuse"
+        for key, p in episode.papers.items()
+        if p.license not in REUSABLE | {QUOTED}
+    ]
     for number, beat in enumerate(episode.beats, 1):
         where = f"beat {number}"
+        found += [f"{where}: does not say the cue {s.cue!r}" for s in beat.shots
+                  if s.cue not in beat.say]  # fmt: skip
+        found += [f"{where}: unknown paper {s.paper!r}" for s in beat.shots
+                  if s.paper and s.paper not in episode.papers]  # fmt: skip
+        found += [f"{where}: paper {s.paper!r} has no mark {m!r}" for s in beat.shots
+                  if s.paper in episode.papers
+                  for m in s.marks if m not in episode.papers[s.paper].marks]  # fmt: skip
         if not beat.shots:
             found.append(f"{where}: has no picture")
         if bool(beat.say) == bool(beat.plays):
@@ -51,7 +63,7 @@ def problems(episode: Episode) -> list[str]:
             for s in beat.shots
             for n in (s.count, s.marked, len(s.free))
             # A hundred houses stand for all of them when the line gives a percentage.
-            if n and not (n == 100 and "%" in beat.say)
+            if n > 1 and not (n == 100 and "%" in beat.say)
         ]
         shown = " ; ".join([beat.say, *(s.text for s in beat.shots), *counted])
         found += [f"{where}: no cited source states {n}" for n in sorted(numbers(shown) - support)]
@@ -77,8 +89,9 @@ def missing_quotes(episode: Episode) -> list[str]:
             return None
         return f"claim {key}: the quote is not on {claim.url}"
 
+    unread = [(key, claim) for key, claim in episode.claims.items() if not claim.read]
     with ThreadPoolExecutor(6) as pool:
-        return [p for p in pool.map(check, episode.claims.items()) if p]
+        return [p for p in pool.map(check, unread) if p]
 
 
 def fetch(url: str) -> str:

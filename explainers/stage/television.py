@@ -25,8 +25,6 @@ CAMERAS = {
     "tight": seen((-0.03, -0.56, 0.01), (0, 0, 0), 50),
     "side": seen((-0.62, -0.73, 0.09), (0.02, 0, 0), 45),
 }
-# How dark the gaps between the lines are. From afar the lines would beat against the pixels.
-GAPS = {"tight": 0.5, "screen": 0.34, "side": 0.25}
 
 
 def build(scene: bpy.types.Scene, models: Path, out: Path, _shots: list[dict]) -> Set:
@@ -44,9 +42,11 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, _shots: list[dict]) -
     lamp(scene, (-1.8, -1.7, 1.9), SCREEN, (0.35, 0.5, 1.0), power=38, size=1.2)
 
     def pose(shot: dict, n: int) -> None:
+        # The gaps between the lines fade with distance, or they would beat against the pixels.
         tape.filepath = str(out / "tape" / f"{shot['first'] + n:05}.jpg")
         tape.reload()
-        gaps.default_value = GAPS.get(shot["camera"], 0.0)
+        far = (scene.camera.location - SCREEN).length
+        gaps.default_value = min(max(0.5 - 0.48 * (far - 0.56), 0.0), 0.5)
 
     return Set(scene, CAMERAS, pose)
 

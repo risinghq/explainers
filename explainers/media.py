@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
-from explainers.episode import Footage
+from explainers.episode import Footage, Paper
 
 Sound = NDArray[np.float32]
 
@@ -19,9 +19,9 @@ PIECE = 8 * 1024 * 1024
 RATE = 48000
 
 
-def download(footage: Footage) -> Path:
-    """Fetch a film in pieces: archives often slow each connection, not each visitor."""
-    path = cache() / (hashlib.sha256(footage.file.encode()).hexdigest()[:16] + ".film")
+def download(footage: Footage | Paper, kind: str = "film") -> Path:
+    """Fetch a file in pieces: archives often slow each connection, not each visitor."""
+    path = cache() / f"{hashlib.sha256(footage.file.encode()).hexdigest()[:16]}.{kind}"
     if path.exists():
         return path
     with urllib.request.urlopen(footage.file, timeout=60) as answer:
@@ -59,6 +59,13 @@ def duration(path: Path) -> float:
         check=True, capture_output=True, text=True,
     )  # fmt: skip
     return float(answer.stdout)
+
+
+def silent(film: Path) -> bool:
+    """Whether the film has no sound track."""
+    command = ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index"]
+    answer = subprocess.run([*command, film], check=True, capture_output=True, text=True)
+    return "index" not in answer.stdout
 
 
 def loudness(*source: object) -> float:

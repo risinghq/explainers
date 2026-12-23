@@ -8,6 +8,7 @@ requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.5.5",
     "pillow>=11",
+    "pypdfium2>=5.16.0",
 ]
 
 [project.scripts]
@@ -29,3 +30,7 @@ line-length = 100
 [tool.mypy]
 strict = true
 exclude = ["explainers/stage/"] # runs inside Blender, which brings its own modules
+
+[[tool.mypy.overrides]]
+module = "pypdfium2"
+ignore_missing_imports = true

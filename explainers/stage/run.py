@@ -20,7 +20,10 @@ import chart  # noqa: E402
 import jar  # noqa: E402
 import tally  # noqa: E402
 import television  # noqa: E402
-from parts import Set, aim, arrive  # noqa: E402
+from parts import FPS, Camera, Set, aim, arrive, creep, travel  # noqa: E402
+
+TRAVEL = 1.6  # seconds that the camera takes from one shot to the next
+DRIFT = 0.007  # share of the way to its subject that it goes in a second, always
 
 SETS = {
     "tv": television,
@@ -55,13 +58,14 @@ def film(stage: Set, shots: list[dict], target: Path, quality: str) -> None:
     scene.camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     scene.collection.objects.link(scene.camera)
     settings(scene, stage.bounces, draft=quality == "draft")
-    for shot in shots:
+    for before, shot in zip([None, *shots], shots, strict=False):
         count = shot["frames"]
         for n in [count * 3 // 4] if quality == "look" else range(count):
             frame = shot["first"] + n
             path = target / f"{frame:05}.jpg"
             if path.exists():
                 continue
+            aim(scene.camera, standing(stage, before, shot, n))
             ready(stage, shot, n)
             scene.cycles.seed = frame
             scene.render.filepath = str(path)
@@ -70,11 +74,26 @@ def film(stage: Set, shots: list[dict], target: Path, quality: str) -> None:
 
 def ready(stage: Set, shot: dict, n: int) -> None:
     """Everything in its place for frame `n` of the shot."""
-    shown = {tag["text"]: tag["lands"] for tag in shot["labels"]}
+    # The pin of a place goes in before its label.
+    lands = shot["wait"] + (0.6 if shot["spot"] else 0.2)
+    shown = {tag["text"]: lands if tag["new"] else None for tag in shot["labels"]}
     for text, things in stage.labels.items():
         arrive(things, text in shown, shown.get(text), n)
     stage.pose(shot, n)
-    aim(stage.scene.camera, stage.cameras[shot["camera"]], shot["push"] * n / shot["frames"])
+
+
+def standing(stage: Set, before: dict | None, shot: dict, n: int) -> Camera:
+    """Where the camera is. It cuts to a set, and then it moves from shot to shot."""
+
+    def at(one: dict, frames: int) -> Camera:
+        drift = min(DRIFT * (one["still"] + frames) / FPS, 0.15)
+        return creep(stage.camera(one), drift + one["push"] * frames / one["frames"])
+
+    here = at(shot, n)
+    if not before or before["first"] + before["frames"] != shot["first"]:
+        return here
+    share = min(n / min(TRAVEL * FPS, shot["frames"]), 1.0)
+    return travel(at(before, before["frames"] + n), here, share, stage.rise)
 
 
 def settings(scene: bpy.types.Scene, bounces: int, *, draft: bool) -> None:

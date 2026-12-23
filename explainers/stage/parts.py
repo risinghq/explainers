@@ -31,6 +31,12 @@ class Set:
     pose: Callable[[dict, int], None]
     bounces: int = 4
     labels: dict[str, list[bpy.types.Object]] = field(default_factory=dict)
+    # The camera of a shot that looks at a place or a paper, and not from a standing camera.
+    follow: Callable[[dict], Camera | None] = lambda _: None
+    rise: float = 0.0  # how high the camera climbs on its way, as a share of the way
+
+    def camera(self, shot: dict) -> Camera:
+        return self.follow(shot) or self.cameras[shot["camera"]]
 
 
 def bring(scene: bpy.types.Scene, models: Path, name: str) -> list[bpy.types.Object]:
@@ -88,6 +94,23 @@ def surface(name: str, colour: Place, rough: float, **inputs: object) -> bpy.typ
     shader.inputs["Roughness"].default_value = rough
     for key, value in inputs.items():
         shader.inputs[key.replace("_", " ").title()].default_value = value
+    return material
+
+
+def printed(picture: bpy.types.Image) -> bpy.types.Material:
+    """Paper with a picture on it."""
+    material = surface("paper", (0.8, 0.7, 0.5), 0.75)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    image = nodes.new("ShaderNodeTexImage")
+    image.image = picture
+    links.new(image.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    fibre = nodes.new("ShaderNodeTexNoise")
+    fibre.inputs["Scale"].default_value, fibre.inputs["Detail"].default_value = 900, 6
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], fibre.inputs["Vector"])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Distance"].default_value = 0.00012
+    links.new(fibre.outputs[0], bump.inputs["Height"])
+    links.new(bump.outputs[0], nodes["Principled BSDF"].inputs["Normal"])
     return material
 
 
@@ -172,10 +195,25 @@ def arrive(things: list[bpy.types.Object], shown: bool, lands: float | None, n: 
     strip.rotation_euler.y = strip["turn"] + 0.35 * high
 
 
-def aim(view: bpy.types.Object, camera: Camera, push: float) -> None:
-    """A tripod. `push` moves the camera that share of the way to its subject."""
-    look = Vector(camera.look)
-    eye = Vector(camera.eye).lerp(look, push)
+def creep(camera: Camera, push: float) -> Camera:
+    """The camera moved that share of the way to its subject."""
+    eye = Vector(camera.eye).lerp(Vector(camera.look), push)
+    return Camera(tuple(eye), camera.look, camera.lens, camera.stop)
+
+
+def travel(start: Camera, end: Camera, share: float, rise: float) -> Camera:
+    """The camera on its way from one place to the next, slow at both ends."""
+    s = share**3 * (share * (share * 6 - 15) + 10)
+    eye = Vector(start.eye).lerp(Vector(end.eye), s)
+    far = (Vector(end.look) - Vector(start.look)).length
+    eye.z += rise * far * math.sin(math.pi * s) ** 2
+    look = Vector(start.look).lerp(Vector(end.look), s)
+    lens = start.lens + (end.lens - start.lens) * s
+    return Camera(tuple(eye), tuple(look), lens, start.stop + (end.stop - start.stop) * s)
+
+
+def aim(view: bpy.types.Object, camera: Camera) -> None:
+    look, eye = Vector(camera.look), Vector(camera.eye)
     view.location = eye
     view.rotation_euler = (look - eye).to_track_quat("-Z", "Y").to_euler()
     view.data.lens = camera.lens

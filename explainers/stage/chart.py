@@ -4,9 +4,9 @@ import math
 from pathlib import Path
 
 import bpy
-from atlas import TABLE, WIDE, folded, printed, relief
+from atlas import TABLE, WIDE, folded, relief
 from mathutils import Vector
-from parts import FPS, Camera, Set, add, bring, label, lamp
+from parts import FPS, Camera, Set, add, bring, label, lamp, printed
 from pencil import Line, drawing, hold, pencil
 
 # Where the drawn form has its first and last day and its lines for 36 and 40 degrees, as shares

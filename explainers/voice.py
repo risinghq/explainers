@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import urllib.request
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -25,11 +26,19 @@ SILENCE = 0.008  # the loudest sample in a pause of the voice
 QUIET = 6  # hundredths of a second: longer than the stop inside a word
 
 
-def record(episode: Episode) -> list[Path | None]:
-    """One wav per beat, with the silence around it trimmed, or None where a film speaks."""
+@dataclass(frozen=True)
+class Take:
+    """A beat's wav, with the silence around it trimmed, and the second of each shot's cue."""
+
+    path: Path
+    cues: tuple[float | None, ...]
+
+
+def record(episode: Episode) -> list[Take | None]:
+    """One take per beat, or None where a film speaks."""
     folder = episode.out / "voice"
     folder.mkdir(parents=True, exist_ok=True)
-    paths: list[Path | None] = [None] * len(episode.beats)
+    takes: list[Take | None] = [None] * len(episode.beats)
     for chapter in chapters(episode):
         lines = [f"[{beat.tone}] {beat.say}" if beat.tone else beat.say for _, beat in chapter]
         take, times = one_take(episode, " ".join(lines))
@@ -37,11 +46,27 @@ def record(episode: Episode) -> list[Path | None]:
         # The model keeps its own pace from take to take, so each is brought to the episode's.
         pace = sum(len(beat.say) for _, beat in chapter) / sum(end - start for start, end in cuts)
         tempo = min(max(episode.pace / pace, 1.0), FASTEST)
-        for (number, _), (start, end) in zip(chapter, cuts, strict=True):
-            path = paths[number] = folder / f"{number:02}.wav"
+        first = 0
+        for (number, beat), line, (start, end) in zip(chapter, lines, cuts, strict=True):
+            path = folder / f"{number:02}.wav"
             ffmpeg("-ss", start, "-to", end, "-i", take, "-af", f"atempo={tempo:.3f}",
                    "-ar", 48000, "-ac", 2, path)  # fmt: skip
-    return paths
+            spoken = times["character_start_times_seconds"][first + len(line) - len(beat.say) :]
+            cues = tuple(None if at is None else (spoken[at] - start) / tempo for at in cued(beat))
+            takes[number] = Take(path, cues)
+            first += len(line) + 1
+    return takes
+
+
+def cued(beat: Beat) -> list[int | None]:
+    """Where in the line each shot's cue begins, looked for after the cue before it."""
+    found: list[int | None] = []
+    after = 0
+    for shot in beat.shots:
+        if shot.cue:
+            after = beat.say.index(shot.cue, after)
+        found.append(after if shot.cue else None)
+    return found
 
 
 def chapters(episode: Episode) -> list[list[tuple[int, Beat]]]:

@@ -1,4 +1,5 @@
-"""A printed map on a wooden table, pins that land on it, routes in pencil, and label tape."""
+"""A printed map on a wooden table, and what gathers on it: pins, pencil lines, label tape, a paper
+boat, and the letters and photographs beside it."""
 
 import math
 import random
@@ -7,23 +8,29 @@ from pathlib import Path
 
 import bpy
 from mathutils import Vector, noise
-from parts import FPS, Camera, Set, add, bring, label, lamp, solid, surface, turned
+from origami import boat
+from papers import Paper
+from parts import FPS, Camera, Set, add, bring, label, lamp, printed, solid, surface, turned
 from pencil import Line, drawing, hold, pencil
 
 TABLE = 0.799
 WIDE = 0.42
-LANDS = 0.55  # seconds into the shot
+FALLS = 0.3  # seconds that a pin takes to land
 RED, WHITE = (0.62, 0.02, 0.015), (0.80, 0.76, 0.66)
+BOAT = 0.021
 # Where a camera looks, as shares of the sheet, where it stands from there, its lens, and where
 # its label lies and how tall that is.
 VIEWS = {
     "country": ((0.42, 0.56), (0.04, -0.40, 0.45), 45, (0.24, 0.72), 0.017),
     "whole": ((0.53, 0.50), (0.03, -0.42, 0.56), 46, (0.27, 0.68), 0.017),
+    "table": ((0.50, 0.46), (0.04, -0.50, 0.88), 45, (0.27, 0.80), 0.017),
     "north": ((0.27, 0.15), (0.03, -0.24, 0.26), 45, (0.27, 0.152), 0.011),
     "border": ((0.215, 0.215), (0.03, -0.20, 0.17), 48, (0.20, 0.27), 0.0085),
     "caribbean": ((0.565, 0.305), (0.03, -0.18, 0.15), 48, (0.56, 0.36), 0.0085),
     "middle": ((0.37, 0.33), (0.03, -0.18, 0.15), 48, (0.31, 0.385), 0.0085),
     "river": ((0.66, 0.34), (0.03, -0.27, 0.27), 45, (0.80, 0.352), 0.0105),
+    "selva": ((0.565, 0.475), (0.02, -0.20, 0.14), 48, (0.56, 0.535), 0.0085),
+    "basin": ((0.665, 0.475), (0.02, -0.24, 0.18), 46, (0.66, 0.545), 0.0085),
     "amazon": ((0.80, 0.475), (0.03, -0.20, 0.14), 48, (0.79, 0.525), 0.0085),
 }
 
@@ -41,27 +48,35 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         return Vector((x, y, TABLE + 0.001 + relief(x, y, tall)))
 
     # Late sun from one side, so the folds and the pin throw long shadows.
-    lamp(scene, (-0.75, 0.55, TABLE + 0.42), (0, 0, TABLE), (1.0, 0.66, 0.36), power=15, size=0.07)
-    lamp(scene, (0.9, -0.7, TABLE + 0.9), (0, 0, TABLE), (0.35, 0.5, 1.0), power=5, size=0.9)
+    lamp(scene, (-0.95, 0.65, TABLE + 0.55), (0, 0, TABLE), (1.0, 0.66, 0.36), power=25, size=0.09)
+    lamp(scene, (0.9, -0.7, TABLE + 0.9), (0, 0, TABLE), (0.62, 0.72, 1.0), power=11, size=0.9)
 
     cameras = {
         name: Camera(on(spot) + Vector(eye), on(spot) + Vector((0, 0.01, 0)), lens, 5.6)
         for name, (spot, eye, lens, _, _) in VIEWS.items()
     }
-    heads = {}
-    for shot in shots:
-        for where, red, _ in stuck(shot):
-            if (where, red) not in heads:
-                heads[where, red] = pin(scene, RED if red else WHITE)
+    near = shots[0]["set"] == "map"
+    small = 1.0 if near else 0.72
+    # A white pin gives its place to a red one.
+    stuck = {(*p["spot"], p["red"]) for shot in shots for p in shot["pins"]}
+    heads = {key: pin(scene, RED if key[2] else WHITE) for key in sorted(stuck)}
+    slid = {p["name"]: p for shot in shots for p in shot["papers"]}
+    papers = {
+        name: Paper(scene, p, out, TABLE + 0.001, k) for k, (name, p) in enumerate(slid.items())
+    }
+    ruled = {(m["paper"], m["mark"]): m["line"] for shot in shots for m in shot["ruled"]}
     lines = {}
-    width = 0.0034 if shots[0]["set"] == "map" else 0.0026
+    width = 0.0034 if near else 0.0026
     for shot in shots:
         for route in shot["routes"]:
             key = route["name"], route["maybe"]
-            # Two ribbons in the same place hide each other.
             if key not in lines:
                 lines[key] = Line(scene, traced(route["points"], on), width, dashed=route["maybe"])
+    for (paper, mark), line in ruled.items():
+        lines[paper, mark] = Line(scene, papers[paper].ruled(line), 0.0017)
     hand = pencil(scene) if lines else None
+    sailed = {b["route"] for shot in shots for b in shot["boats"]}
+    boats = {route: add(scene, "boat", boat(BOAT)) for route in sorted(sailed)}
     tags = {}
     for shot in shots:
         if shot["text"] and shot["text"] not in tags:
@@ -75,16 +90,26 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             tag.location = (place.x, place.y, TABLE + 0.0014 + max(under))
             tag.rotation_euler.z = math.radians(3 if shot["spot"] else -2)
 
+    def follow(shot: dict) -> Camera | None:
+        if shot["paper"]:
+            known = papers[shot["paper"]]
+            return known.camera([ruled[shot["paper"], mark] for mark in shot["marks"]])
+        if shot["camera"] != "place":
+            return None
+        foot = on(shot["spot"])
+        eye, look = Vector((0.03, -0.165, 0.10)), Vector((0.004, -0.008, 0.008))
+        return Camera(foot + eye, foot + look, 58, 11)
+
     def pose(shot: dict, n: int) -> None:
-        if shot["spot"]:
-            foot = on(shot["spot"])
-            cameras["place"] = Camera(
-                foot + Vector((0.03, -0.165, 0.10)), foot + Vector((0.004, -0.008, 0.008)), 58, 5.6
-            )
-        far, lifted = drawing(shot, n)
-        mine = [lines[route["name"], route["maybe"]] for route in shot["routes"]]
         for line in lines.values():
             line.upto(0.0)
+        known = [(lines[r["name"], r["maybe"]], r["new"]) for r in shot["routes"]]
+        known += [(lines[m["paper"], m["mark"]], m["new"]) for m in shot["ruled"]]
+        for line, new in known:
+            if not new:
+                line.upto(1.0)
+        far, lifted = drawing(shot, n)
+        mine = [line for line, new in known if new]
         for k, line in enumerate(mine):
             # One after another, as one hand draws them.
             line.upto(min(max(far * len(mine) - k, 0.0), 1.0))
@@ -92,24 +117,57 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             k = min(int(far * len(mine)), len(mine) - 1)
             tip = mine[k].at(far * len(mine) - k) if mine else None
             hold(hand, tip, n / FPS, lifted)
+        lying = {p["name"]: p["new"] for p in shot["papers"]}
+        for name, sheet in papers.items():
+            if name in lying:
+                sheet.put(n / FPS if lying[name] else None)
+            else:
+                sheet.put(0.0)
+        sailing = {b["route"]: b["sails"] for b in shot["boats"]}
+        for route, hull in boats.items():
+            hull.hide_render = route not in sailing
+            if route in sailing:
+                start, end = sailing[route]
+                share = start + (end - start) * eased(n / max(shot["frames"] - 1, 1))
+                sail(hull, course(lines, route), share, n / FPS)
+        stand(shot, n)
+
+    def stand(shot: dict, n: int) -> None:
         for head in heads.values():
             for part in (head, *head.children):
                 part.hide_render = True
-        pins = stuck(shot)
-        landing = [where for where, _, lands in pins if lands]
+        landing = [p["spot"] for p in shot["pins"] if p["new"]]
+        lands = shot["wait"] + FALLS
         # Many pins land one after another, and the last is in before the shot ends.
-        apart = (shot["frames"] / FPS * 0.7 - LANDS) / max(len(landing) - 1, 1)
-        for where, red, lands in pins:
-            late = n / FPS - LANDS - apart * landing.index(where) if lands else math.inf
-            heads[where, red].scale = [1.0 if shot["camera"] in ("place", "whole") else 0.62] * 3
-            stick(heads[where, red], on(where), late)
+        apart = max(shot["frames"] / FPS * 0.75 - lands, 0) / max(len(landing) - 1, 1)
+        for p in shot["pins"]:
+            late = n / FPS - lands - apart * landing.index(p["spot"]) if p["new"] else math.inf
+            head = heads[*p["spot"], p["red"]]
+            head.scale = [small] * 3
+            stick(head, on(tuple(p["spot"])), late)
 
-    return Set(scene, cameras, pose, labels={t: [tag, *tag.children] for t, tag in tags.items()})
+    things = {text: [tag, *tag.children] for text, tag in tags.items()}
+    return Set(scene, cameras, pose, labels=things, follow=follow, rise=0.35)
 
 
-def stuck(shot: dict) -> list[tuple[tuple[float, float], bool, bool]]:
-    """Each pin in the shot: where, whether it is red, and whether it lands or already stood."""
-    return [(tuple(p["spot"]), p["red"], p["lands"]) for p in shot["pins"]]
+def course(lines: dict, route: str) -> Line:
+    return next(line for key, line in lines.items() if key[0] == route)
+
+
+def eased(share: float) -> float:
+    return share * share * (3 - 2 * share)
+
+
+def sail(hull: bpy.types.Object, line: Line, share: float, second: float) -> None:
+    """The boat keeps its bow on the river's course and rocks as if there were water."""
+    here = line.at(share)
+    ahead = line.at(min(share + 0.02, 1.0)) - line.at(max(share - 0.02, 0.0))
+    hull.location = here + Vector((0, 0, 0.0006 + 0.0004 * math.sin(second * 2.3)))
+    hull.rotation_euler = (
+        0.10 * math.sin(second * 2.9),
+        0.05 * math.sin(second * 2.1 + 1),
+        math.atan2(ahead.y, ahead.x) + 0.06 * math.sin(second * 1.3),
+    )
 
 
 def traced(points: list[list[float]], on: Callable[[tuple[float, float]], Vector]) -> list[Vector]:
@@ -160,22 +218,6 @@ def folded(tall: float) -> bpy.types.Mesh:
     for loop in mesh.loops:
         layer.data[loop.index].uv = spots[loop.vertex_index]
     return mesh
-
-
-def printed(picture: bpy.types.Image) -> bpy.types.Material:
-    material = surface("paper", (0.8, 0.7, 0.5), 0.75)
-    nodes, links = material.node_tree.nodes, material.node_tree.links
-    image = nodes.new("ShaderNodeTexImage")
-    image.image = picture
-    links.new(image.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
-    fibre = nodes.new("ShaderNodeTexNoise")
-    fibre.inputs["Scale"].default_value, fibre.inputs["Detail"].default_value = 900, 6
-    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], fibre.inputs["Vector"])
-    bump = nodes.new("ShaderNodeBump")
-    bump.inputs["Distance"].default_value = 0.00012
-    links.new(fibre.outputs[0], bump.inputs["Height"])
-    links.new(bump.outputs[0], nodes["Principled BSDF"].inputs["Normal"])
-    return material
 
 
 def pin(scene: bpy.types.Scene, colour: tuple[float, float, float]) -> bpy.types.Object:

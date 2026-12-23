@@ -1,7 +1,7 @@
 """An episode file: its claims, its footage and its beats."""
 
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 FPS = 24
@@ -9,9 +9,12 @@ FPS = 24
 
 @dataclass(frozen=True)
 class Claim:
+    """`read` is the day a person found the quote in a scan or on a page that refuses programs."""
+
     title: str
     url: str
     quote: str
+    read: str = ""
 
 
 @dataclass(frozen=True)
@@ -25,20 +28,49 @@ class Footage:
 
 
 @dataclass(frozen=True)
+class Paper:
+    """A letter, a page or a photograph that lies on the table beside a map.
+
+    `leaf` is its page in a PDF. `wide` is its width in metres and `at` where its middle lies, from
+    the middle of the map. `marks` are lines that a pencil can draw under its words: left, right
+    and height, as shares of the sheet.
+    """
+
+    title: str
+    page: str
+    file: str
+    license: str
+    at: tuple[float, float]
+    leaf: int = 1
+    wide: float = 0.216
+    turn: float = 0.0  # degrees
+    photo: bool = False
+    marks: dict[str, tuple[float, float, float]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class Shot:
     """A camera on a set. Both are in `stage/`.
+
+    The camera cuts to a set and then moves from one of its shots to the next. What was put on a
+    map or a chart stays there: pins, labels, papers and pencil lines. A shot that says `clear`
+    finds the table empty again, so it must follow a shot on another set.
+
+    `cue` is the word of the line on which the shot starts. Without one, the beat's shots share its
+    time by `weight`.
 
     The television plays footage from a second of its source, or else a card with the text. The
     other sets show the text as a label. `place` is a longitude and latitude for the map's pin,
     or a day and a temperature for a label on the fever chart. `count` is how many candles burn. On
     the continent, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin
-    lands, and it stays for the rest of the episode. `routes` names lines in `sheets.ROUTES` that a
-    pencil draws, dashed when the shot says `maybe`. On boats and houses, `count` is how many stand
-    there and `marked` how many get a pin. `level` is where something starts and ends: the
-    water in the jar, as a share of full, the line on the fever chart, as a share of the days, or a
-    route, as a share of its length.
-    `push` is the share of the way to its subject that the camera travels: leave it at 0 unless the
-    line asks for it.
+    lands. `routes` names lines in `sheets.ROUTES` that a pencil draws, dashed when the shot says
+    `maybe`. `boat` names a route that a paper boat sails between two shares of its length,
+    `sails`. `paper` looks at a paper, and `marks` underlines words on it. On boats and houses,
+    `count` is how many stand there and `marked` how many get a pin. `level` is where something
+    starts and ends: the water in the jar, as a share of full, or the line on the fever chart, as a
+    share of the days.
+    `push` is the share of the way to its subject that the camera travels, over the slow drift that
+    it always has.
     """
 
     set: str = "tv"
@@ -52,10 +84,16 @@ class Shot:
     back: tuple[str, ...] = ()
     routes: tuple[str, ...] = ()
     maybe: bool = False
+    boat: str = ""
+    sails: tuple[float, float] = (0.0, 1.0)
+    paper: str = ""
+    marks: tuple[str, ...] = ()
+    cue: str = ""
     marked: int = 0
     level: tuple[float, float] | None = None
     push: float = 0.0
     weight: float = 1.0
+    clear: bool = False
 
 
 @dataclass(frozen=True)
@@ -98,6 +136,7 @@ class Episode:
     claims: dict[str, Claim]
     media: dict[str, Footage]
     beats: tuple[Beat, ...]
+    papers: dict[str, Paper] = field(default_factory=dict)
     music: Music | None = None
 
     @property
@@ -118,5 +157,6 @@ def load(folder: Path) -> Episode:
         claims={k: Claim(**v) for k, v in raw["claims"].items()},
         media={k: Footage(**v) for k, v in raw["media"].items()},
         beats=beats,
+        papers={k: Paper(**v) for k, v in raw.get("papers", {}).items()},
         music=Music(**raw["music"]) if "music" in raw else None,
     )
