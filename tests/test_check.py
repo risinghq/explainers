@@ -1,0 +1,66 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+from explainers.cli import main
+
+EPISODE = """
+question = "Q"
+voice = "es-PE-AlexNeural"
+[claims.deaths]
+title = "Report, 2023"
+url = "https://example.org"
+quote = "222,620 cases and 381 deaths"
+[media.film]
+title = "Film"
+page = "https://example.org"
+file = "https://example.org/film.mp4"
+license = "{license}"
+[[beats]]
+say = "{say}"
+{cite}
+shots = [{{ media = "film", at = 1 }}]
+"""
+
+
+def check(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    say: str,
+    cite: str = 'claims = ["deaths"]',
+    license: str = "public domain",
+) -> str:
+    text = EPISODE.format(say=say, cite=cite, license=license)
+    (tmp_path / "episode.toml").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["explainers", "check", str(tmp_path)])
+    try:
+        main()
+    except SystemExit as stop:
+        return str(stop.code)
+    return ""
+
+
+def test_numbers_match_across_spanish_and_english_separators(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert check(tmp_path, monkeypatch, "Hubo 222 620 casos y 381 muertes en 2023.") == ""
+
+
+def test_a_number_the_source_does_not_state_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert "no cited source states 400" in check(tmp_path, monkeypatch, "Hubo 400 muertes.")
+
+
+def test_a_line_with_no_source_must_be_marked_as_opinion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert "cites no claim" in check(tmp_path, monkeypatch, "Volvió.", cite="")
+    assert check(tmp_path, monkeypatch, "¿Volvió?", cite="opinion = true") == ""
+
+
+def test_footage_without_a_reusable_licence_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert "does not allow reuse" in check(tmp_path, monkeypatch, "381", license="YouTube")

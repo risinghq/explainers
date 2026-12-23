@@ -1,0 +1,70 @@
+"""Problems that stop an episode: facts with no source and footage with no licence."""
+
+import html
+import re
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+
+from explainers.episode import Claim, Episode
+
+REUSABLE = {"public domain", "CC0", "CC BY", "CC BY-SA", "own"}
+
+
+def problems(episode: Episode) -> list[str]:
+    found = [
+        f"media {key}: licence {m.license!r} does not allow reuse"
+        for key, m in episode.media.items()
+        if m.license not in REUSABLE
+    ]
+    for number, beat in enumerate(episode.beats, 1):
+        where = f"beat {number}"
+        if not beat.shots:
+            found.append(f"{where}: has no picture")
+        if not beat.claims and not beat.opinion:
+            found.append(f"{where}: cites no claim and is not marked as opinion")
+        found += [f"{where}: unknown claim {c!r}" for c in beat.claims if c not in episode.claims]
+        found += [
+            f"{where}: unknown media {s.media!r}"
+            for s in beat.shots
+            if s.media and s.media not in episode.media
+        ]
+        cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
+        support = numbers(" ".join(f"{c.title} {c.quote}" for c in cited))
+        shown = " ".join([beat.say, *(s.text for s in beat.shots)])
+        found += [f"{where}: no cited source states {n}" for n in sorted(numbers(shown) - support)]
+    return found
+
+
+def numbers(text: str) -> set[str]:
+    return {
+        re.sub(r"[.,\s]", "", n) for n in re.findall(r"\d{1,3}(?:[.,\s]\d{3})+(?!\d)|\d+", text)
+    }
+
+
+def missing_quotes(episode: Episode) -> list[str]:
+    """Claims whose quote is not on the page they link."""
+
+    def check(item: tuple[str, Claim]) -> str | None:
+        key, claim = item
+        try:
+            page = fetch(claim.url)
+        except subprocess.CalledProcessError as error:
+            return f"claim {key}: cannot read {claim.url}: {error.stderr.decode().strip()}"
+        if plain(claim.quote) in plain(page):
+            return None
+        return f"claim {key}: the quote is not on {claim.url}"
+
+    with ThreadPoolExecutor(6) as pool:
+        return [p for p in pool.map(check, episode.claims.items()) if p]
+
+
+def fetch(url: str) -> str:
+    # curl, because cdc.gov answers 403 to Python's own client.
+    command = ["curl", "-fsSL", "--max-time", "30", "--", url]
+    answer = subprocess.run(command, check=True, capture_output=True)
+    return answer.stdout.decode("utf-8", errors="replace")
+
+
+def plain(page: str) -> str:
+    text = re.sub(r"<(script|style)\b.*?</\1>|<[^>]+>", "", page, flags=re.S)
+    return re.sub(r"\W+", "", html.unescape(text)).lower()
