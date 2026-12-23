@@ -48,6 +48,10 @@ When sources disagree, say so on screen.
 - Music sits well under the voice. Check the mix by transcribing it: a word the transcript loses is
   a word a viewer loses.
 - One accent colour. A card carries one number or a few words.
+- Let a recording of the time speak where it proves the line before it, or shows how wrong people
+  were. Give it a few seconds, its credit, and a subtitle when it is not in Spanish.
+- A report with all rights reserved is a `quotation`: it speaks alone, for 8 seconds at most, with
+  the broadcaster's name on it. It is never a background.
 - Label archive film with its real place and year. Never let it pass for another event.
 
 ## 5. Learn from it

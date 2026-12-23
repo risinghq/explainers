@@ -170,6 +170,31 @@ page = "https://archive.org/details/ItsUpToYouDengue-yellowFeverControl1945"
 file = "https://archive.org/download/ItsUpToYouDengue-yellowFeverControl1945/ItsUpToYouDengue-yellowFeverControl1945.mov"
 license = "public domain"
 
+[media.war]
+title = "The Enemy in Your Home (1965)"
+page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-9918609188806676-vid"
+file = "https://collections.nlm.nih.gov/ext/hmdvid/hmdvid-9918609188806676/hmdvid-9918609188806676.mp4"
+license = "public domain"
+
+[media.neighbors]
+title = "It Must Be the Neighbors (1966)"
+page = "https://archive.org/details/it_must_be_the_neighbors"
+file = "https://archive.org/download/it_must_be_the_neighbors/it_must_be_the_neighbors.mpeg"
+license = "public domain"
+
+[media.amazon]
+title = "The Amazon Awakens (1944)"
+page = "https://archive.org/details/the-amazon-awakens"
+file = "https://archive.org/download/the-amazon-awakens/The%20Amazon%20Awakens.mp4"
+license = "public domain"
+white = 1.4
+
+[media.piura]
+title = "Picaduras sin control, Cuarto Poder, América Televisión (2023)"
+page = "https://www.americatv.com.pe/noticias/amp/actualidad/dengue-se-desborda-piura-falta-infraestructura-y-deficit-personal-medico-n474415"
+file = "https://mdstrm.com/video/64618ca0f60d3b089885c87d.mp4"
+license = "quotation"
+
 [music]
 title = "Twin Lynches, by Density & Time"
 page = "https://studio.youtube.com (Audio library)"
@@ -363,6 +388,11 @@ shots = [
 ]
 
 [[beats]]
+plays = 5.5
+subtitle = "Guerra total contra este insecto:\nhay que erradicarlo por completo."
+shots = [{ media = "war", at = 563.0, camera = "screen", text = "EE. UU., 1965" }]
+
+[[beats]]
 say = "En 1969, Estados Unidos avisó que cerraba su programa."
 claims = ["closed"]
 shots = [
@@ -389,6 +419,11 @@ shots = [
   { media = "tampa", at = 1018.1, camera = "screen", weight = 1.2 },
   { media = "tampa", at = 1023.5, camera = "tight" },
 ]
+
+[[beats]]
+plays = 4.6
+subtitle = "Ay, cariño, no somos nosotros.\nSon los vecinos."
+shots = [{ media = "neighbors", at = 430.7, camera = "screen", text = "PELÍCULA DE 1966" }]
 
 [[beats]]
 say = "Jamaica, Haití, República Dominicana y Martinica habían suspendido sus campañas."
@@ -446,6 +481,11 @@ shots = [
 ]
 
 [[beats]]
+plays = 5.7
+subtitle = "Está a 2,300 millas del Atlántico,\ny hasta aquí llegan barcos de mar."
+shots = [{ media = "amazon", at = 518.6, camera = "screen", text = "PELÍCULA DE 1944" }]
+
+[[beats]]
 say = "No hemos encontrado una prueba de cómo entró en 1984. Pero hay una pista."
 claims = ["returned"]
 hold = 0.3
@@ -496,6 +536,10 @@ shots = [
 say = "Y en 2023, tras las lluvias del ciclón Yaku, estalló en Piura."
 claims = ["piura"]
 shots = [{ set = "map", camera = "place", place = [-80.63, -5.19], text = "PIURA, 2023" }]
+
+[[beats]]
+plays = 6.0
+shots = [{ media = "piura", at = 313.4, camera = "screen", text = "CUARTO PODER, 2023" }]
 
 [[beats]]
 say = "En Lima llegó hasta barrios donde antes no se reportaban casos."

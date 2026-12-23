@@ -8,20 +8,28 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 WIDTH, HEIGHT = 640, 480
 ASSETS = Path(__file__).parent.parent / "assets"
 FONT = str(ASSETS / "Anton-Regular.ttf")
+PLAIN = str(ASSETS / "Barlow-SemiBold.ttf")
 CREAM = (238, 226, 190)
 GROUND = (22, 26, 34)
 
 
-def title(text: str) -> Image.Image:
+def title(text: str, subtitle: str = "", top: bool = False) -> Image.Image:
     """Letters shot through a camera: soft, uneven and eaten at the edges."""
     image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    if text:
-        mask = Image.new("L", (WIDTH, HEIGHT), 0)
+    if text or subtitle:
+        name, words = (Image.new("L", (WIDTH, HEIGHT), 0) for _ in range(2))
+        at, anchor = ((52, 40), "lt") if top else ((52, HEIGHT - 42), "ld")
         font = ImageFont.truetype(FONT, 46)
-        ImageDraw.Draw(mask).text((52, HEIGHT - 42), text, font=font, fill=255, anchor="ld")
+        ImageDraw.Draw(name).text(at, text, font=font, fill=255, anchor=anchor)
+        # A subtitle is read in a second, so its letters are whole.
+        ImageDraw.Draw(words).multiline_text(
+            (WIDTH / 2, HEIGHT - 36), subtitle, font=ImageFont.truetype(PLAIN, 37), fill=255,
+            anchor="md", align="center", spacing=6,
+        )  # fmt: skip
+        mask = ImageChops.lighter(name, words)
         shade = mask.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(v * 2.6, 235))
         image.paste((8, 8, 10, 255), mask=shade)
-        image.paste((*CREAM, 255), mask=worn(mask, len(text)))
+        image.paste((*CREAM, 255), mask=ImageChops.lighter(worn(name, len(text)), words))
     return image
 
 

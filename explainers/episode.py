@@ -20,7 +20,8 @@ class Footage:
     page: str
     file: str
     license: str
-    white: float = 1.0  # how bright its whites are shown: less for a scan that burns out on the set
+    # How bright its whites are shown: less if the scan burns out on the set, more if it is dark.
+    white: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -73,12 +74,14 @@ class Music:
 class Beat:
     """A line of the narrator, or `plays` seconds in which the first shot's film speaks instead.
 
-    `tone` tells the voice how to say the line, in English, as an actor would be told.
+    `tone` tells the voice how to say the line, in English, as an actor would be told. `subtitle`
+    is what the film says, in Spanish, when it speaks another language.
     """
 
     shots: tuple[Shot, ...]
     say: str = ""
     plays: float = 0.0
+    subtitle: str = ""
     tone: str = ""
     claims: tuple[str, ...] = ()
     opinion: bool = False

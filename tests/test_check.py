@@ -73,3 +73,9 @@ def test_footage_without_a_reusable_licence_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert "does not allow reuse" in check(tmp_path, monkeypatch, "381", license="YouTube")
+
+
+def test_a_quotation_cannot_be_a_background_for_the_narrator(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert "is a quotation" in check(tmp_path, monkeypatch, "381", license="quotation")

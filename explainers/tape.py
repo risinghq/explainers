@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +15,7 @@ from PIL import Image
 from explainers import drawn, sheets
 from explainers.broadcast import received
 from explainers.drawn import HEIGHT, WIDTH
-from explainers.episode import FPS, Beat, Episode, Shot
+from explainers.episode import FPS, Beat, Episode, Music, Shot
 from explainers.media import RATE, Sound, cache, download, duration, ffmpeg, loudness, samples
 
 SPEECH = -16.0  # LUFS
@@ -44,11 +45,13 @@ def build(episode: Episode, voices: list[Path | None]) -> None:
     for name in printed.keys() & {s["set"] for s in shots}:
         printed[str(name)]().save(episode.out / f"{name}.png")
     with tempfile.TemporaryDirectory() as work:
-        listed = [shot for beat in episode.beats for shot in beat.shots]
-        for shot, plan in zip(listed, shots, strict=True):
+        listed = [(beat, shot) for beat in episode.beats for shot in beat.shots]
+        for (beat, shot), plan in zip(listed, shots, strict=True):
             if shot.set == "tv":
                 white = episode.media[shot.media].white if shot.media else 1.0
-                develop(shot, plan, films, white, tape, Path(work))
+                # A film that speaks has its credit above and its words below.
+                letters = drawn.title(shot.text, beat.subtitle, top=beat.plays > 0)
+                develop(shot, plan, films, white, letters, tape, Path(work))
         mix(episode, voices, counts, films, shots, Path(work))
 
 
@@ -117,12 +120,13 @@ def develop(
     plan: dict[str, object],
     films: dict[str, Path],
     white: float,
+    letters: Image.Image,
     tape: Path,
     work: Path,
 ) -> None:
     first, count, switch = int(str(plan["first"])), int(str(plan["frames"])), plan["switch"]
     if shot.media:
-        pictures = footage(films[shot.media], shot, white, count, work / str(first))
+        pictures = footage(films[shot.media], shot.at, white, letters, count, work / str(first))
     else:
         pictures = iter([drawn.card(shot.text)] * count)
 
@@ -137,16 +141,18 @@ def develop(
 
 
 def footage(
-    film: Path, shot: Shot, white: float, count: int, folder: Path
+    film: Path, at: float, white: float, letters: Image.Image, count: int, folder: Path
 ) -> Iterator[Image.Image]:
     folder.mkdir()
-    # The scan has a dark edge.
-    look = f"fps={FPS},crop=iw*0.95:ih*0.95,scale={WIDTH}:{HEIGHT}:flags=lanczos,format=rgb24"
+    # The middle of a wide picture fills the television. The scan has a dark edge.
+    wide = "min(iw\\,ih*4/3/sar)"
+    look = f"fps={FPS},crop={wide}*0.95:ih*0.95,scale={WIDTH}:{HEIGHT}:flags=lanczos,format=rgb24"
     if white < 1:
         look += f",curves=all='0/0.02 0.5/{0.42 * white:.3f} 1/{white}'"
-    ffmpeg("-ss", shot.at, "-t", count / FPS + 0.3, "-i", film, "-vf", look, "-frames:v", count,
+    elif white > 1:
+        look += f",lutrgb=r=val*{white}:g=val*{white}:b=val*{white}"
+    ffmpeg("-ss", at, "-t", count / FPS + 0.3, "-i", film, "-vf", look, "-frames:v", count,
            folder / "%05d.png")  # fmt: skip
-    letters = drawn.title(shot.text)
     for path in sorted(folder.glob("*.png")):
         with Image.open(path) as picture:
             picture.paste(letters, mask=letters)
@@ -163,8 +169,8 @@ def mix(
 ) -> None:
     """What is said, over the hum of the room and the music.
 
-    A film is said when its beat plays it. Under the narrator it is a murmur behind a wall, because
-    two voices at once cannot be followed.
+    A film is said when its beat plays it, with no music. Under the narrator it is a murmur behind
+    a wall, because two voices at once cannot be followed.
     """
     total = sum(map(sum, counts))
     said, room = (np.zeros((round(total / FPS * RATE), 2), "f4") for _ in range(2))
@@ -188,28 +194,47 @@ def mix(
                 snow = np.random.default_rng(start).normal(0, 0.03, (RATE * STATIC // FPS, 2))
                 lay(room, faded(snow.astype("f4"), 0.02), start)
             start += count
-    for sound, name in ((said, "said"), (room, "room")):
+    tune = np.zeros_like(said)
+    if episode.music:
+        accompany(tune, episode, counts, episode.music)
+    for sound, name in ((said, "said"), (room, "room"), (tune, "tune")):
         keep(sound, work / f"{name}.wav")
-    target, music = episode.out / "sound.wav", episode.music
-    inputs: list[object] = ["-i", work / "said.wav", "-i", work / "room.wav"]
     seconds = total / FPS
-    if not music:
-        ffmpeg(*inputs, "-filter_complex", "amix=inputs=2:normalize=0", target)
-        return
-    track = cache() / "music" / music.file
-    if not track.exists():
-        raise SystemExit(f"download {music.title!r} from {music.page} to {track}")
-    tune = ("-stream_loop", -1, "-ss", music.at, "-t", seconds, "-i", track)
-    # Tracks arrive at any level, so each is brought to its own from what it measures.
     graph = (
         "[0:a]asplit[said][key];"
-        "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-        f"volume={SPEECH - music.under - loudness(*tune):.2f}dB,"
-        f"afade=in:d=0.6,afade=out:st={seconds - 0.9}:d=0.9[tune];"
+        f"[2:a]afade=in:d=0.6,afade=out:st={seconds - 0.9}:d=0.9[tune];"
         "[tune][key]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=500[under];"
         "[said][1:a][under]amix=inputs=3:normalize=0,alimiter=limit=0.84:level=0[mix]"
     )
-    ffmpeg(*inputs, *tune, "-filter_complex", graph, "-map", "[mix]", "-t", seconds, target)
+    inputs = [part for name in ("said", "room", "tune") for part in ("-i", work / f"{name}.wav")]
+    ffmpeg(*inputs, "-filter_complex", graph, "-map", "[mix]", "-t", seconds,
+           episode.out / "sound.wav")  # fmt: skip
+
+
+def accompany(tune: Sound, episode: Episode, counts: list[list[int]], music: Music) -> None:
+    """Lay the music under the narrator. It stops while a film speaks, then goes on from there."""
+    track = cache() / "music" / music.file
+    if not track.exists():
+        raise SystemExit(f"download {music.title!r} from {music.page} to {track}")
+    stretches = [
+        (plays, sum(sum(frames) for _, frames in group))
+        for plays, group in groupby(
+            zip(episode.beats, counts, strict=True), key=lambda item: item[0].plays > 0
+        )
+    ]
+    needed = sum(frames for plays, frames in stretches if not plays) / FPS + FADE
+    source = ("-stream_loop", -1, "-ss", music.at, "-t", needed, "-i", track)
+    # Tracks arrive at any level, so each is brought to its own from what it measures.
+    played = samples(*source) * gain(SPEECH - music.under - loudness(*source))
+    spill = round(FADE * RATE)
+    start = heard = 0
+    for plays, frames in stretches:
+        if not plays:
+            first = max(round(heard / FPS * RATE) - spill, 0)
+            clip = faded(played[first : round((heard + frames) / FPS * RATE) + spill], 2 * FADE)
+            lay(tune, clip, start - min(FADE * FPS, heard))
+            heard += frames
+        start += frames
 
 
 def excerpt(film: Path, at: float, seconds: float, tone: str, spill: float = 0.0) -> Sound:

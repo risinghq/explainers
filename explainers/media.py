@@ -25,8 +25,10 @@ def download(footage: Footage) -> Path:
     if path.exists():
         return path
     with urllib.request.urlopen(footage.file, timeout=60) as answer:
-        size = int(answer.headers["Content-Length"])
+        size = int(answer.headers["Content-Length"] or 0)
         address = answer.url
+    if not size:  # some archives answer only a browser
+        raise SystemExit(f"download {footage.title!r} from {footage.page} to {path}")
     part = path.with_suffix(".part")
     with part.open("wb") as file, ThreadPoolExecutor(8) as pool:
         for data in pool.map(lambda start: piece(address, start, size), range(0, size, PIECE)):
@@ -61,10 +63,9 @@ def duration(path: Path) -> float:
 
 def loudness(*source: object) -> float:
     """The integrated loudness, in LUFS, of an ffmpeg input."""
-    answer = subprocess.run(
-        ["ffmpeg", "-nostdin", "-nostats", *map(str, source), "-af", "ebur128", "-f", "null", "-"],
-        check=True, capture_output=True, text=True,
-    )  # fmt: skip
+    command = ["ffmpeg", "-nostdin", "-nostats", *map(str, source), "-vn"]
+    command += ["-af", "ebur128", "-f", "null", "-"]
+    answer = subprocess.run(command, check=True, capture_output=True, text=True)
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", answer.stderr)[-1])
 
 

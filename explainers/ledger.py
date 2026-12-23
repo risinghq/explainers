@@ -9,13 +9,15 @@ from explainers.episode import Claim, Episode
 
 REUSABLE = {"public domain", "CC0", "CC BY", "CC BY-SA", "own"}
 PLAYABLE = REUSABLE | {"YouTube Audio Library"}
+QUOTED = "quotation"  # all rights reserved: a few seconds that speak for themselves, with credit
+LONGEST = 8.0  # seconds of a quotation
 
 
 def problems(episode: Episode) -> list[str]:
     found = [
         f"media {key}: licence {m.license!r} does not allow reuse"
         for key, m in episode.media.items()
-        if m.license not in REUSABLE
+        if m.license not in REUSABLE | {QUOTED}
     ]
     if episode.music and episode.music.license not in PLAYABLE:
         found.append(f"music: licence {episode.music.license!r} does not allow use in a video")
@@ -27,8 +29,14 @@ def problems(episode: Episode) -> list[str]:
             found.append(f"{where}: needs either a line to say or seconds that a film plays")
         if beat.plays and not (beat.shots and beat.shots[0].media):
             found.append(f"{where}: plays a film but its first shot has none")
-        if not beat.claims and not beat.opinion:
+        if beat.say and not beat.claims and not beat.opinion:
             found.append(f"{where}: cites no claim and is not marked as opinion")
+        films = [(s, episode.media[s.media]) for s in beat.shots if s.media in episode.media]
+        found += [
+            f"{where}: {m.title!r} is a quotation: play it alone, credited, {LONGEST:g} s at most"
+            for s, m in films
+            if m.license == QUOTED and not (0 < beat.plays <= LONGEST and s.text)
+        ]
         found += [f"{where}: unknown claim {c!r}" for c in beat.claims if c not in episode.claims]
         found += [
             f"{where}: unknown media {s.media!r}"
@@ -36,7 +44,8 @@ def problems(episode: Episode) -> list[str]:
             if s.media and s.media not in episode.media
         ]
         cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
-        support = numbers(" ".join(f"{c.title} {c.quote}" for c in cited))
+        titles = [m.title for _, m in films]
+        support = numbers(" ".join([*titles, *(f"{c.title} {c.quote}" for c in cited)]))
         counted = [
             str(n)
             for s in beat.shots
