@@ -40,8 +40,8 @@ def problems(episode: Episode) -> list[str]:
 
         if not beat.shots:
             found.append(f"{where}: has no picture")
-        if bool(beat.say) == bool(beat.plays):
-            found.append(f"{where}: needs either a line to say or seconds that a film plays")
+        if [bool(beat.say), bool(beat.plays), bool(beat.rest)].count(True) != 1:
+            found.append(f"{where}: needs one of `say`, `plays` and `rest`")
         if beat.plays and not (beat.shots and beat.shots[0].media):
             found.append(f"{where}: plays a film but its first shot has none")
         if beat.say and not beat.claims and not beat.opinion:

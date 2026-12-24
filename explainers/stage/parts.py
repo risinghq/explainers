@@ -178,9 +178,9 @@ def daylight(scene: bpy.types.Scene, power: float) -> None:
 
 
 def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types.Object:
-    """Embossed label tape lying on its back, centred: white letters pressed into red plastic."""
+    """Embossed label tape lying on its back, centred: white letters pressed into black plastic."""
     pitch, long = height * 0.62, height * 0.62 * (len(text) + 1.6)
-    tape = bpy.data.materials.get("tape") or surface("tape", (0.42, 0.018, 0.014), 0.28)
+    tape = bpy.data.materials.get("tape") or surface("tape", (0.022, 0.022, 0.026), 0.28)
     white = bpy.data.materials.get("pressed") or surface("pressed", (0.78, 0.74, 0.68), 0.6)
 
     half, tall, thick = long / 2, height / 2, height * 0.03

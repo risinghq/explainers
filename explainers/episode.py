@@ -115,12 +115,14 @@ class Beat:
     """A line of the narrator, or `plays` seconds in which the first shot's film speaks instead.
 
     `tone` tells the voice how to say the line, in English, as an actor would be told. `subtitle`
-    is what the film says, in Spanish, when it speaks another language.
+    is what the film says, in Spanish, when it speaks another language. `rest` is seconds in which
+    nobody speaks and the music goes on, for a chapter's title or a pause.
     """
 
     shots: tuple[Shot, ...]
     say: str = ""
     plays: float = 0.0
+    rest: float = 0.0
     subtitle: str = ""
     tone: str = ""
     claims: tuple[str, ...] = ()

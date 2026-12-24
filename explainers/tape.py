@@ -47,7 +47,7 @@ def build(episode: Episode, takes: list[Take | None]) -> None:
     films = {key: download(footage) for key, footage in episode.media.items()}
     voices = [take.path if take else None for take in takes]
     counts = [
-        split(b, duration(t.path), t.cues) if t else split(b, b.plays, ())
+        split(b, duration(t.path), t.cues) if t else split(b, b.plays or b.rest, ())
         for b, t in zip(episode.beats, takes, strict=True)
     ]
     shots = planned(episode, counts)

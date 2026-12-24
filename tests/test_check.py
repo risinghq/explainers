@@ -71,6 +71,14 @@ def test_a_line_with_no_source_must_be_marked_as_opinion(
     assert check(tmp_path, monkeypatch, "¿Volvió?", cite="opinion = true") == ""
 
 
+def test_a_beat_may_rest_but_not_while_someone_speaks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert check(tmp_path, monkeypatch, "", cite="rest = 4.0") == ""
+    assert "needs one of" in check(tmp_path, monkeypatch, "")
+    assert "needs one of" in check(tmp_path, monkeypatch, "¿Volvió?", "opinion = true\nrest = 4.0")
+
+
 def test_footage_without_a_reusable_licence_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -1,4 +1,4 @@
-"""What a hand writes with: a red pencil for maps, a yellow marker for words, and their lines."""
+"""What a hand writes with: a blue pencil for maps, a yellow marker for words, and their lines."""
 
 import math
 
@@ -6,7 +6,7 @@ import bpy
 from mathutils import Vector
 from parts import FPS, add, solid, surface, turned
 
-RED = (0.50, 0.012, 0.012)
+BLUE = (0.012, 0.045, 0.30)  # red belongs to the mosquito
 INK = (1.0, 0.74, 0.06)
 DASH = 0.010  # metres from one dash to the next
 
@@ -67,7 +67,7 @@ class Line:
 def wax(*, dashed: bool, wet: bool) -> tuple[bpy.types.Material, bpy.types.NodeSocket]:
     """Opaque where the paper's grain took the colour, and only as far as it was drawn. A `wet`
     line is a marker's."""
-    material = surface("wax", RED, 0.8)
+    material = surface("wax", BLUE, 0.8)
     nodes, links = material.node_tree.nodes, material.node_tree.links
 
     def maths(kind: str, *values: object) -> bpy.types.NodeSocket:
@@ -158,12 +158,12 @@ def marker(scene: bpy.types.Scene) -> bpy.types.Object:
 
 def pencil(scene: bpy.types.Scene) -> bpy.types.Object:
     """Its point is at the origin."""
-    lead = surface("lead", RED, 0.5)
+    lead = surface("lead", BLUE, 0.5)
     stick = add(scene, "pencil", turned("lead", [(0.0004, 0), (0.0011, 0.004)], 12), lead)
     wood = turned("wood", [(0.0011, 0.004), (0.0036, 0.019)], 24)
     paint = turned("paint", [(0.0036, 0.019), (0.0036, 0.165), (0.0001, 0.166)], 6)
     add(scene, "wood", wood, surface("wood", (0.55, 0.33, 0.16), 0.7)).parent = stick
-    add(scene, "paint", paint, surface("paint", RED, 0.3)).parent = stick
+    add(scene, "paint", paint, surface("paint", BLUE, 0.3)).parent = stick
     return stick
 
 

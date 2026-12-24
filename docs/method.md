@@ -65,8 +65,8 @@ When sources disagree, say so on screen.
   film speaks. Its sound fades at every cut.
 - Music sits well under the voice. Check the mix by transcribing it: a word the transcript loses is
   a word a viewer loses.
-- One accent colour, kept for one meaning through the whole film. A card carries one number or a few
-  words.
+- One accent colour, kept for one meaning through the whole film. Here red is the mosquito: its pins
+  are red, and labels and pencils are not. A card carries one number or a few words.
 - Each set means one thing: the map says where, the paper says who wrote it, the television shows
   what was filmed. Keep to it, so a viewer knows what kind of thing they see.
 - Show evidence whole first. Go in close, or mark it, the second time.

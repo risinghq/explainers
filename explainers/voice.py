@@ -35,7 +35,7 @@ class Take:
 
 
 def record(episode: Episode) -> list[Take | None]:
-    """One take per beat, or None where a film speaks."""
+    """One take per beat, or None where a film speaks or nobody does."""
     folder = episode.out / "voice"
     folder.mkdir(parents=True, exist_ok=True)
     takes: list[Take | None] = [None] * len(episode.beats)
