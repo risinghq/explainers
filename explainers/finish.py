@@ -20,6 +20,8 @@ GRADE = (
     "{credits},"
     "format=yuv420p,noise=alls=6:allf=t[v]"
 )
+# Letters of a credit that fit across the picture.
+LINE = 100
 GPU = ("-c:v", "h264_nvenc", "-preset", "p6", "-rc", "vbr", "-cq", 20, "-b:v", 0,
        "-maxrate", "24M", "-bufsize", "48M")  # fmt: skip
 CPU = ("-c:v", "libx264", "-preset", "medium", "-crf", 18, "-maxrate", "24M",
@@ -49,18 +51,34 @@ def credits(episode: Episode, height: int) -> str:
         same = list(run)
         start = same[0]["first"] - 1
         end = same[-1]["first"] + same[-1]["frames"] - 1
-        # The words go through a file, so nothing in them is read as a command.
-        words = episode.out / "credits" / f"{k:03}.txt"
-        words.parent.mkdir(exist_ok=True)
-        words.write_text(source, encoding="utf-8")
-        parts.append(
-            f"drawtext=fontfile='{PLAIN}':textfile='{words}':expansion=none:"
-            f"fontsize={height * 0.034:.0f}:fontcolor=0xEEE2BE:shadowcolor=black@0.75:"
-            f"shadowx={height // 540 + 1}:shadowy={height // 540 + 1}:"
-            f"x={height * 0.055:.0f}:y=h-{height * 0.05:.0f}-ascent:"
-            f"alpha='min(1,min((n-{start})/8,({end}-n)/8))*0.9':enable='between(n,{start},{end})'"
-        )
+
+        # drawtext prints a line break as a box, so each line is a text of its own.
+        for up, line in enumerate(reversed(credit_lines(source))):
+            # The words go through a file, so nothing in them is read as a command.
+            words = episode.out / "credits" / f"{k:03}-{up}.txt"
+            words.parent.mkdir(exist_ok=True)
+            words.write_text(line, encoding="utf-8")
+
+            parts.append(
+                f"drawtext=fontfile='{PLAIN}':textfile='{words}':expansion=none:"
+                f"fontsize={height * 0.034:.0f}:fontcolor=0xEEE2BE:"
+                f"box=1:boxcolor=black@0.55:boxborderw={height * 0.012:.0f}:"
+                f"x={height * 0.055:.0f}:y=h-{height * (0.05 + 0.065 * up):.0f}-ascent:"
+                f"alpha='min(1,min((n-{start})/8,({end}-n)/8))*0.9':"
+                f"enable='between(n,{start},{end})'"
+            )
     return ",".join(parts) or "null"
+
+
+def credit_lines(source: str) -> list[str]:
+    """The sources of a credit in lines that fit, broken only between two sources."""
+    lines: list[str] = []
+    for one in source.split(" · "):
+        if lines and len(lines[-1]) + len(one) + 3 <= LINE:
+            lines[-1] += f" · {one}"
+        else:
+            lines.append(one)
+    return lines
 
 
 def look(episode: Episode) -> Path:
