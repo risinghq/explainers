@@ -43,6 +43,7 @@ def build(episode: Episode, takes: list[Take | None]) -> None:
     tape = episode.out / "tape"
     shutil.rmtree(tape, ignore_errors=True)
     tape.mkdir(parents=True)
+
     films = {key: download(footage) for key, footage in episode.media.items()}
     voices = [take.path if take else None for take in takes]
     counts = [
@@ -51,6 +52,7 @@ def build(episode: Episode, takes: list[Take | None]) -> None:
     ]
     shots = planned(episode, counts)
     (episode.out / "shots.json").write_text(json.dumps(shots, indent=1), encoding="utf-8")
+
     printed = {
         "map": lambda: sheets.printed_map(sheets.PERU),
         "continent": lambda: sheets.printed_map(sheets.AMERICAS),
@@ -60,6 +62,7 @@ def build(episode: Episode, takes: list[Take | None]) -> None:
         printed[str(name)]().save(episode.out / f"{name}.png")
     for key in {str(s["paper"]) for s in shots} - {""}:
         papers.printed(episode.papers[key]).save(episode.out / f"paper-{key}.png")
+
     with tempfile.TemporaryDirectory() as work:
         listed = [(beat, shot) for beat in episode.beats for shot in beat.shots]
         for (beat, shot), plan in zip(listed, shots, strict=True):
@@ -133,6 +136,7 @@ def mix(
     levels = {key: loudness("-i", film) for key, film in films.items() if not silent(film)}
     voice = np.concatenate([samples("-i", v) for v in voices if v])
     raise_voice = SPEECH - measured(voice, work)
+
     plans, start = iter(shots), 0
     for beat, path, frames in zip(episode.beats, voices, counts, strict=True):
         if path:
@@ -141,6 +145,7 @@ def mix(
             speaks = beat.shots[0]
             clip = excerpt(films[speaks.media], speaks.at, beat.plays, CLIP)
             lay(said, clip * gain(SPEECH - measured(clip, work)), start)
+
         for shot, count in zip(beat.shots, frames, strict=True):
             if shot.media in levels and not beat.plays:
                 # Each excerpt fades over its neighbours, so no sound stops at a cut.
@@ -150,11 +155,13 @@ def mix(
                 snow = np.random.default_rng(start).normal(0, 0.03, (RATE * STATIC // FPS, 2))
                 lay(room, faded(snow.astype("f4"), 0.02), start)
             start += count
+
     tune = np.zeros_like(said)
     if episode.music:
         accompany(tune, episode, counts, episode.music)
     for sound, name in ((said, "said"), (room, "room"), (tune, "tune")):
         keep(sound, work / f"{name}.wav")
+
     seconds = total / FPS
     graph = (
         "[0:a]asplit[said][key];"
@@ -172,6 +179,7 @@ def accompany(tune: Sound, episode: Episode, counts: list[list[int]], music: Mus
     track = cache() / "music" / music.file
     if not track.exists():
         raise SystemExit(f"download {music.title!r} from {music.page} to {track}")
+
     stretches = [
         (plays, sum(sum(frames) for _, frames in group))
         for plays, group in groupby(
@@ -182,6 +190,7 @@ def accompany(tune: Sound, episode: Episode, counts: list[list[int]], music: Mus
     source = ("-stream_loop", -1, "-ss", music.at, "-t", needed, "-i", track)
     # Tracks arrive at any level, so each is brought to its own from what it measures.
     played = samples(*source) * gain(SPEECH - music.under - loudness(*source))
+
     spill = round(FADE * RATE)
     start = heard = 0
     for plays, frames in stretches:

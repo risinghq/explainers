@@ -68,6 +68,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
     }
     near = shots[0]["set"] == "map"
     small = 1.0 if near else 0.72
+
     # A white pin gives its place to a red one.
     stuck = {(*p["spot"], p["red"]) for shot in shots for p in shot["pins"]}
     heads = {key: pin(scene, RED if key[2] else WHITE) for key in sorted(stuck)}
@@ -75,6 +76,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
     papers = {
         name: Paper(scene, p, out, TABLE + 0.001, k) for k, (name, p) in enumerate(slid.items())
     }
+
     ruled = {(m["paper"], m["mark"]): m["line"] for shot in shots for m in shot["ruled"]}
     lines = {}
     width = 0.0034 if near else 0.0026
@@ -85,6 +87,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
                 lines[key] = Line(scene, traced(route["points"], on), width, dashed=route["maybe"])
     for (paper, mark), line in ruled.items():
         lines[paper, mark] = Line(scene, papers[paper].ruled(line), 0.0036, wet=True)
+
     tools = {"pencil": pencil(scene), "marker": marker(scene)}
     sailed = {b["route"] for shot in shots for b in shot["boats"]}
     boats = {route: add(scene, "boat", boat(BOAT)) for route in sorted(sailed)}
@@ -129,6 +132,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         for line, new in known:
             if not new:
                 line.upto(1.0)
+
         far, lifted = drawing(shot, n)
         mine = [line for line, new in known if new]
         drawn, tip = stroke(mine, far) if mine else ([], None)
@@ -137,12 +141,14 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         used = "marker" if any(m["new"] for m in shot["ruled"]) else "pencil"
         for name, tool in tools.items():
             hold(tool, tip if name == used else None, n / FPS, lifted)
+
         lying = {p["name"]: p["new"] for p in shot["papers"]}
         for name, sheet in papers.items():
             if name in lying:
                 sheet.put(n / FPS if lying[name] else None)
             else:
                 sheet.put(0.0)
+
         sailing = {b["route"]: b["sails"] for b in shot["boats"]}
         for route, hull in boats.items():
             hull.hide_render = route not in sailing
@@ -150,6 +156,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
                 start, end = sailing[route]
                 share = start + (end - start) * eased(n / max(shot["frames"] - 1, 1))
                 sail(hull, course(lines, route), share, n / FPS)
+
         stand(shot, n)
 
     def stand(shot: dict, n: int) -> None:

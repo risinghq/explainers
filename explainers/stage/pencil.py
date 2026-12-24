@@ -27,6 +27,7 @@ class Line:
         self.passed = [0.0]
         for a, b in zip(points, points[1:], strict=False):
             self.passed.append(self.passed[-1] + (b - a).length)
+
         edges, faces, spots = [], [], []
         for k, point in enumerate(points):
             ahead = points[min(k + 1, len(points) - 1)] - points[max(k - 1, 0)]
@@ -38,10 +39,12 @@ class Line:
             spots += [(self.passed[k], 0.0), (self.passed[k], 1.0)]
             if k:
                 faces.append((2 * k - 2, 2 * k, 2 * k + 1, 2 * k - 1))
+
         mesh = solid("line", edges, faces)
         layer = mesh.uv_layers.new()
         for loop in mesh.loops:
             layer.data[loop.index].uv = spots[loop.vertex_index]
+
         material, self.drawn = wax(dashed=dashed, wet=wet)
         self.thing = add(scene, "line", mesh, material)
         # A mark lies in the paper. Its ribbon must not cast a shadow on it.
@@ -85,6 +88,7 @@ def wax(*, dashed: bool, wet: bool) -> tuple[bpy.types.Material, bpy.types.NodeS
     grain = nodes.new("ShaderNodeTexNoise")
     grain.inputs["Scale"].default_value, grain.inputs["Detail"].default_value = 2600, 3
     links.new(place.outputs["Object"], grain.inputs["Vector"])
+
     # Full in the middle and broken towards both edges.
     off = maths("ABSOLUTE", maths("SUBTRACT", maths("MULTIPLY", across, 2), 1))
     edge = maths("SUBTRACT", 1.0, maths("POWER", off, 3))
@@ -94,6 +98,7 @@ def wax(*, dashed: bool, wet: bool) -> tuple[bpy.types.Material, bpy.types.NodeS
     if dashed:
         part = maths("FRACT", maths("DIVIDE", along, DASH))
         seen = maths("MULTIPLY", seen, maths("LESS_THAN", part, 0.6))
+
     if wet:
         # Ink that light passes through: it colours the paper and leaves the letters black.
         flow = maths("ADD", maths("MULTIPLY", grain.outputs[0], 0.25), 0.80)
@@ -107,6 +112,7 @@ def wax(*, dashed: bool, wet: bool) -> tuple[bpy.types.Material, bpy.types.NodeS
         links.new(tint.outputs[2], clear.inputs["Color"])
         links.new(clear.outputs[0], nodes["Material Output"].inputs["Surface"])
         return material, drawn
+
     links.new(seen, nodes["Principled BSDF"].inputs["Alpha"])
     return material, drawn
 

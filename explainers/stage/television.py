@@ -66,6 +66,7 @@ def glass(
     """A sheet that follows the curve of the tube and glows with the tape."""
     across, up = 48, 36
     points, faces, spots = [], [], []
+
     for j in range(up + 1):
         for i in range(across + 1):
             x = LEFT + (RIGHT - LEFT) * i / across
@@ -78,6 +79,7 @@ def glass(
         for i in range(across):
             a = j * (across + 1) + i
             faces.append((a, a + 1, a + across + 2, a + across + 1))
+
     mesh = solid("glass", points, faces)
     layer = mesh.uv_layers.new()
     for loop in mesh.loops:
@@ -108,11 +110,13 @@ def glass(
     wave = maths("SINE", maths("MULTIPLY", v, LINES * 2 * math.pi), 0)
     dark = maths("MULTIPLY", maths("ADD", maths("MULTIPLY", wave, 0.5), 0.5), depth)
     bright = maths("SUBTRACT", 1.0, dark)
+
     # The picture fades out before the edge of the tube, as an oval with square shoulders.
     far_u = maths("POWER", maths("ABSOLUTE", maths("SUBTRACT", maths("MULTIPLY", u, 2), 1), 0), 10)
     far_v = maths("POWER", maths("ABSOLUTE", maths("SUBTRACT", maths("MULTIPLY", v, 2), 1), 0), 10)
     edge = maths("MULTIPLY", maths("SUBTRACT", 1.0, maths("ADD", far_u, far_v)), 3.0)
     lit = maths("MULTIPLY", bright, maths("MINIMUM", maths("MAXIMUM", edge, 0.0), 1.0))
+
     # Red, green and blue stripes, seen only where the lines are.
     stripes = nodes.new("ShaderNodeCombineColor")
     for n, channel in enumerate(("Red", "Green", "Blue")):
@@ -120,6 +124,7 @@ def glass(
         band = maths("ADD", maths("MULTIPLY", maths("SINE", phase, 0), 0.5), 0.5)
         level = maths("SUBTRACT", 1.0, maths("MULTIPLY", band, depth))
         links.new(maths("MULTIPLY", level, lit), stripes.inputs[channel])
+
     product = nodes.new("ShaderNodeVectorMath")
     product.operation = "MULTIPLY"
     links.new(picture.outputs["Color"], product.inputs[0])

@@ -177,6 +177,7 @@ def printed_map(area: Map) -> Image.Image:
     draw = ImageDraw.Draw(image)
     rings = [(c, [at(p[0], p[1]) for p in r]) for c in borders for r in borders[c]]
     rings.sort(key=lambda r: r[0] in area.shaded)
+
     # Pale bands of shallow water follow the coast.
     for width, tone in ((150, (194, 196, 172)), (90, (203, 202, 176)), (40, (212, 208, 178))):
         for _, ring in rings:
@@ -191,6 +192,7 @@ def printed_map(area: Map) -> Image.Image:
             draw.line([at(p[0], p[1]) for p in river], fill=WATER, width=area.degree // 22,
                       joint="curve")  # fmt: skip
     graticule(draw, area, size)
+
     for name, (x, y), points in area.names:
         font = ImageFont.truetype(SERIF, points)
         draw.text(at(x, y), " ".join(name), font=font, fill=INK, anchor="mm")
@@ -202,6 +204,7 @@ def printed_map(area: Map) -> Image.Image:
         draw.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), fill=PAPER, outline=INK, width=5)
         edge, anchor = (cx + 24, "lm") if side == "right" else (cx - 24, "rm")
         draw.text((edge, cy), town, font=ImageFont.truetype(SERIF, 58), fill=INK, anchor=anchor)
+
     return aged(image)
 
 
@@ -212,6 +215,7 @@ def fever_chart() -> Image.Image:
     figures, small = ImageFont.truetype(SERIF, 92), ImageFont.truetype(ITALIC, 84)
     image = Image.new("RGB", size, (228, 216, 184))
     draw = ImageDraw.Draw(image)
+
     for k in range(21):
         rule(draw, at(0, 36 + k / 5), at(7, 36 + k / 5), whole=k % 5 == 0)
     for k in range(29):
@@ -220,6 +224,7 @@ def fever_chart() -> Image.Image:
         draw.text(at(-0.12, degrees), f"{degrees}°", font=figures, fill=INK, anchor="rm")
     for day in range(1, 8):
         draw.text(at(day - 0.5, 35.75), str(day), font=figures, fill=INK, anchor="mm")
+
     heading = ImageFont.truetype(SERIF, 140)
     draw.text(at(3.5, 41.0), "HOJA DE TEMPERATURA", font=heading, fill=INK, anchor="mm")
     draw.text(at(0, 40.35), "Paciente: ejemplo", font=small, fill=INK, anchor="lm")

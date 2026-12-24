@@ -70,6 +70,7 @@ def gathered(scene: bpy.types.Scene, shots: list[dict]) -> Crowd:
     (size, gap), chance = SIZES[kind], random.Random(count)
     thing = boat(size) if kind == "boats" else house(size)
     top = max(v.co.z for v in thing.vertices)
+
     wide = math.ceil(math.sqrt(count * 2))
     deep = math.ceil(count / wide)
     across, back = size * 1.35, size * gap
@@ -81,6 +82,7 @@ def gathered(scene: bpy.types.Scene, shots: list[dict]) -> Crowd:
         one.location, one.rotation_euler.z = (x, y, TABLE), chance.uniform(-0.22, 0.22)
         things.append(one)
         tops.append(Vector((x, y, TABLE + top - 0.004)))
+
     heads = [pin(scene, RED) for _ in range(max(s["marked"] for s in shots))]
     # Scattered, as they were found, and not the first rows.
     found = chance.sample(tops, len(heads))

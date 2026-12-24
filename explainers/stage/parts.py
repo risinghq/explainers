@@ -123,11 +123,13 @@ def roughen(material: bpy.types.Material, scale: float, depth: float) -> None:
     noise.inputs["Scale"].default_value = scale
     noise.inputs["Detail"].default_value = 8
     links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], noise.inputs["Vector"])
+
     bump = nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 1.0
     bump.inputs["Distance"].default_value = depth
     links.new(noise.outputs[0], bump.inputs["Height"])
     links.new(bump.outputs[0], shader.inputs["Normal"])
+
     tone = nodes.new("ShaderNodeHueSaturation")
     tone.inputs["Color"].default_value = shader.inputs["Base Color"].default_value
     spread = nodes.new("ShaderNodeMapRange")
@@ -180,6 +182,7 @@ def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types
     pitch, long = height * 0.62, height * 0.62 * (len(text) + 1.6)
     tape = bpy.data.materials.get("tape") or surface("tape", (0.42, 0.018, 0.014), 0.28)
     white = bpy.data.materials.get("pressed") or surface("pressed", (0.78, 0.74, 0.68), 0.6)
+
     half, tall, thick = long / 2, height / 2, height * 0.03
     # A strip never lies quite flat: both ends lift, past the last letter.
     curl = max(6, len(text) * 0.8)
@@ -191,6 +194,7 @@ def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types
     faces = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(steps)]
     strip = add(scene, "tape", solid("tape", points, faces), tape)
     strip.modifiers.new("thick", "SOLIDIFY").thickness = thick
+
     font = bpy.data.fonts.load(str(ASSETS / "Barlow-SemiBold.ttf"), check_existing=True)
     for k, letter in enumerate(text):
         if letter == " ":
@@ -206,6 +210,7 @@ def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types
                           height * 0.02 * slip, thick * 1.5)  # fmt: skip
         thing.rotation_euler.z = 0.03 * slip
         thing.parent = strip
+
     return strip
 
 

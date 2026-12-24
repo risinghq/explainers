@@ -104,12 +104,14 @@ def settings(scene: bpy.types.Scene, bounces: int, *, draft: bool) -> None:
     render.image_settings.file_format = "JPEG"
     render.image_settings.quality = 96
     render.use_persistent_data = True
+
     render.engine = "CYCLES"
     scene.cycles.samples = 8 if draft else 48
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = bounces
     scene.cycles.transmission_bounces = bounces
     scene.view_settings.look = "AgX - Medium High Contrast"
+
     cards = bpy.context.preferences.addons["cycles"].preferences
     cards.compute_device_type = "OPTIX"
     cards.refresh_devices()

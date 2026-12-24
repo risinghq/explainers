@@ -81,6 +81,7 @@ def backdrop(scene: bpy.types.Scene) -> None:
     material = bpy.data.materials.new("backdrop")
     nodes, links = material.node_tree.nodes, material.node_tree.links
     nodes.clear()
+
     ball = nodes.new("ShaderNodeTexGradient")
     ball.gradient_type = "SPHERICAL"
     links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], ball.inputs["Vector"])
@@ -90,10 +91,12 @@ def backdrop(scene: bpy.types.Scene) -> None:
     ramp.color_ramp.elements[1].color = (1.0, 0.66, 0.30, 1)
     ramp.color_ramp.elements.new(0.6).color = (0.30, 0.13, 0.04, 1)
     links.new(ball.outputs["Fac"], ramp.inputs[0])
+
     glow = nodes.new("ShaderNodeEmission")
     glow.inputs["Strength"].default_value = 0.6
     links.new(ramp.outputs[0], glow.inputs["Color"])
     links.new(glow.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
+
     corners = [(-4, 0, -4), (4, 0, -4), (4, 0, 4), (-4, 0, 4)]
     sheet = add(scene, "backdrop", solid("backdrop", corners, [(0, 1, 2, 3)]), material)
     # The gradient reaches one unit from the middle.
@@ -156,6 +159,7 @@ class Larva:
             self.root = Vector((-0.017 + 0.0056 * number, chance.uniform(-0.022, -0.006), SURFACE))
         else:
             self.root = Vector((far * math.cos(turn), far * math.sin(turn), SURFACE))
+
         self.heading = chance.uniform(0, 2 * math.pi)
         self.tilt = chance.uniform(0.15, 0.6)
         self.size = LENGTH * chance.uniform(0.7, 1.1)
@@ -163,6 +167,7 @@ class Larva:
         self.period = chance.uniform(2.6, 5.0)
         self.diver = number % 3 == 1
         self.depth = chance.uniform(0.012, 0.05)
+
         faces = [
             (i * AROUND + k, i * AROUND + (k + 1) % AROUND,
              (i + 1) * AROUND + (k + 1) % AROUND, (i + 1) * AROUND + k)
@@ -172,6 +177,7 @@ class Larva:
         self.hairs = [(i, side) for i in range(6, RINGS - 1, 3) for side in (-1, 1)]
         faces += [(first + 3 * h, first + 3 * h + 1, first + 3 * h + 2)
                   for h in range(len(self.hairs))]  # fmt: skip
+
         self.mesh = solid("larva", self.points(0.0), faces)
         along = self.mesh.attributes.new("along", "FLOAT", "POINT")
         values = [i / (RINGS - 1) for i in range(RINGS) for _ in range(AROUND)]
@@ -188,6 +194,7 @@ class Larva:
         down = 0.0
         if self.diver:
             down = self.depth * (min(cycle / 0.3, 1.0) if cycle < 0.3 else 1 - (cycle - 0.3) / 0.7)
+
         root = self.root + Vector((0.002 * math.sin(second * 0.9 + self.phase), 0, -down))
         side = Vector((math.cos(self.heading), math.sin(self.heading), 0))
         depth = Vector((-side.y, side.x, 0))
@@ -200,6 +207,7 @@ class Larva:
             spine.append((here, ahead.cross(depth), ahead))
             widths.append(thickness(s) * self.size)
             here = here + ahead * step
+
         points = [
             centre + (out * math.cos(a) + depth * math.sin(a)) * width
             for (centre, out, _), width in zip(spine, widths, strict=True)
@@ -218,6 +226,7 @@ def eggs(scene: bpy.types.Scene) -> bpy.types.Object:
     chance = random.Random(5)
     points, faces = [], []
     rings, around, long, thick = 9, 8, 0.00048, 0.00015
+
     for _ in range(46):
         turn = -math.pi / 2 + chance.gauss(0.02, 0.13)
         out = Vector((math.cos(turn), math.sin(turn), 0))
@@ -227,6 +236,7 @@ def eggs(scene: bpy.types.Scene) -> bpy.types.Object:
         side, lean = out.cross(Vector((0, 0, 1))), chance.uniform(0, math.pi)
         along = side * math.cos(lean) + Vector((0, 0, math.sin(lean)))
         across, first = along.cross(out), len(points)
+
         for i in range(rings):
             bow = math.pi * (0.03 + 0.94 * i / (rings - 1))
             for k in range(around):
@@ -238,6 +248,7 @@ def eggs(scene: bpy.types.Scene) -> bpy.types.Object:
              first + (i + 1) * around + (k + 1) % around, first + (i + 1) * around + k)
             for i in range(rings - 1) for k in range(around)
         ]  # fmt: skip
+
     shell = surface("egg", (0.012, 0.009, 0.007), 0.3)
     return add(scene, "eggs", solid("eggs", points, faces), shell)
 

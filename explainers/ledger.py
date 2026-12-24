@@ -26,8 +26,10 @@ def problems(episode: Episode) -> list[str]:
         for key, p in episode.papers.items()
         if p.license not in REUSABLE | {QUOTED}
     ]
+
     for number, beat in enumerate(episode.beats, 1):
         where = f"beat {number}"
+
         found += [f"{where}: does not say the cue {s.cue!r}" for s in beat.shots
                   if s.cue not in beat.say]  # fmt: skip
         found += [f"{where}: unknown paper {s.paper!r}" for s in beat.shots
@@ -35,6 +37,7 @@ def problems(episode: Episode) -> list[str]:
         found += [f"{where}: paper {s.paper!r} has no mark {m!r}" for s in beat.shots
                   if s.paper in episode.papers
                   for m in s.marks if m not in episode.papers[s.paper].marks]  # fmt: skip
+
         if not beat.shots:
             found.append(f"{where}: has no picture")
         if bool(beat.say) == bool(beat.plays):
@@ -43,7 +46,8 @@ def problems(episode: Episode) -> list[str]:
             found.append(f"{where}: plays a film but its first shot has none")
         if beat.say and not beat.claims and not beat.opinion:
             found.append(f"{where}: cites no claim and is not marked as opinion")
-        films = [(s, episode.media[s.media]) for s in beat.shots if s.media in episode.media]
+
+        films =[(s, episode.media[s.media]) for s in beat.shots if s.media in episode.media]
         found += [
             f"{where}: {m.title!r} is a quotation: play it alone, credited, {LONGEST:g} s at most"
             for s, m in films
@@ -55,7 +59,8 @@ def problems(episode: Episode) -> list[str]:
             for s in beat.shots
             if s.media and s.media not in episode.media
         ]
-        cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
+
+        cited =[episode.claims[c] for c in beat.claims if c in episode.claims]
         titles = [m.title for _, m in films]
         support = numbers(" ".join([*titles, *(f"{c.title} {c.quote}" for c in cited)]))
         counted = [
@@ -67,6 +72,7 @@ def problems(episode: Episode) -> list[str]:
         ]
         shown = " ; ".join([beat.say, *(s.text for s in beat.shots), *counted])
         found += [f"{where}: no cited source states {n}" for n in sorted(numbers(shown) - support)]
+
     return found
 
 
