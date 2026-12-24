@@ -46,7 +46,7 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
                 "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
                 "push": shot.push, "first": first, "frames": frames, "text": shot.text,
                 "count": shot.count, "marked": shot.marked, "level": shot.level, "still": still,
-                "travel": travel, "source": source(episode, beat, shot),
+                "travel": travel,
                 # What a shot adds waits until the camera is nearly there and its paper lies still.
                 "wait": min(max(0.6 * travel if moves else 0.25, 0.9 if slides else 0.0),
                             0.4 * frames / FPS),
@@ -57,15 +57,6 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
             first += frames
             before = shot
     return shots
-
-
-def source(episode: Episode, beat: Beat, shot: Shot) -> str:
-    """What the screen credits: the thing in the picture, or else whoever says what is told."""
-    if shot.paper:
-        return episode.papers[shot.paper].source
-    if shot.media:
-        return episode.media[shot.media].source
-    return " · ".join(dict.fromkeys(episode.claims[c].source for c in beat.claims))
 
 
 def view(shot: Shot) -> tuple[object, ...]:

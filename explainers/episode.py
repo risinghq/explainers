@@ -9,8 +9,8 @@ FPS = 24
 
 @dataclass(frozen=True)
 class Claim:
-    """`source` names it on screen, in Spanish: who says it and in what year. `read` is the day a
-    person found the quote in a scan or on a page that refuses programs."""
+    """`source` names it on the page of sources, in Spanish: who says it and in what year. `read` is
+    the day a person found the quote in a scan or on a page that refuses programs."""
 
     title: str
     url: str
@@ -25,7 +25,7 @@ class Footage:
     page: str
     file: str
     license: str
-    source: str  # what the screen says of it: its maker, or its archive, and its year
+    source: str  # for the page of sources: its maker, or its archive, and its year
     # How bright its whites are shown: less if the scan burns out on the set, more if it is dark.
     white: float = 1.0
 

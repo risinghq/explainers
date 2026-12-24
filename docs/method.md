@@ -1,5 +1,8 @@
 # Method
 
+The reasons behind each step. [checklist.md](checklist.md) has the questions to answer before you
+leave a stage.
+
 ## 1. Find a question, not a topic
 
 "Dengue" is a topic. "Who let the dengue mosquito back in?" is a question. Take an episode forward
@@ -27,9 +30,22 @@ When sources disagree, say so on screen.
 
 - Open on the strangest evidence. The first frame has no logo and no greeting.
 - Ask the question within 40 seconds. Every section answers one question and opens the next.
+- Join two events with "so" or "but". When only "and then" fits, cut one or find what links them. A
+  list of dates is not a story.
+- Choose one piece of evidence as the spine. Show it whole at the start, come back to it when the
+  viewer knows more, and end on it.
+- Tell what people saw before you judge it. Then give the best explanation, and the best objection
+  to that explanation.
+- Follow people. Give each a name, a face, a job and something they said. Include someone who lived
+  it, not only those who ran it or wrote about it.
+- One number at a time, and only when the story turns on it. Compare it with something familiar. The
+  rest go on the page of sources.
+- Give a chapter a title, and a few seconds with no narrator so the last one can settle.
+- Leave a silence after the line that matters, and let good evidence play without a voice over it.
+- Nothing comes between the climax and the answer. Advice goes after the answer.
+- Say what is not known. An honest open end is better than a neat false one.
 - One idea per sentence, in words you would say aloud.
 - Show the thing while you name it.
-- Leave a short silence after the line that matters, and nowhere else.
 
 ## 4. Cut it
 
@@ -49,14 +65,22 @@ When sources disagree, say so on screen.
   film speaks. Its sound fades at every cut.
 - Music sits well under the voice. Check the mix by transcribing it: a word the transcript loses is
   a word a viewer loses.
-- One accent colour. A card carries one number or a few words.
+- One accent colour, kept for one meaning through the whole film. A card carries one number or a few
+  words.
+- Each set means one thing: the map says where, the paper says who wrote it, the television shows
+  what was filmed. Keep to it, so a viewer knows what kind of thing they see.
+- Show evidence whole first. Go in close, or mark it, the second time.
+- An object enters, settles, holds still long enough to be read, and leaves the way it came. Nothing
+  appears or vanishes in one frame.
+- An object or label that stays between two shots stays in the same place.
 - Let a recording of the time speak where it proves the line before it, or shows how wrong people
   were. Give it a few seconds, its credit, and a subtitle when it is not in Spanish.
 - A report with all rights reserved is a `quotation`: it speaks alone, for 8 seconds at most, with
   the broadcaster's name on it. It is never a background.
 - Show the document itself. A letter, a table or a photograph lies on the table, and a marker
   underlines the words the narrator reads.
-- Name the source on screen, in the corner, for as long as its film, paper or claim is shown.
+- Sources go on the [page of sources](../episodes/dengue/SOURCES.md) that the description links to.
+  The screen names one only when who said it, or when, is part of the story.
 - The camera moves slowly for the whole shot. A move that starts late, or ends early, looks like a
   mistake.
 - Say what a number counts: "0%" means nothing until the line says of what.

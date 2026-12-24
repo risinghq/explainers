@@ -3,7 +3,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from explainers import finish, ledger, shoot, tape, voice
+from explainers import finish, ledger, shoot, sources, tape, voice
 from explainers.episode import Episode, load
 
 STAGES = {
@@ -12,6 +12,7 @@ STAGES = {
     "previs": "build the tape and film it in draft: out/previs.mp4",
     "look": "one finished still from each shot: out/look.jpg",
     "final": "film the tape previs built at full quality, then grade it: out/final.mp4",
+    "sources": "write the page its description links to, timed by the last previs: SOURCES.md",
 }
 
 
@@ -50,5 +51,7 @@ def run(stage: str, episode: Episode) -> Path:
         return finish.previs(episode)
     if not (episode.out / "shots.json").exists():
         sys.exit("run previs first")
+    if stage == "sources":
+        return sources.write(episode)
     shoot.film(episode, stage)
     return finish.look(episode) if stage == "look" else finish.final(episode)

@@ -515,7 +515,7 @@ cero = [0.627, 0.802, 0.9440]
 
 [papers.iquitos]
 title = "Iquitos, December 1980, by LBM1948"
-source = "Foto: LBM1948, 1980. Wikimedia Commons, CC BY-SA"
+source = "Foto: LBM1948, 1980. Wikimedia Commons"
 page = "https://commons.wikimedia.org/wiki/File:Iquitos_1980_13.jpg"
 file = "https://upload.wikimedia.org/wikipedia/commons/d/d1/Iquitos_1980_13.jpg"
 license = "CC BY-SA"

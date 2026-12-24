@@ -20,6 +20,7 @@ Each stage is cheaper than the next. Approve one before you pay for the one afte
 |                | `explainers previs EPISODE`           | Pace, shots and camera, in `previs.mp4`  |
 | Look           | `explainers look EPISODE`             | Light and colour, one still from each shot |
 | Production     | `explainers final EPISODE`            | The film, graded and mixed, in `final.mp4` |
+|                | `explainers sources EPISODE`          | The page of sources, in [`SOURCES.md`](episodes/dengue/SOURCES.md) |
 
 Edit `episode.toml` and run `previs` again until the cut is right. `look` and `final` film what the
 last `previs` built. A `final` that was stopped goes on where it was.
@@ -43,7 +44,8 @@ Films and papers download themselves, but some libraries only answer a browser. 
 prints the name it expects. Download the file from its page and save it in `~/.cache/explainers`
 under that name.
 
-How we choose and tell a story: [docs/method.md](docs/method.md).
+How we choose and tell a story: [docs/method.md](docs/method.md). What to check before you leave each
+stage: [docs/checklist.md](docs/checklist.md).
 
 The code is MIT. The fonts in [assets](assets) are under the SIL Open Font License. The models
 are CC0, from [Poly Haven](https://polyhaven.com). The borders and rivers are public domain, from
