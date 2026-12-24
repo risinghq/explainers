@@ -47,7 +47,7 @@ def problems(episode: Episode) -> list[str]:
         if beat.say and not beat.claims and not beat.opinion:
             found.append(f"{where}: cites no claim and is not marked as opinion")
 
-        films =[(s, episode.media[s.media]) for s in beat.shots if s.media in episode.media]
+        films = [(s, episode.media[s.media]) for s in beat.shots if s.media in episode.media]
         found += [
             f"{where}: {m.title!r} is a quotation: play it alone, credited, {LONGEST:g} s at most"
             for s, m in films
@@ -60,7 +60,7 @@ def problems(episode: Episode) -> list[str]:
             if s.media and s.media not in episode.media
         ]
 
-        cited =[episode.claims[c] for c in beat.claims if c in episode.claims]
+        cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
         titles = [m.title for _, m in films]
         support = numbers(" ".join([*titles, *(f"{c.title} {c.quote}" for c in cited)]))
         counted = [
