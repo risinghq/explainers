@@ -13,11 +13,13 @@ pace = 15
 title = "Report, 2023"
 url = "https://example.org"
 quote = "222,620 cases and 381 deaths"
+source = "Report, 2023"
 [media.film]
 title = "Film"
 page = "https://example.org"
 file = "https://example.org/film.mp4"
 license = "{license}"
+source = "Film, 1945"
 [[beats]]
 say = "{say}"
 {cite}

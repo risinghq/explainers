@@ -98,7 +98,10 @@ def fetch(url: str) -> str:
     # curl, because cdc.gov answers 403 to Python's own client.
     command = ["curl", "-fsSL", "--max-time", "30", "--", url]
     answer = subprocess.run(command, check=True, capture_output=True)
-    return answer.stdout.decode("utf-8", errors="replace")
+    try:
+        return answer.stdout.decode("utf-8")
+    except UnicodeDecodeError:  # scielo.org.pe writes Latin-1
+        return answer.stdout.decode("latin-1")
 
 
 def plain(page: str) -> str:

@@ -4,9 +4,9 @@ import math
 from pathlib import Path
 
 import bpy
-from atlas import TABLE, WIDE, folded, relief
+from atlas import WIDE, folded, relief
 from mathutils import Vector
-from parts import FPS, Camera, Set, add, bring, label, lamp, printed
+from parts import FPS, TABLE, Camera, Set, add, daylight, label, printed, table
 from pencil import Line, drawing, hold, pencil
 
 # Where the drawn form has its first and last day and its lines for 36 and 40 degrees, as shares
@@ -19,7 +19,7 @@ FINE = 24  # points between two readings
 
 
 def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) -> Set:
-    bring(scene, models, "wooden_table_02")[0].scale = (1.5, 1.2, 1)
+    table(scene, models)
     picture = bpy.data.images.load(str(out / "chart.png"))
     tall = WIDE * picture.size[1] / picture.size[0]
     add(scene, "form", folded(tall), printed(picture)).location.z = TABLE + 0.001
@@ -38,8 +38,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         down = COOL + (HOT - COOL) * (heat - 36) / 4
         return on((FIRST + (LAST - FIRST) * share, down))
 
-    lamp(scene, (-0.75, 0.55, TABLE + 0.42), (0, 0, TABLE), (1.0, 0.66, 0.36), power=15, size=0.07)
-    lamp(scene, (0.9, -0.7, TABLE + 0.9), (0, 0, TABLE), (0.35, 0.5, 1.0), power=5, size=0.9)
+    daylight(scene, 24)
 
     steps = (len(FEVER) - 1) * FINE
     line = Line(scene, [reading(k / steps) for k in range(steps + 1)], 0.0021)

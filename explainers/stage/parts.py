@@ -10,6 +10,7 @@ from mathutils import Vector
 
 ASSETS = Path(__file__).parents[2] / "assets"
 FPS = 24
+TABLE = 0.799  # the height of the table's top
 
 Place = tuple[float, float, float]
 
@@ -146,6 +147,32 @@ def lamp(
     source.location = place
     source.rotation_euler = (Vector(target) - Vector(place)).to_track_quat("-Z", "Y").to_euler()
     return source
+
+
+def table(scene: bpy.types.Scene, models: Path) -> None:
+    """The table that every set stands on: old brown wood, too dull to compete with a paper."""
+    top = bring(scene, models, "wooden_table_02")[0]
+    top.scale = (1.5, 1.2, 1)
+    material = top.data.materials[0]
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader = nodes["Principled BSDF"]
+    stain = nodes.new("ShaderNodeHueSaturation")
+    stain.inputs["Hue"].default_value = 0.53  # away from purple
+    stain.inputs["Saturation"].default_value = 0.62
+    stain.inputs["Value"].default_value = 0.50
+    links.new(shader.inputs["Base Color"].links[0].from_socket, stain.inputs["Color"])
+    links.new(stain.outputs[0], shader.inputs["Base Color"])
+    worn = nodes.new("ShaderNodeMapRange")
+    worn.inputs["To Min"].default_value, worn.inputs["To Max"].default_value = 0.42, 0.85
+    links.new(shader.inputs["Roughness"].links[0].from_socket, worn.inputs["Value"])
+    links.new(worn.outputs[0], shader.inputs["Roughness"])
+
+
+def daylight(scene: bpy.types.Scene, power: float) -> None:
+    """A window on the left: nearly white light, shadows with a soft edge, and a dim room."""
+    middle = (0, 0, TABLE)
+    lamp(scene, (-1.05, 0.70, TABLE + 0.75), middle, (1.0, 0.86, 0.70), power=power, size=0.22)
+    lamp(scene, (0.9, -0.7, TABLE + 0.9), middle, (0.72, 0.82, 1.0), power=power * 0.4, size=1.2)
 
 
 def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types.Object:

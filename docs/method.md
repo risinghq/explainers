@@ -54,8 +54,12 @@ When sources disagree, say so on screen.
   were. Give it a few seconds, its credit, and a subtitle when it is not in Spanish.
 - A report with all rights reserved is a `quotation`: it speaks alone, for 8 seconds at most, with
   the broadcaster's name on it. It is never a background.
-- Show the document itself. A letter, a table or a photograph lies on the table, and the pencil
+- Show the document itself. A letter, a table or a photograph lies on the table, and a marker
   underlines the words the narrator reads.
+- Name the source on screen, in the corner, for as long as its film, paper or claim is shown.
+- The camera moves slowly for the whole shot. A move that starts late, or ends early, looks like a
+  mistake.
+- Say what a number counts: "0%" means nothing until the line says of what.
 - Label archive film with its real place and year. Never let it pass for another event.
 
 ## 5. Learn from it

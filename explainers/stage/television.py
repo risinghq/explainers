@@ -5,9 +5,8 @@ from pathlib import Path
 
 import bpy
 from mathutils import Vector
-from parts import Camera, Place, Set, add, bring, lamp, roughen, solid, surface
+from parts import TABLE, Camera, Place, Set, add, bring, lamp, roughen, solid, surface, table
 
-TABLE = 0.799
 # The glass of Television_01, in metres from its foot.
 LEFT, RIGHT, BOTTOM, TOP = -0.248, 0.118, 0.1215, 0.399
 SCREEN = Vector(((LEFT + RIGHT) / 2, -0.19, TABLE + (BOTTOM + TOP) / 2))
@@ -30,7 +29,7 @@ CAMERAS = {
 def build(scene: bpy.types.Scene, models: Path, out: Path, _shots: list[dict]) -> Set:
     television = bring(scene, models, "Television_01")[0]
     television.location.z = TABLE
-    bring(scene, models, "wooden_table_02")[0].scale = (1.5, 1.2, 1)
+    table(scene, models)
     bpy.context.view_layer.update()
     hide_brand(scene)
     tape, gaps = glass(scene, television)
@@ -38,8 +37,8 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, _shots: list[dict]) -
     roughen(wall, 2.6, 0.012)
     corners = [(-3, 0.75, -1.5), (3, 0.75, -1.5), (3, 0.75, 4.5), (-3, 0.75, 4.5)]
     add(scene, "wall", solid("wall", corners, [(0, 1, 2, 3)]), wall)
-    lamp(scene, (1.15, -0.25, 1.5), SCREEN, (1.0, 0.55, 0.25), power=16, size=0.25)
-    lamp(scene, (-1.8, -1.7, 1.9), SCREEN, (0.35, 0.5, 1.0), power=38, size=1.2)
+    lamp(scene, (1.15, -0.25, 1.5), SCREEN, (1.0, 0.72, 0.46), power=16, size=0.4)
+    lamp(scene, (-1.8, -1.7, 1.9), SCREEN, (0.55, 0.68, 1.0), power=34, size=1.2)
 
     def pose(shot: dict, n: int) -> None:
         # The gaps between the lines fade with distance, or they would beat against the pixels.

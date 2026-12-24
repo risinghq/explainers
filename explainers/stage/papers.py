@@ -72,7 +72,7 @@ class Paper:
         )
 
     def camera(self, marks: list[list[float]]) -> Camera:
-        """The whole sheet, or the lines that the pencil underlines."""
+        """The whole sheet, or the lines that the marker runs over."""
         if marks:
             left, right = min(m[0] for m in marks), max(m[1] for m in marks)
             top, low = min(m[2] for m in marks), max(m[2] for m in marks)
@@ -85,14 +85,14 @@ class Paper:
         return Camera(look + Vector((0.08 * far, -0.50 * far, 0.86 * far)), look, 50, 13)
 
     def ruled(self, mark: list[float]) -> list[Vector]:
-        """The points of a line drawn under some words, by a hand and not by a ruler."""
+        """The points of a line drawn over some words, by a hand and not by a ruler."""
         left, right, y = mark
         steps = max(round((right - left) * self.wide / 0.0015), 2)
         found = []
         for k in range(steps + 1):
             share = k / steps
-            # It wavers below the words only: above, it would strike them out.
-            slip = 0.0024 + 0.0009 * math.sin(share * 5 + y * 40) + 0.0003 * math.sin(share * 17)
-            spot = (left + (right - left) * share, y + slip)
+            # A mark gives the foot of the words, and the marker runs through their middle.
+            slip = 0.0003 * math.sin(share * 5 + y * 40) - 0.0013
+            spot = (left + (right - left) * share, y + slip / self.tall)
             found.append(self.on(spot) + Vector((0, 0, 0.0004)))
         return found

@@ -22,8 +22,7 @@ import tally  # noqa: E402
 import television  # noqa: E402
 from parts import FPS, Camera, Set, aim, arrive, creep, travel  # noqa: E402
 
-TRAVEL = 1.6  # seconds that the camera takes from one shot to the next
-DRIFT = 0.007  # share of the way to its subject that it goes in a second, always
+DRIFT = 0.012  # share of the way to its subject that it goes in a second, always
 
 SETS = {
     "tv": television,
@@ -86,13 +85,15 @@ def standing(stage: Set, before: dict | None, shot: dict, n: int) -> Camera:
     """Where the camera is. It cuts to a set, and then it moves from shot to shot."""
 
     def at(one: dict, frames: int) -> Camera:
-        drift = min(DRIFT * (one["still"] + frames) / FPS, 0.15)
+        # The television holds for half a minute, and there the camera must not stop.
+        most = 0.36 if one["set"] == "tv" else 0.18
+        drift = min(DRIFT * (one["still"] + frames) / FPS, most)
         return creep(stage.camera(one), drift + one["push"] * frames / one["frames"])
 
     here = at(shot, n)
     if not before or before["first"] + before["frames"] != shot["first"]:
         return here
-    share = min(n / min(TRAVEL * FPS, shot["frames"]), 1.0)
+    share = min(n / (shot["travel"] * FPS), 1.0)
     return travel(at(before, before["frames"] + n), here, share, stage.rise)
 
 

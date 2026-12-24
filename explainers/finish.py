@@ -2,9 +2,10 @@
 
 import json
 import subprocess
+from itertools import groupby
 from pathlib import Path
 
-from explainers.drawn import FONT
+from explainers.drawn import FONT, PLAIN
 from explainers.episode import FPS, Episode
 from explainers.media import ffmpeg
 
@@ -16,6 +17,7 @@ GRADE = (
     "scale={width}:{height}[glow];"
     "[a][glow]blend=all_mode=screen:all_opacity=0.35,"
     "curves=r='0/0.015 0.5/0.52 1/1':b='0/0.03 0.5/0.48 1/0.94',vignette=PI/5.5,"
+    "{credits},"
     "format=yuv420p,noise=alls=6:allf=t[v]"
 )
 GPU = ("-c:v", "h264_nvenc", "-preset", "p6", "-rc", "vbr", "-cq", 20, "-b:v", 0,
@@ -33,7 +35,32 @@ def previs(episode: Episode) -> Path:
         f"enable='between(n,{s['first'] - 1},{s['first'] + s['frames'] - 2})'"
         for s in shots
     )
-    return encode(episode, "draft", f"[0:v]{labels},format=yuv420p[v]", "previs.mp4")
+    graph = f"[0:v]{labels},{credits(episode, 360)},format=yuv420p[v]"
+    return encode(episode, "draft", graph, "previs.mp4")
+
+
+def credits(episode: Episode, height: int) -> str:
+    """Where each thing comes from, in the lower left corner for as long as it is in the picture."""
+    shots = json.loads((episode.out / "shots.json").read_text(encoding="utf-8"))
+    parts = []
+    for k, (source, run) in enumerate(groupby(shots, key=lambda s: str(s["source"]))):
+        if not source:
+            continue
+        same = list(run)
+        start = same[0]["first"] - 1
+        end = same[-1]["first"] + same[-1]["frames"] - 1
+        # The words go through a file, so nothing in them is read as a command.
+        words = episode.out / "credits" / f"{k:03}.txt"
+        words.parent.mkdir(exist_ok=True)
+        words.write_text(source, encoding="utf-8")
+        parts.append(
+            f"drawtext=fontfile='{PLAIN}':textfile='{words}':expansion=none:"
+            f"fontsize={height * 0.034:.0f}:fontcolor=0xEEE2BE:shadowcolor=black@0.75:"
+            f"shadowx={height // 540 + 1}:shadowy={height // 540 + 1}:"
+            f"x={height * 0.055:.0f}:y=h-{height * 0.05:.0f}-ascent:"
+            f"alpha='min(1,min((n-{start})/8,({end}-n)/8))*0.9':enable='between(n,{start},{end})'"
+        )
+    return ",".join(parts) or "null"
 
 
 def look(episode: Episode) -> Path:
@@ -46,7 +73,8 @@ def look(episode: Episode) -> Path:
 
 
 def final(episode: Episode) -> Path:
-    return encode(episode, "final", GRADE.format(width=1920, height=1080), "final.mp4")
+    graph = GRADE.format(width=1920, height=1080, credits=credits(episode, 1080))
+    return encode(episode, "final", graph, "final.mp4")
 
 
 def encode(episode: Episode, frames: str, graph: str, name: str) -> Path:

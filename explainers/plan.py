@@ -18,7 +18,7 @@ class Table:
 
     pins: dict[Spot, bool] = field(default_factory=dict)  # whether each is red
     routes: dict[str, bool] = field(default_factory=dict)  # whether each is dashed
-    labels: dict[object, str] = field(default_factory=dict)  # by the place where each lies
+    labels: dict[object, list[str]] = field(default_factory=dict)  # by place, from the top down
     boats: dict[str, float] = field(default_factory=dict)  # how far each sailed on its route
     papers: list[str] = field(default_factory=list)
     marks: list[tuple[str, str]] = field(default_factory=list)
@@ -36,6 +36,8 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
             still = still + frames if held else 0
             moves = stays and not held
             frames = counts[b][s]
+            # On the television the camera has nothing to reach, so it takes the whole shot.
+            travel = frames / FPS if shot.set == "tv" else min(0.8 * frames / FPS, 3.2)
             if shot.clear:
                 tables[shot.set] = Table()
             table = tables.setdefault(shot.set, Table())
@@ -44,15 +46,26 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
                 "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
                 "push": shot.push, "first": first, "frames": frames, "text": shot.text,
                 "count": shot.count, "marked": shot.marked, "level": shot.level, "still": still,
+                "travel": travel, "source": source(episode, beat, shot),
                 # What a shot adds waits until the camera is nearly there and its paper lies still.
-                "wait": min(0.9 if moves or slides else 0.25, 0.35 * frames / FPS),
+                "wait": min(max(0.6 * travel if moves else 0.25, 0.9 if slides else 0.0),
+                            0.4 * frames / FPS),
                 "switch": stays and shot.set == "tv" and before is not None
                           and bool(before.media) != bool(shot.media),
-                **added(episode, table, shot),
+                **added(episode, table, shot, held),
             })  # fmt: skip
             first += frames
             before = shot
     return shots
+
+
+def source(episode: Episode, beat: Beat, shot: Shot) -> str:
+    """What the screen credits: the thing in the picture, or else whoever says what is told."""
+    if shot.paper:
+        return episode.papers[shot.paper].source
+    if shot.media:
+        return episode.media[shot.media].source
+    return " · ".join(dict.fromkeys(episode.claims[c].source for c in beat.claims))
 
 
 def view(shot: Shot) -> tuple[object, ...]:
@@ -62,7 +75,7 @@ def view(shot: Shot) -> tuple[object, ...]:
     return shot.camera, shot.place if shot.camera == "place" else None
 
 
-def added(episode: Episode, table: Table, shot: Shot) -> Plan:
+def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
     """What the shot puts on its table, and what already lay there."""
     sheet = SHEETS.get(shot.set, sheets.PERU)
     spot = sheet.spot(shot.place) if shot.place else None
@@ -76,9 +89,11 @@ def added(episode: Episode, table: Table, shot: Shot) -> Plan:
     table.routes |= dict.fromkeys(drawn, shot.maybe)
 
     where = spot or shot.camera
-    stuck = bool(shot.text) and table.labels.get(where) != shot.text
+    lie = table.labels.get(where, [])
+    stuck = bool(shot.text) and shot.text not in lie
     if stuck:
-        table.labels[where] = shot.text
+        # A label may not vanish while the camera looks at it, so the next one goes under it.
+        table.labels[where] = [*(lie if held else []), shot.text]
 
     slides = bool(shot.paper) and shot.paper not in table.papers
     if slides:
@@ -97,8 +112,9 @@ def added(episode: Episode, table: Table, shot: Shot) -> Plan:
             for name, maybe in table.routes.items()
         ],
         "labels": [
-            {"text": text, "at": at, "new": stuck and at == where}
-            for at, text in table.labels.items()
+            {"text": text, "row": row, "new": stuck and at == where and text == shot.text}
+            for at, texts in table.labels.items()
+            for row, text in enumerate(texts)
         ],
         "boats": [
             {"route": name, "sails": shot.sails if name == shot.boat else (end, end)}

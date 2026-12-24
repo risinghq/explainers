@@ -9,11 +9,13 @@ FPS = 24
 
 @dataclass(frozen=True)
 class Claim:
-    """`read` is the day a person found the quote in a scan or on a page that refuses programs."""
+    """`source` names it on screen, in Spanish: who says it and in what year. `read` is the day a
+    person found the quote in a scan or on a page that refuses programs."""
 
     title: str
     url: str
     quote: str
+    source: str
     read: str = ""
 
 
@@ -23,6 +25,7 @@ class Footage:
     page: str
     file: str
     license: str
+    source: str  # what the screen says of it: its maker, or its archive, and its year
     # How bright its whites are shown: less if the scan burns out on the set, more if it is dark.
     white: float = 1.0
 
@@ -32,14 +35,15 @@ class Paper:
     """A letter, a page or a photograph that lies on the table beside a map.
 
     `leaf` is its page in a PDF. `wide` is its width in metres and `at` where its middle lies, from
-    the middle of the map. `marks` are lines that a pencil can draw under its words: left, right
-    and height, as shares of the sheet.
+    the middle of the map. `marks` are lines that a marker can draw over its words: left, right
+    and the height of their foot, as shares of the sheet.
     """
 
     title: str
     page: str
     file: str
     license: str
+    source: str
     at: tuple[float, float]
     leaf: int = 1
     wide: float = 0.216
@@ -65,7 +69,7 @@ class Shot:
     the continent, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin
     lands. `routes` names lines in `sheets.ROUTES` that a pencil draws, dashed when the shot says
     `maybe`. `boat` names a route that a paper boat sails between two shares of its length,
-    `sails`. `paper` looks at a paper, and `marks` underlines words on it. On boats and houses,
+    `sails`. `paper` looks at a paper, and `marks` highlights words on it. On boats and houses,
     `count` is how many stand there and `marked` how many get a pin. `level` is where something
     starts and ends: the water in the jar, as a share of full, or the line on the fever chart, as a
     share of the days.

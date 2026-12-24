@@ -10,10 +10,22 @@ import bpy
 from mathutils import Vector, noise
 from origami import boat
 from papers import Paper
-from parts import FPS, Camera, Set, add, bring, label, lamp, printed, solid, surface, turned
-from pencil import Line, drawing, hold, pencil
+from parts import (
+    FPS,
+    TABLE,
+    Camera,
+    Set,
+    add,
+    daylight,
+    label,
+    printed,
+    solid,
+    surface,
+    table,
+    turned,
+)
+from pencil import Line, drawing, hold, marker, pencil, stroke
 
-TABLE = 0.799
 WIDE = 0.42
 FALLS = 0.3  # seconds that a pin takes to land
 RED, WHITE = (0.62, 0.02, 0.015), (0.80, 0.76, 0.66)
@@ -21,10 +33,11 @@ BOAT = 0.021
 # Where a camera looks, as shares of the sheet, where it stands from there, its lens, and where
 # its label lies and how tall that is.
 VIEWS = {
-    "country": ((0.42, 0.56), (0.04, -0.40, 0.45), 45, (0.24, 0.72), 0.017),
+    "country": ((0.42, 0.56), (0.04, -0.40, 0.45), 45, (0.285, 0.70), 0.017),
     "whole": ((0.53, 0.50), (0.03, -0.42, 0.56), 46, (0.27, 0.68), 0.017),
     "table": ((0.50, 0.46), (0.04, -0.50, 0.88), 45, (0.27, 0.80), 0.017),
     "north": ((0.27, 0.15), (0.03, -0.24, 0.26), 45, (0.27, 0.152), 0.011),
+    "spread": ((0.35, 0.48), (0.03, -0.35, 0.385), 45, (0.10, 0.60), 0.0105),
     "border": ((0.215, 0.215), (0.03, -0.20, 0.17), 48, (0.20, 0.27), 0.0085),
     "caribbean": ((0.565, 0.305), (0.03, -0.18, 0.15), 48, (0.56, 0.36), 0.0085),
     "middle": ((0.37, 0.33), (0.03, -0.18, 0.15), 48, (0.31, 0.385), 0.0085),
@@ -36,7 +49,7 @@ VIEWS = {
 
 
 def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) -> Set:
-    bring(scene, models, "wooden_table_02")[0].scale = (1.5, 1.2, 1)
+    table(scene, models)
     picture = bpy.data.images.load(str(out / f"{shots[0]['set']}.png"))
     tall = WIDE * picture.size[1] / picture.size[0]
     chart = add(scene, "map", folded(tall), printed(picture))
@@ -47,9 +60,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         x, y = (spot[0] - 0.5) * WIDE, (0.5 - spot[1]) * tall
         return Vector((x, y, TABLE + 0.001 + relief(x, y, tall)))
 
-    # Late sun from one side, so the folds and the pin throw long shadows.
-    lamp(scene, (-0.95, 0.65, TABLE + 0.55), (0, 0, TABLE), (1.0, 0.66, 0.36), power=25, size=0.09)
-    lamp(scene, (0.9, -0.7, TABLE + 0.9), (0, 0, TABLE), (0.62, 0.72, 1.0), power=11, size=0.9)
+    daylight(scene, 30)
 
     cameras = {
         name: Camera(on(spot) + Vector(eye), on(spot) + Vector((0, 0.01, 0)), lens, 5.6)
@@ -73,10 +84,18 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             if key not in lines:
                 lines[key] = Line(scene, traced(route["points"], on), width, dashed=route["maybe"])
     for (paper, mark), line in ruled.items():
-        lines[paper, mark] = Line(scene, papers[paper].ruled(line), 0.0017)
-    hand = pencil(scene) if lines else None
+        lines[paper, mark] = Line(scene, papers[paper].ruled(line), 0.0036, wet=True)
+    tools = {"pencil": pencil(scene), "marker": marker(scene)}
     sailed = {b["route"] for shot in shots for b in shot["boats"]}
     boats = {route: add(scene, "boat", boat(BOAT)) for route in sorted(sailed)}
+
+    def beside(spot: tuple[float, float]) -> Vector:
+        """Where a place's label lies: under its pin, or to the left if another pin is there."""
+        under = on(spot) + Vector((0.006, -0.031, 0))
+        if any((on(key[:2]) - under).length < 0.02 for key in stuck):
+            return on(spot) + Vector((-0.026, 0, 0))
+        return under
+
     tags = {}
     for shot in shots:
         if shot["text"] and shot["text"] not in tags:
@@ -84,7 +103,9 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             if not shot["spot"]:
                 *_, foot, height = VIEWS[shot["camera"]]
             tag = tags[shot["text"]] = label(scene, shot["text"], height)
-            place = on(shot["spot"]) + Vector((0.006, -0.031, 0)) if shot["spot"] else on(foot)
+            place = beside(shot["spot"]) if shot["spot"] else on(foot)
+            row = next(tag["row"] for tag in shot["labels"] if tag["text"] == shot["text"])
+            place.y -= 1.7 * height * row
             # Stiff tape rests on the highest fold under it.
             under = [relief(place.x + v.co.x, place.y + v.co.y, tall) for v in tag.data.vertices]
             tag.location = (place.x, place.y, TABLE + 0.0014 + max(under))
@@ -110,13 +131,12 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
                 line.upto(1.0)
         far, lifted = drawing(shot, n)
         mine = [line for line, new in known if new]
-        for k, line in enumerate(mine):
-            # One after another, as one hand draws them.
-            line.upto(min(max(far * len(mine) - k, 0.0), 1.0))
-        if hand:
-            k = min(int(far * len(mine)), len(mine) - 1)
-            tip = mine[k].at(far * len(mine) - k) if mine else None
-            hold(hand, tip, n / FPS, lifted)
+        drawn, tip = stroke(mine, far) if mine else ([], None)
+        for line, share in zip(mine, drawn, strict=True):
+            line.upto(share)
+        used = "marker" if any(m["new"] for m in shot["ruled"]) else "pencil"
+        for name, tool in tools.items():
+            hold(tool, tip if name == used else None, n / FPS, lifted)
         lying = {p["name"]: p["new"] for p in shot["papers"]}
         for name, sheet in papers.items():
             if name in lying:
