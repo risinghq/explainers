@@ -4,6 +4,7 @@ boat, and the letters and photographs beside it."""
 import math
 import random
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import bpy
@@ -30,6 +31,10 @@ WIDE = 0.42
 FALLS = 0.3  # seconds that a pin takes to land
 RED, WHITE = (0.62, 0.02, 0.015), (0.80, 0.76, 0.66)
 BOAT = 0.021
+DRAUGHT = 0.0010  # how deep its keel lies in the paper, so it floats on the river
+ABOVE = 0.10  # where the boat falls from, over the top edge of the picture
+# Seconds that the boat takes to fall, to lie still, to draw back, and to rest at the end.
+DROPS, SETTLES, CROUCHES, RESTS = 0.80, 0.35, 0.30, 0.55
 # Where a camera looks, as shares of the sheet, where it stands from there, its lens, and where
 # its label lies and how tall that is.
 VIEWS = {
@@ -133,8 +138,15 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             if not new:
                 line.upto(1.0)
 
+        sailing = {b["route"]: b["new"] for b in shot["boats"]}
+        for route, hull in boats.items():
+            hull.hide_render = route not in sailing
+            if route in sailing:
+                sail(hull, course(lines, route), voyage(shot, n) if sailing[route] else None)
+
         far, lifted = drawing(shot, n)
-        mine = [line for line, new in known if new]
+        # A boat that sails draws its own route.
+        mine = [line for line, new in known if new and not any(sailing.values())]
         drawn, tip = stroke(mine, far) if mine else ([], None)
         for line, share in zip(mine, drawn, strict=True):
             line.upto(share)
@@ -148,14 +160,6 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
                 sheet.put(n / FPS if lying[name] else None)
             else:
                 sheet.put(0.0)
-
-        sailing = {b["route"]: b["sails"] for b in shot["boats"]}
-        for route, hull in boats.items():
-            hull.hide_render = route not in sailing
-            if route in sailing:
-                start, end = sailing[route]
-                share = start + (end - start) * eased(n / max(shot["frames"] - 1, 1))
-                sail(hull, course(lines, route), share, n / FPS)
 
         stand(shot, n)
 
@@ -181,20 +185,69 @@ def course(lines: dict, route: str) -> Line:
     return next(line for key, line in lines.items() if key[0] == route)
 
 
-def eased(share: float) -> float:
-    return share * share * (3 - 2 * share)
+@dataclass(frozen=True)
+class Voyage:
+    """Seconds since a boat landed, and where in its trip it is, from 0 to 1 at each stage."""
+
+    landed: float  # below 0 while it still falls
+    crouch: float  # it draws back before it leaves
+    trip: float
+    arrived: float  # seconds since it stopped, or below 0
 
 
-def sail(hull: bpy.types.Object, line: Line, share: float, second: float) -> None:
-    """The boat keeps its bow on the river's course and rocks as if there were water."""
-    here = line.at(share)
-    ahead = line.at(min(share + 0.02, 1.0)) - line.at(max(share - 0.02, 0.0))
-    hull.location = here + Vector((0, 0, 0.0006 + 0.0004 * math.sin(second * 2.3)))
-    hull.rotation_euler = (
-        0.10 * math.sin(second * 2.9),
-        0.05 * math.sin(second * 2.1 + 1),
-        math.atan2(ahead.y, ahead.x) + 0.06 * math.sin(second * 1.3),
+def voyage(shot: dict, n: int) -> Voyage:
+    """The boat lands once the camera shows its river, and rests before the shot ends."""
+    second, whole = n / FPS, shot["frames"] / FPS
+    lands = shot["wait"]
+    leaves = lands + SETTLES + CROUCHES
+    stops = max(whole - RESTS, leaves + 1.0)
+    return Voyage(
+        landed=second - lands,
+        crouch=min(max((second - lands - SETTLES) / CROUCHES, 0.0), 1.0),
+        trip=min(max((second - leaves) / (stops - leaves), 0.0), 1.0),
+        arrived=second - stops,
     )
+
+
+def sail(hull: bpy.types.Object, line: Line, trip: Voyage | None) -> None:
+    """Put the boat on its route and draw the route up to it. Without a trip it lies at the end.
+
+    It falls, squashes and springs back, draws back with its bow up, sails, and pitches forward
+    when it stops.
+    """
+    trip = trip or Voyage(math.inf, 1.0, 1.0, math.inf)
+    if trip.landed < -DROPS:
+        hull.hide_render = True
+        return
+    share = trip.trip**2 * (3 - 2 * trip.trip)
+    off = min(trip.trip / 0.12, 1.0)
+    back = math.sin(math.pi / 2 * trip.crouch) * (1 - off)
+    # Its bow rises while it speeds up and sinks while it brakes, then swings out.
+    push = off * math.cos(math.pi * trip.trip) if trip.trip < 1 else 0.0
+    halt = spring(trip.arrived, 11, math.pi / 2)
+
+    ahead = line.at(min(share + 0.02, 1.0)) - line.at(max(share - 0.02, 0.0))
+    bow = Vector((ahead.x, ahead.y, 0)).normalized()
+    # The air holds paper up, so it gains little speed and swings from side to side.
+    fallen = min(1 + trip.landed / DROPS, 1.0)
+    high = ABOVE * (1 - fallen**1.5)
+    swing = (1 - fallen) * math.sin(fallen * 9)
+    side = Vector((-bow.y, bow.x, 0)) * 0.02 * swing
+    hull.location = line.at(share) - bow * 0.005 * back + side + Vector((0, 0, high - DRAUGHT))
+
+    waves = math.sin(math.pi * trip.trip)
+    roll = 0.10 * waves * math.sin(trip.trip * 17) + 0.16 * spring(trip.landed, 14) - 0.6 * swing
+    pitch = -0.16 * back + 0.12 * (halt - push)
+    hull.rotation_euler = (roll, pitch, math.atan2(bow.y, bow.x))
+
+    squash = 0.30 * spring(trip.landed, 22, 1.4) + 0.10 * back
+    hull.scale = (1 + squash / 2, 1 + squash / 2, 1 - squash)
+    line.upto(share)
+
+
+def spring(late: float, speed: float, start: float = 0.0) -> float:
+    """What is left of a knock after `late` seconds: it swings and dies away."""
+    return math.exp(-late * 6) * math.sin(late * speed + start) if 0 <= late < 2 else 0.0
 
 
 def traced(points: list[list[float]], on: Callable[[tuple[float, float]], Vector]) -> list[Vector]:

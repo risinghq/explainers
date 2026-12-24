@@ -37,12 +37,19 @@ url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X139-doc"
 quote = "during the past five years is one of the greatest disappointments I have ever experienced."
 read = "2026-12-23"
 
-[claims.guard]
+[claims.register]
 title = "Fred L. Soper papers, on the Aedes aegypti service in Brazil"
 source = "Archivo de Fred Soper. Biblioteca Nacional de Medicina, EE. UU."
 url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-2935038RX297-leaf"
-quote = "The guarda who failed to die in an explosion in the Nichteroy Arsenal because of absence from duty, was discharged on reporting alive for duty the next day."
-read = "2026-12-23"
+quote = "a house-visit register, where he recorded the date and hour of his visit"
+read = "2026-12-24"
+
+[claims.watched]
+title = "Fred L. Soper papers, on the Aedes aegypti service in Brazil"
+source = "Archivo de Fred Soper. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-2935038RX297-leaf"
+quote = "if not found within ten minutes, a satisfactory explanation had to be forthcoming to avoid the loss of the day's pay."
+read = "2026-12-24"
 
 [claims.head]
 title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
@@ -639,9 +646,9 @@ shots = [
 [[beats]]
 say = "Y desde ahí, advierte, puede subir por el río. Hasta el Perú."
 claims = ["threat"]
-hold = 0.5
+hold = 0.9
 shots = [
-  { set = "continent", camera = "basin", routes = ["a-iquitos"], maybe = true, boat = "a-iquitos", sails = [0.0, 0.88] },
+  { set = "continent", camera = "basin", routes = ["a-iquitos"], maybe = true, boat = true },
 ]
 
 [[beats]]
@@ -715,13 +722,14 @@ shots = [
 
 [[beats]]
 tone = "wry"
-say = "Y las reglas eran duras. En Brasil, un guardia debía estar en un arsenal el día en que explotó. Había faltado. Al día siguiente llegó vivo a trabajar, y lo despidieron."
-claims = ["guard"]
-hold = 0.6
+say = "Pero si un inspector se saltaba una casa, el mosquito podía seguir ahí. Por eso, en Brasil, también los vigilaban a ellos. En cada casa anotaban la hora de su visita. Y si su jefe no los encontraba en diez minutos, podían perder el pago del día."
+claims = ["register", "watched"]
+hold = 0.5
 shots = [
   { media = "inspector", at = 541, camera = "screen" },
-  { media = "inspector", at = 153, camera = "screen", cue = "un guardia" },
-  { media = "inspector", at = 594, camera = "screen", cue = "Al día" },
+  { media = "inspector", at = 794, camera = "screen", cue = "Por eso" },
+  { media = "inspector", at = 520, camera = "screen", cue = "En cada" },
+  { media = "inspector", at = 782, camera = "screen", cue = "Y si" },
 ]
 
 [[beats]]
@@ -738,10 +746,10 @@ shots = [
 tone = "intrigued"
 say = "Ese año, Brasil se quejaba de los barcos que salían de Iquitos. Bajaban por el río y le llevaban el mosquito a Manaus y a Belém."
 claims = ["downriver"]
-hold = 0.3
+hold = 0.7
 shots = [
   { set = "continent", camera = "selva", weight = 0.4 },
-  { set = "continent", camera = "basin", cue = "Bajaban", routes = ["a-belem"], boat = "a-belem" },
+  { set = "continent", camera = "basin", cue = "Bajaban", routes = ["a-belem"], boat = true },
 ]
 
 [[beats]]
@@ -825,10 +833,10 @@ shots = [
 [[beats]]
 say = "Por eso la carta. Era la misma ruta de antes, pero al revés: río arriba, hacia el Perú."
 claims = ["threat", "downriver"]
-hold = 0.4
+hold = 1.5
 shots = [
   { set = "continent", paper = "carta", marks = ["belem", "boca", "valle"] },
-  { set = "continent", camera = "basin", cue = "al revés", routes = ["a-iquitos"], maybe = true, boat = "a-iquitos", sails = [0.0, 0.7] },
+  { set = "continent", camera = "basin", cue = "al revés", routes = ["a-iquitos"], maybe = true, boat = true },
 ]
 
 [[beats]]

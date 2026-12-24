@@ -68,11 +68,10 @@ class Shot:
     or a day and a temperature for a label on the fever chart. `count` is how many candles burn. On
     the continent, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin
     lands. `routes` names lines in `sheets.ROUTES` that a pencil draws, dashed when the shot says
-    `maybe`. `boat` names a route that a paper boat sails between two shares of its length,
-    `sails`. `paper` looks at a paper, and `marks` highlights words on it. On boats and houses,
-    `count` is how many stand there and `marked` how many get a pin. `level` is where something
-    starts and ends: the water in the jar, as a share of full, or the line on the fever chart, as a
-    share of the days.
+    `maybe`. With `boat`, a paper boat sails the shot's one route and draws it instead. `paper`
+    looks at a paper, and `marks` highlights words on it. On boats and houses, `count` is how many
+    stand there and `marked` how many get a pin. `level` is where something starts and ends: the
+    water in the jar, as a share of full, or the line on the fever chart, as a share of the days.
     `push` is the share of the way to its subject that the camera travels, over the slow drift that
     it always has.
     """
@@ -88,8 +87,7 @@ class Shot:
     back: tuple[str, ...] = ()
     routes: tuple[str, ...] = ()
     maybe: bool = False
-    boat: str = ""
-    sails: tuple[float, float] = (0.0, 1.0)
+    boat: bool = False
     paper: str = ""
     marks: tuple[str, ...] = ()
     cue: str = ""

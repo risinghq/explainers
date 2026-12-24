@@ -19,7 +19,7 @@ class Table:
     pins: dict[Spot, bool] = field(default_factory=dict)  # whether each is red
     routes: dict[str, bool] = field(default_factory=dict)  # whether each is dashed
     labels: dict[object, list[str]] = field(default_factory=dict)  # by place, from the top down
-    boats: dict[str, float] = field(default_factory=dict)  # how far each sailed on its route
+    boats: list[str] = field(default_factory=list)  # the route that each sailed
     papers: list[str] = field(default_factory=list)
     marks: list[tuple[str, str]] = field(default_factory=list)
 
@@ -101,8 +101,8 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
     ruled = [(shot.paper, m) for m in shot.marks if (shot.paper, m) not in table.marks]
     table.marks += ruled
 
-    if shot.boat:
-        table.boats[shot.boat] = shot.sails[1]
+    sailing = shot.routes if shot.boat else ()
+    table.boats += sailing
     return {
         "spot": spot,
         "pins": [{"spot": p, "red": red, "new": p in landing} for p, red in table.pins.items()],
@@ -116,10 +116,7 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
             for at, texts in table.labels.items()
             for row, text in enumerate(texts)
         ],
-        "boats": [
-            {"route": name, "sails": shot.sails if name == shot.boat else (end, end)}
-            for name, end in table.boats.items()
-        ],
+        "boats": [{"route": name, "new": name in sailing} for name in table.boats],
         "paper": shot.paper,
         "marks": shot.marks,
         "papers": [lying(episode, name, slides and name == shot.paper) for name in table.papers],
