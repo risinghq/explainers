@@ -90,10 +90,9 @@ class Shot:
     and `marks` highlights words on it. On boats and houses, `count` is how many stand there and
     `marked` how many get a pin. `level` is where something starts and ends: the water in the jar,
     as a share of full, the line on the fever chart, as a share of the days, or the strip of years,
-    in years. `push` is the share of the way to its subject that the camera travels, over the slow
-    drift that it always has. `out` pulls the pins of places out and leaves their holes, `off` takes
-    papers and labels away, and `lit` leaves only the marked words of a paper in the light. `acts`
-    names what happens on a set in the shot, and what has happened stays so.
+    in years. `out` pulls the pins of places out and leaves their holes, `off` takes papers and
+    labels away, and `lit` leaves only the marked words of a paper in the light. `acts` names what
+    happens on a set in the shot, and what has happened stays so.
 
     On the cards, `person` is whose portrait lies there. In a beat that they speak, the card is
     theirs and their words light up as they are read. On the street, `part` is the stretch that the
@@ -117,7 +116,6 @@ class Shot:
     cue: str = ""
     marked: int = 0
     level: tuple[float, float] | None = None
-    push: float = 0.0
     acts: tuple[str, ...] = ()
     out: tuple[str, ...] = ()
     off: tuple[str, ...] = ()

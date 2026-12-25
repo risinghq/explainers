@@ -204,5 +204,5 @@ Las citas están en el idioma original.
 
 - Música: Twin Lynches, by Density & Time. YouTube Audio Library.
 - Mapas: fronteras y ríos de [Natural Earth](https://www.naturalearthdata.com). Dominio público.
-- Modelos 3D: [Poly Haven](https://polyhaven.com). CC0.
+- Modelos 3D: [Poly Haven](https://polyhaven.com) y [MakeHuman](https://static.makehumancommunity.org). CC0.
 - Voz: sintética, hecha con ElevenLabs.

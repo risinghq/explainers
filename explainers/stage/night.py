@@ -1,15 +1,15 @@
-"""The look of a staged place at night: plain dark models in fog, still figures that glow, trails
-that show the way something went, and name tags.
+"""The look of a staged place at night: plain dark models in fog, still figures under a lamp,
+trails that show the way something went, and name tags.
 
 Nobody walks. A figure fades in where a source puts a person, holds its pose and fades out.
 """
 
-import json
 import math
 from dataclasses import dataclass
 
 import bpy
 from cutouts import Outline, box, cut, stand
+from mathutils import Matrix, Vector
 from parts import ASSETS, Place, add, solid, surface
 
 FOG: Place = (0.0235, 0.0250, 0.0225)
@@ -25,7 +25,7 @@ DARK, PLAIN, PALE = 0.05, 0.11, 0.42  # how much light the ground, the walls and
 
 @dataclass(frozen=True)
 class Figure:
-    """Someone in one pose. Their light falls on the ground and the wall beside them."""
+    """Someone in one pose. Their lamp throws their shadow on the ground and the wall."""
 
     thing: bpy.types.Object
     seen: bpy.types.NodeSocket
@@ -182,21 +182,56 @@ def shining(
     return source
 
 
-def figure(scene: bpy.types.Scene, pose: str, place: Place, *, flip: bool = False) -> Figure:
-    """A person from `figures.json`, with their feet at `place` and their side to the street."""
-    known = json.loads((ASSETS / "figures.json").read_text(encoding="utf-8"))
-    side = -1 if flip else 1
-    outline = [(x * side, y) for x, y in known["outlines"][pose]]
-    material = glowing("figure", WHITE, 2.0)
+def figure(
+    scene: bpy.types.Scene, pose: str, place: Place, *, turn: float, lit: Place, power: float
+) -> Figure:
+    """A person from `people.blend`, with their feet at `place`, who faces right before the `turn`
+    in degrees. `lit` is the way from them to their lamp."""
+    with bpy.data.libraries.load(str(ASSETS / "people.blend")) as (_, wanted):
+        wanted.meshes = [pose]
+    material, seen = fading("figure")
+    thing = add(scene, "figure", wanted.meshes[0], material)
+    thing.location, thing.rotation_euler.z = place, math.radians(turn)
 
-    thing = stand(cut(scene, "figure", [outline], material, 0.004), place)
-    # Its own light stands beside it, and a flat figure would throw a hard line of shadow.
-    thing.visible_shadow = thing.visible_diffuse = False
+    light = beam(scene, place, lit, power)
+    return Figure(thing, seen, light, power)
 
-    x, y, z = place
-    power = 26.0
-    light = shining(scene, "figure light", WHITE, power, (x, y - 0.35, z + 0.9))
-    return Figure(thing, material.node_tree.nodes["Mix Shader"].inputs[0], light, power)
+
+def fading(name: str) -> tuple[bpy.types.Material, bpy.types.NodeSocket]:
+    """A surface as light as the `tone` of each face, and the input that shows it, from 0 to 1.
+
+    Only the first surface that a ray meets is there. Otherwise a half-shown body lets its far arm
+    and the inside of its helmet through."""
+    material = surface(name, WHITE, 0.9)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    tone = nodes.new("ShaderNodeAttribute")
+    tone.attribute_name = "tone"
+    links.new(tone.outputs["Fac"], nodes["Principled BSDF"].inputs["Base Color"])
+
+    first, share = nodes.new("ShaderNodeMath"), nodes.new("ShaderNodeMath")
+    first.operation, first.inputs[1].default_value = "LESS_THAN", 0.5
+    links.new(nodes.new("ShaderNodeLightPath").outputs["Transparent Depth"], first.inputs[0])
+    share.operation = "MULTIPLY"
+    links.new(first.outputs[0], share.inputs[0])
+
+    mix = nodes.new("ShaderNodeMixShader")
+    links.new(share.outputs[0], mix.inputs[0])
+    links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
+    links.new(nodes["Principled BSDF"].outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes["Material Output"].inputs["Surface"])
+    return material, share.inputs[1]
+
+
+def beam(scene: bpy.types.Scene, place: Place, lit: Place, power: float) -> bpy.types.Object:
+    """A lamp to one side of a person. It leaves their other side dark and throws their shadow."""
+    light = bpy.data.lights.new("beam", "SPOT")
+    light.energy, light.color, light.shadow_soft_size = power, WHITE, 0.06
+    light.spot_size, light.spot_blend = math.radians(56), 1.0
+
+    source, way = add(scene, "beam", light), Vector(lit)
+    source.location = Vector(place) + way
+    source.rotation_euler = (Vector((0, 0, 0.9)) - way).to_track_quat("-Z", "Y").to_euler()
+    return source
 
 
 def pane(scene: bpy.types.Scene, outline: Outline, place: Place, power: float) -> Shine:
@@ -224,8 +259,11 @@ def trail(
     return Trail(add(scene, "trail", curve, glowing("trail", colour, strength)))
 
 
-def tag(scene: bpy.types.Scene, text: str, foot: Place, high: float, *, rise: float) -> Tag:
-    """`foot` is the thing that it names, `high` the height of its letters."""
+def tag(
+    scene: bpy.types.Scene, text: str, foot: Place, high: float, *, rise: float, eye: Place
+) -> Tag:
+    """`foot` is the thing that it names, `high` the height of its letters. It turns most of the way
+    to the `eye` of its camera, so that it reads and still stands in the place."""
     x, y, z = foot
     left, low = x + rise * 0.5, z + rise
     wide, tall = high * (0.72 * len(text) + 1.6), high * 2.1
@@ -243,6 +281,10 @@ def tag(scene: bpy.types.Scene, text: str, foot: Place, high: float, *, rise: fl
     words = stand(add(scene, "tag", letters, glowing("letters", WHITE, 0.95)),
                   (left + high * 0.8, y, low + tall * 0.27))  # fmt: skip
 
+    faces = 0.75 * math.atan2(eye[0] - x, y - eye[1])
+    about = Matrix.Translation(foot) @ Matrix.Rotation(faces, 4, "Z")
+    about @= Matrix.Translation(-Vector(foot))
     for part in (line.thing, plate, words):
+        part.matrix_basis = about @ part.matrix_basis
         part.visible_diffuse = part.visible_shadow = False
     return Tag(line, plate, words, text)

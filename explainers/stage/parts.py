@@ -2,7 +2,7 @@
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import bpy
@@ -243,12 +243,6 @@ def leave(things: list[bpy.types.Object], late: float) -> None:
     strip = things[0]
     strip.location.z = strip["rest"] + 0.16 * share**3
     strip.rotation_euler.y = strip["turn"] + 0.9 * share * (2 - share)
-
-
-def creep(camera: Camera, push: float) -> Camera:
-    """The camera moved that share of the way to its subject."""
-    eye = Vector(camera.eye).lerp(Vector(camera.look), push)
-    return replace(camera, eye=tuple(eye))
 
 
 def travel(start: Camera, end: Camera, share: float, rise: float) -> Camera:

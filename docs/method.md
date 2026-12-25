@@ -54,14 +54,15 @@ When sources disagree, say so on screen.
 
 ## 4. Cut it
 
-- Cut only to a new place, a new card or a new film. Inside a place the camera travels from one thing
-  to the next and never cuts.
+- The camera rests. It moves only to show how two things belong together, once in a shot: it starts
+  slowly, ends slowly, and holds what it came for. A shot with no time to move and hold is a cut.
 - One look for every source, so old film and new film belong together.
 - No set carries the film. When one has more than a quarter of the shots, ask of each whether a
   face, a document or the event itself would tell the line better.
 - Evidence stays where it was put: pins on the map, papers in a pile on the desk. Clear it for a new
   era.
-- Something moves in every shot: a boat, a pencil, a paper sliding in, or a slow push of the camera.
+- Something happens in every shot: a boat sails, a pencil marks, a paper slides in, a window lights.
+  A push of the camera does not count. When nothing happens for long, the shot needs another idea.
 - Show a number as things that can be counted, and the words as something printed or pressed. Flat
   graphics look clean and belong to no place.
 - On a map, draw the way something travelled. A solid line is a route a source names. A dashed line
@@ -80,10 +81,16 @@ When sources disagree, say so on screen.
 - Each set means one thing. The map says where, the desk holds what was written, the cards say who and
   when, and the television shows what was filmed. The street at night stages what a source describes
   and is no plan of a real town. Keep to it, so a viewer knows what kind of thing they see.
-- In a staged scene only the camera travels. A person is a silhouette in one pose, traced from a real
-  one, that fades in where the source puts them and fades out. A red trail shows how something came.
+- In a staged scene nobody walks. A person is a whole body in one pose, taken from a real one, that
+  fades in where the source puts them and fades out. A red trail shows how something came.
+- Light a person from one side, so they have a bright side, a dark side and a shadow on the ground.
+  Without that they look flat. Give the pose a reason: a hand goes into a barrel, not into the air.
 - Keep a staged scene bare and dark, with no texture and no sky. Light shows where to look: the
   person, a window, or the red of what was found.
+- Before you place a camera, say what the viewer should look at. Lines, light and gaps lead there: a
+  row of houses runs to the person, and a light thing stands against a dark one.
+- Keep the horizon level. Tilt it a little, and only where the story goes wrong.
+- Choose the picture from small stills. What does not read small does not read.
 - Give a person their photograph when there is one. Without one, show a card with a blank head and
   their name. Never draw or generate a likeness.
 - When someone's own words matter, another voice reads them while they light up on the screen. Only
@@ -101,8 +108,6 @@ When sources disagree, say so on screen.
   underlines the words the narrator reads.
 - Sources go on the [page of sources](../episodes/dengue/SOURCES.md) that the description links to.
   The screen names one only when who said it, or when, is part of the story.
-- The camera moves slowly for the whole shot. A move that starts late, or ends early, looks like a
-  mistake.
 - Say what a number counts: "0%" means nothing until the line says of what.
 - Label archive film with its real place and year. Never let it pass for another event.
 

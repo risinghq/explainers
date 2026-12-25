@@ -49,6 +49,7 @@ How we choose and tell a story: [docs/method.md](docs/method.md). What to check 
 stage: [docs/checklist.md](docs/checklist.md).
 
 The code is MIT. The fonts in [assets](assets) are under the SIL Open Font License. The models
-are CC0, from [Poly Haven](https://polyhaven.com). The borders and rivers are public domain, from
+are CC0, from [Poly Haven](https://polyhaven.com), and so are the people, made with
+[MakeHuman](https://static.makehumancommunity.org). The borders and rivers are public domain, from
 [Natural Earth](https://www.naturalearthdata.com). Each film keeps the licence its episode file
 records.

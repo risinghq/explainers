@@ -8,9 +8,23 @@ from collections.abc import Callable
 from pathlib import Path
 
 import bpy
-from night import RED, WARM, WHITE, Figure, Tag, dark, figure, glowing, ramp, shining, tag, trail
+from night import (
+    RED,
+    WARM,
+    WHITE,
+    Figure,
+    Tag,
+    beam,
+    dark,
+    figure,
+    glowing,
+    ramp,
+    shining,
+    tag,
+    trail,
+)
 from parts import FPS, Camera, Place, Set, add, turned
-from town import FRONT, House, belongings, bus, house, station, surroundings
+from town import FRONT, House, barrel, belongings, bus, house, station, surroundings
 
 HOUSES = 8
 START = -HOUSES * FRONT / 2
@@ -19,19 +33,20 @@ ENTERED = 3  # the house that the camera goes into
 BALCONIES = (1, 6)
 FOUND = (5, 6, 7)  # the houses beside the station
 BUS = (34.0, -5.6)  # its front, and the side of it that the camera sees
+LAMP: Place = (-2.2, -2.6, 2.8)  # from an inspector to their lamp: their shadow falls on the wall
 
 INSIDE = START + ENTERED * FRONT + 1.75  # the middle of the door that the camera goes through
 CAMERAS = {
-    "street": Camera((-35, -30, 17), (3, 0, 1.6), 38, 16, 9),
-    "station": Camera((11, -27, 13), (26, 0, 2.6), 33, 16, -8),
-    "arrival": Camera((23, -23, 10), (41, -4, 1.6), 30, 16, 8),
-    "door": Camera((INSIDE - 3.4, -9.0, 4.4), (INSIDE + 0.9, 0, 1.9), 30, 16, 7),
-    "room": Camera((INSIDE - 0.1, 1.2, 1.95), (INSIDE + 1.15, 4.3, 0.85), 26, 16, -3),
+    "street": Camera((-13, -11, 4.6), (9, 0, 2.7), 28, 16, 0),
+    "station": Camera((9, -18, 6.0), (24, 0, 2.9), 28, 16, -5),
+    "arrival": Camera((25, -17, 4.6), (39, -4, 2.2), 28, 16, 0),
+    "door": Camera((INSIDE - 3.4, -9.0, 3.2), (INSIDE + 0.9, 0, 1.7), 30, 16, 0),
+    "room": Camera((INSIDE - 0.1, 1.2, 1.7), (INSIDE + 1.1, 4.3, 0.9), 26, 16, 0),
 }
 # What the tag of each camera points at, and the height of its letters.
 NAMED: dict[str, tuple[Place, float]] = {
-    "street": ((START + 4.4 * FRONT, -1.6, 5.3), 0.86),
-    "station": ((30.6, -0.6, 4.6), 0.56),
+    "street": ((START + 5 * FRONT, -1.6, 5.0), 0.62),
+    "station": ((31.5, -0.6, 6.5), 0.56),
     "arrival": ((BUS[0] + 3.0, BUS[1], 2.5), 0.62),
     "door": ((INSIDE, -0.6, 3.2), 0.3),
 }
@@ -49,7 +64,7 @@ def build(scene: bpy.types.Scene, _models: Path, _out: Path, shots: list[dict]) 
     bus(scene, *BUS)
 
     callers = [caller(scene, k, one) for k, one in enumerate(houses)]
-    finder = figure(scene, "reach", (houses[6].door + 1.9, -1.2, 0), flip=True)
+    finder = finding(scene, houses[6].door + 1.9)
     enters = entry(scene)
     arrived = road(scene)
     inside = room(scene)
@@ -83,8 +98,16 @@ def progress(acts: dict, act: str, share: float) -> float:
 def caller(scene: bpy.types.Scene, k: int, one: House) -> Figure:
     """The inspector at the door of a house, or on the way to it."""
     if k % 2:
-        return figure(scene, "door", (one.door, -0.75, 0))
-    return figure(scene, "walk", (one.door - 0.9, -1.1, 0))
+        place, pose, turn = (one.door, -0.75, 0), "door", 90
+    else:
+        place, pose, turn = (one.door - 0.9, -1.1, 0), "walk", 20
+    return figure(scene, pose, place, turn=turn, lit=LAMP, power=170)
+
+
+def finding(scene: bpy.types.Scene, x: float) -> Figure:
+    """The inspector with a hand in a barrel that stands against the front of a house."""
+    barrel(scene, x - 0.64, -1.2)
+    return figure(scene, "reach", (x, -1.2, 0), turn=180, lit=LAMP, power=170)
 
 
 def visit(houses: list[House], callers: list[Figure], shot: dict, share: float) -> None:
@@ -142,12 +165,12 @@ def road(scene: bpy.types.Scene) -> Callable[[float], None]:
 
 
 def room(scene: bpy.types.Scene) -> Callable[[float, bool], None]:
-    """The inspector over the barrel. When there are larvae, the water is red."""
+    """The inspector over the barrel. The light of the yard falls on them from behind, and their
+    shadow comes to the camera. When there are larvae, the water is red."""
     x, y, z = belongings(scene, INSIDE)
-    looker = figure(scene, "search", (x - 0.42, y - 0.42, 0))
-    yard = shining(scene, "yard", (0.85, 1.0, 0.92), 26.0, (INSIDE + 3.6, 11.5, 3.0))
-    yard.data.shadow_soft_size = 0.8
-    shining(scene, "ceiling", (0.92, 1.0, 0.94), 7.0, (INSIDE + 0.6, 5.2, 3.7))
+    looker = figure(scene, "search", (x - 0.72, y, 0), turn=10, lit=(-1.6, -1.5, 1.7), power=80)
+    beam(scene, (x - 0.35, y, 0), (3.0, 7.4, 1.6), 3200)
+    shining(scene, "ceiling", (0.92, 1.0, 0.94), 16.0, (INSIDE + 0.6, 5.2, 3.7))
 
     surface = turned("water", [(0.0, z), (0.30, z)])
     water = add(scene, "water", surface, glowing("water", RED, 2.2))
@@ -166,7 +189,9 @@ def room(scene: bpy.types.Scene) -> Callable[[float, bool], None]:
 def named(scene: bpy.types.Scene, shots: list[dict]) -> dict[str, Tag]:
     """A tag for each text, at the place that its camera looks at."""
     return {
-        shot["text"]: tag(scene, shot["text"], *NAMED[shot["camera"]], rise=1.6)
+        shot["text"]: tag(
+            scene, shot["text"], *NAMED[shot["camera"]], rise=1.6, eye=CAMERAS[shot["camera"]].eye
+        )
         for shot in shots
         if shot["text"]
     }

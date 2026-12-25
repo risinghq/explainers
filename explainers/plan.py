@@ -10,6 +10,7 @@ Plan = dict[str, object]
 
 SHEETS = {"chart": sheets.CHART, "continent": sheets.AMERICAS}
 EARLY = 0.12  # seconds before its word that a shot starts
+SETTLES = 4.0  # seconds that a shot needs for the camera to move and rest. A shorter one is a cut.
 
 
 @dataclass
@@ -29,7 +30,7 @@ class Table:
 def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
     shots: list[Plan] = []
     tables: dict[str, Table] = {}
-    first, still, frames = 1, 0, 0
+    first = 1
     before: Shot | None = None
     lay = ""
 
@@ -39,11 +40,9 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
             enters = before is not None and (before.camera, shot.camera) == ("door", "room")
             stays = before is not None and before.set == shot.set and (lay == lies or enters)
             held = stays and before is not None and view(before) == view(shot)
-            still = still + frames if held else 0
-            moves = stays and not held
             frames = counts[b][s]
-            # On the television the camera has nothing to reach, so it takes the whole shot.
-            travel = frames / FPS if shot.set == "tv" else min(0.8 * frames / FPS, 3.2)
+            moves = stays and not held and (enters or frames >= SETTLES * FPS)
+            travel = min(0.7 * frames / FPS, 2.8)
 
             if shot.clear or (shot.set == "cards" and not stays):
                 tables[shot.set] = Table()
@@ -51,9 +50,9 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
             slides = bool(shot.paper) and shot.paper not in table.papers[-1:]
             shots.append({
                 "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
-                "push": shot.push, "first": first, "frames": frames, "text": shot.text,
-                "count": shot.count, "marked": shot.marked, "level": shot.level, "still": still,
-                "travel": travel, "cut": not stays, "part": shot.part or (0.0, 1.0),
+                "first": first, "frames": frames, "text": shot.text, "count": shot.count,
+                "marked": shot.marked, "level": shot.level, "travel": travel,
+                "cut": not (held or moves), "part": shot.part or (0.0, 1.0),
                 # What a shot adds waits until the camera is nearly there and its paper lies still.
                 "wait": min(max(0.6 * travel if moves else 0.25, 0.9 if slides else 0.0),
                             0.4 * frames / FPS),
@@ -85,7 +84,7 @@ def clear_away(table: Table, shot: Shot) -> None:
 
 
 def view(shot: Shot) -> tuple[object, ...]:
-    """What the camera looks at. While it stays the same, the camera only drifts."""
+    """What the camera looks at. While it stays the same, the camera rests."""
     if shot.paper:
         return shot.paper, shot.marks
     return shot.camera, shot.place if shot.camera in ("place", "hole") else None

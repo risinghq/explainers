@@ -1012,8 +1012,8 @@ say = "Muchos pacientes llegaron al Centro Médico Naval, donde trabajaba un equ
 claims = ["colan"]
 hold = 0.5
 shots = [
-  { set = "map", camera = "place", place = [-73.25, -3.75], push = 0.08 },
-  { set = "cards", camera = "face", cue = "El médico", person = "colan", push = 0.1 },
+  { set = "map", camera = "place", place = [-73.25, -3.75] },
+  { set = "cards", camera = "face", cue = "El médico", person = "colan" },
 ]
 
 [[beats]]
@@ -1050,7 +1050,7 @@ shots = [
 say = "Era la primera vez que se confirmaba en un laboratorio que el dengue se estaba transmitiendo dentro del Perú."
 claims = ["confirmed"]
 hold = 0.9
-shots = [{ set = "desk", paper = "boletin", marks = ["primer", "amazonia"], push = 0.05 }]
+shots = [{ set = "desk", paper = "boletin", marks = ["primer", "amazonia"] }]
 
 [[beats]]
 say = "Pero el dengue no pasa directamente de una persona a otra. Necesita un mosquito, y ese mosquito ya no debía estar ahí. En 1958, el Perú había sido declarado libre de él."
@@ -1098,7 +1098,7 @@ say = "En 1890, el médico José Casimiro Ulloa comparó esas epidemias. Otros m
 claims = ["ulloa", "same"]
 hold = 0.3
 shots = [
-  { set = "cards", camera = "face", person = "ulloa", push = 0.1 },
+  { set = "cards", camera = "face", person = "ulloa" },
   { set = "desk", paper = "ulloa", cue = "comparó", marks = ["epidemias"], clear = true },
 ]
 
@@ -1140,7 +1140,7 @@ say = "En 1881, el médico cubano Carlos Finlay propuso que la transmitía un mo
 claims = ["finlay", "campaign", "havana"]
 hold = 0.6
 shots = [
-  { set = "cards", camera = "face", person = "finlay", push = 0.1 },
+  { set = "cards", camera = "face", person = "finlay" },
   { set = "continent", camera = "caribbean", cue = "Veinte" },
   { set = "continent", camera = "place", cue = "en La Habana", place = [-82.37, 23.13], free = ["La Habana"], text = "LA HABANA, 1901", weight = 2 },
 ]
@@ -1190,7 +1190,7 @@ say = "Esto le preocupaba al doctor Carlos Lazarte, jefe del servicio peruano co
 claims = ["lazarte", "roads"]
 hold = 0.5
 shots = [
-  { set = "cards", camera = "face", person = "lazarte", push = 0.1 },
+  { set = "cards", camera = "face", person = "lazarte" },
   { set = "map", camera = "country", cue = "Con los aviones", routes = ["avion", "carretera"], maybe = true },
 ]
 
@@ -1198,7 +1198,7 @@ shots = [
 say = "En 1942, Lazarte escribió un informe sobre lo que había hecho su servicio."
 claims = ["lazarte"]
 hold = 1.0
-shots = [{ set = "desk", paper = "informe", push = 0.12, clear = true }]
+shots = [{ set = "desk", paper = "informe", clear = true }]
 
 [[beats]]
 say = "El trabajo había empezado en 1938, en La Libertad, y consistía en buscar las larvas del mosquito. Un inspector entraba a cada casa y revisaba todo lo que pudiera guardar agua, como floreros, barriles, macetas y llantas."
@@ -1207,8 +1207,8 @@ hold = 0.3
 shots = [
   { set = "map", camera = "place", place = [-79.03, -8.11], off = ["PAITA, 1919", "EL VIRUS", "EL MOSQUITO"], text = "LA LIBERTAD, 1938" },
   { media = "aedes", at = 24.3, camera = "screen", cue = "y consistía" },
-  { set = "street", camera = "door", cue = "Un inspector", acts = ["visit"], part = [0.375, 0.5], push = 0.2 },
-  { set = "street", camera = "room", cue = "y revisaba", push = 0.1 },
+  { set = "street", camera = "door", cue = "Un inspector", acts = ["visit"], part = [0.375, 0.5] },
+  { set = "street", camera = "room", cue = "y revisaba" },
   { media = "inspector", at = 329, camera = "screen", cue = "floreros", text = "EE. UU., 1945" },
   { media = "inspector", at = 398, camera = "screen", cue = "barriles" },
   { media = "tampa", at = 501, camera = "screen", cue = "macetas" },
@@ -1237,7 +1237,7 @@ tone = "intrigued"
 say = "En octubre de 1940, después de dos años de trabajo, los inspectores ya no encontraron ninguna larva en Trujillo."
 claims = ["zero"]
 hold = 2.2
-shots = [{ set = "street", camera = "street", acts = ["visit"], part = [0.5, 1.0], push = 0.25, text = "TRUJILLO, OCTUBRE DE 1940" }]
+shots = [{ set = "street", camera = "street", acts = ["visit"], part = [0.5, 1.0], text = "TRUJILLO, OCTUBRE DE 1940" }]
 
 [[beats]]
 say = "Pero siguieron buscando. Y en diciembre volvieron a aparecer."
@@ -1245,15 +1245,15 @@ claims = ["again"]
 hold = 3.0
 shots = [
   { media = "inspector", at = 303.5, camera = "screen" },
-  { set = "street", camera = "station", cue = "Y en diciembre", acts = ["found"], push = 0.1, weight = 2 },
-  { set = "street", camera = "room", cue = "a aparecer", acts = ["larvae"], push = 0.1 },
+  { set = "street", camera = "station", cue = "Y en diciembre", acts = ["found"], weight = 2 },
+  { set = "street", camera = "room", cue = "a aparecer", acts = ["larvae"] },
 ]
 
 [[beats]]
 say = "Lazarte anotó dónde:"
 claims = ["station"]
 hold = 1.4
-shots = [{ set = "street", camera = "station", text = "ESTACIÓN DEL FERROCARRIL", push = 0.1 }]
+shots = [{ set = "street", camera = "station", text = "ESTACIÓN DEL FERROCARRIL" }]
 
 [[beats]]
 by = "lazarte"
@@ -1266,7 +1266,7 @@ shots = [{ set = "cards", camera = "person" }]
 say = "Lo más probable, concluyó, era que el mosquito hubiera llegado en algún vehículo desde Laredo, un pueblo vecino."
 claims = ["laredo"]
 hold = 0.8
-shots = [{ set = "street", camera = "arrival", acts = ["bus"], push = 0.2, text = "DESDE LAREDO" }]
+shots = [{ set = "street", camera = "arrival", acts = ["bus"], text = "DESDE LAREDO" }]
 
 [[beats]]
 tone = "warm"
@@ -1274,7 +1274,7 @@ say = "Trujillo le enseñó dos cosas. Una ciudad limpia se podía volver a infe
 claims = ["laredo", "valley", "again"]
 hold = 1.5
 shots = [
-  { set = "street", camera = "arrival" },
+  { set = "street", camera = "station" },
   { media = "inspector", at = 782, camera = "screen", cue = "fue porque" },
 ]
 
@@ -1291,7 +1291,7 @@ say = "En Iquitos el problema era mayor. Las obras de agua potable no habían te
 claims = ["rainwater"]
 hold = 0.5
 shots = [
-  { set = "map", camera = "place", place = [-73.25, -3.75], push = 0.06 },
+  { set = "map", camera = "place", place = [-73.25, -3.75] },
   { set = "jar", camera = "jar", cue = "y la gente", level = [0.2, 1.0], clear = true },
 ]
 
@@ -1340,7 +1340,7 @@ tone = "intrigued"
 say = "Al final de su informe, se preguntó si a un país le convenía ahorrar en prevención para después gastar en una epidemia. Su respuesta fue:"
 claims = ["warning"]
 hold = 0.3
-shots = [{ set = "desk", paper = "advertencia", push = 0.1 }]
+shots = [{ set = "desk", paper = "advertencia" }]
 
 [[beats]]
 by = "lazarte"
@@ -1362,7 +1362,7 @@ say = "Lo que pasaba entre Laredo y Trujillo también pasaba entre países. Por 
 claims = ["laredo", "pact", "bureau"]
 hold = 0.5
 shots = [
-  { set = "street", camera = "arrival", acts = ["visit", "bus"], part = [0.6, 1.0], push = 0.06, clear = true },
+  { set = "street", camera = "arrival", acts = ["visit", "bus"], part = [0.6, 1.0], clear = true },
   { set = "continent", camera = "whole", cue = "Por eso", clear = true },
   { set = "continent", camera = "table", cue = "La campaña", text = "DESDE 1947" },
 ]
@@ -1391,7 +1391,7 @@ say = "Era lo mismo que había pasado en Trujillo en octubre de 1940, pero en to
 claims = ["declared", "zero", "again"]
 hold = 1.5
 shots = [
-  { set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], push = 0.06, clear = true },
+  { set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], clear = true },
   { set = "map", camera = "country", cue = "pero en todo", text = "LIBRE DESDE 1958", clear = true },
 ]
 
@@ -1407,7 +1407,7 @@ tone = "curious, conversational"
 say = "Cada cierto tiempo, la OPS publicaba un cuadro con la situación de cada país. Este es el de marzo de 1967."
 claims = ["table-1967"]
 hold = 0.4
-shots = [{ set = "desk", paper = "cuadro1967", push = 0.06, clear = true }]
+shots = [{ set = "desk", paper = "cuadro1967", clear = true }]
 
 [[beats]]
 say = "En Argentina, Bolivia, Brasil, Chile y Ecuador, el mosquito figuraba como eliminado y seguía la vigilancia. En el Perú también figuraba como eliminado, pero la última inspección era de diciembre de 1964."
@@ -1441,7 +1441,7 @@ say = "Fred Soper, que había dirigido la campaña del continente, le escribió 
 claims = ["head", "letter", "threat"]
 hold = 0.8
 shots = [
-  { set = "cards", camera = "face", person = "soper", push = 0.1 },
+  { set = "cards", camera = "face", person = "soper" },
   { set = "desk", paper = "carta", cue = "le escribió" },
   { set = "desk", paper = "carta", cue = "Le advirtió", marks = ["boca", "valle"] },
   { set = "continent", camera = "basin", cue = "a la Amazonía" },
@@ -1508,7 +1508,7 @@ claims = ["returned", "barges"]
 hold = 0.6
 shots = [
   { set = "hold", camera = "dock", clear = true },
-  { set = "desk", paper = "barcaza", cue = "Pero hay", push = 0.08, clear = true },
+  { set = "desk", paper = "barcaza", cue = "Pero hay", clear = true },
 ]
 
 [[beats]]
@@ -1597,7 +1597,7 @@ claims = ["rural", "dinner"]
 hold = 0.4
 shots = [
   { set = "map", camera = "place", place = [-76.97, -6.03], text = "MOYOBAMBA, 1990" },
-  { set = "cards", camera = "face", cue = "Luis Suárez", person = "suarez", push = 0.1 },
+  { set = "cards", camera = "face", cue = "Luis Suárez", person = "suarez" },
 ]
 
 [[beats]]
@@ -1627,7 +1627,7 @@ say = "En Moyobamba juntaron a los profesionales de salud de la zona. Hicieron c
 claims = ["committee", "cleanup", "spot", "samples"]
 hold = 0.8
 shots = [
-  { set = "map", camera = "place", place = [-76.97, -6.03], push = 0.06, off = ["TARAPOTO"], text = "MOYOBAMBA, 1990" },
+  { set = "map", camera = "place", place = [-76.97, -6.03], off = ["TARAPOTO"], text = "MOYOBAMBA, 1990" },
   { set = "map", camera = "middle", cue = "Hicieron" },
   { set = "map", camera = "country", cue = "y enviaron", routes = ["muestras"] },
 ]
@@ -1691,7 +1691,7 @@ hold = 2.5
 shots = [
   { media = "inspector", at = 303.5, camera = "screen" },
   { set = "street", camera = "station", cue = "encontró", acts = ["visit", "found"], part = [0.6, 1.0], clear = true },
-  { set = "cards", camera = "face", cue = "En 1990", person = "suarez", push = 0.08 },
+  { set = "cards", camera = "face", cue = "En 1990", person = "suarez" },
 ]
 
 # From the jungle to the coast.
@@ -1744,7 +1744,7 @@ say = "En Trujillo siguieron buscando después de llegar a cero. En Lima, el tra
 claims = ["zero", "again", "fading", "north-lima"]
 hold = 1.8
 shots = [
-  { set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], push = 0.06, clear = true },
+  { set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], clear = true },
   { set = "houses", camera = "all", cue = "En Lima", count = 47, marked = 30 },
 ]
 
@@ -1753,7 +1753,7 @@ tone = "conversational"
 say = "La mayoría de los recipientes con larvas eran tanques y cilindros que las familias llenaban a mano."
 claims = ["hand-filled"]
 hold = 0.3
-shots = [{ set = "jar", camera = "jar", level = [0.2, 1.0], push = 0.06, clear = true }]
+shots = [{ set = "jar", camera = "jar", level = [0.2, 1.0], clear = true }]
 
 [[beats]]
 plays = 5.3
@@ -1842,7 +1842,7 @@ shots = [
 
 [[beats]]
 rest = 4.5
-shots = [{ set = "desk", paper = "informe", push = 0.12, clear = true }]
+shots = [{ set = "desk", paper = "informe", clear = true }]
 
 # What to do.
 
@@ -1882,7 +1882,7 @@ tone = "serious"
 say = "Si aparece una sola de ellas, ve de inmediato a emergencia."
 claims = ["signs"]
 hold = 0.6
-shots = [{ set = "chart", camera = "signs", level = [1.0, 1.0], push = 0.03 }]
+shots = [{ set = "chart", camera = "signs", level = [1.0, 1.0] }]
 
 [[beats]]
 tone = "warm"
@@ -1893,5 +1893,5 @@ shots = [
   { media = "tampa", at = 746, camera = "screen" },
   { media = "tampa", at = 557.6, camera = "screen", cue = "bota" },
   { media = "inspector", at = 572, camera = "screen", cue = "escobilla" },
-  { set = "jar", camera = "eggs", cue = "porque", level = [1.0, 1.0], push = 0.08 },
+  { set = "jar", camera = "eggs", cue = "porque", level = [1.0, 1.0] },
 ]

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import bpy
 from cutouts import arched, box, cut, oval, stand
 from night import DARK, PALE, PLAIN, WARM, Shine, block, glowing, pane, plain
-from parts import add, turned
+from parts import Place, add, turned
 
 FRONT = 7.0  # metres of street for each house
 DEEP = 9.0
@@ -175,17 +175,10 @@ def bus(scene: bpy.types.Scene, front: float, side: float) -> None:
             stand(hub, (front, y - 0.13, -0.16))
 
 
-def belongings(scene: bpy.types.Scene, door: float) -> tuple[float, float, float]:
+def belongings(scene: bpy.types.Scene, door: float) -> Place:
     """All that holds water in a house. Returns where the water of the barrel is."""
-    clay, wood = plain("clay", 0.2), plain("bus", PLAIN * 2.2)
-    x, y = door + 1.55, 4.3
-    staves = [(0.0, 0.0), (0.29, 0.0), (0.36, 0.2), (0.38, 0.38), (0.36, 0.56), (0.31, 0.74),
-              (0.27, 0.74), (0.31, 0.5), (0.0, 0.5)]  # fmt: skip
-    barrel = add(scene, "barrel", turned("barrel", staves), wood)
-    barrel.location = (x, y, 0)
-    for z in (0.16, 0.5):
-        hoop = [(0.36, z), (0.385, z), (0.385, z + 0.05), (0.36, z + 0.05)]
-        add(scene, "hoop", turned("hoop", hoop), plain("frame", PALE)).location = (x, y, 0)
+    clay, (x, y) = plain("clay", 0.2), (door + 1.55, 4.3)
+    water = barrel(scene, x, y)
 
     jar = [(0.0, 0.0), (0.14, 0.0), (0.27, 0.3), (0.25, 0.52), (0.13, 0.68), (0.16, 0.76)]
     for at, size in (((x + 1.3, y + 1.4, 0), 1.25), ((x + 1.9, y + 0.7, 0), 0.9)):
@@ -196,4 +189,16 @@ def belongings(scene: bpy.types.Scene, door: float) -> tuple[float, float, float
             for a in (2 * math.pi * k / 16 for k in range(17))]  # fmt: skip
     tyre = add(scene, "tyre", turned("tyre", ring), plain("bus", PLAIN * 2.2))
     tyre.location, tyre.rotation_euler = (door - 0.9, 6.9, 0.1), (math.radians(72), 0, 0.3)
+    return water
+
+
+def barrel(scene: bpy.types.Scene, x: float, y: float) -> Place:
+    """Returns where its water is."""
+    staves = [(0.0, 0.0), (0.29, 0.0), (0.36, 0.2), (0.38, 0.38), (0.36, 0.56), (0.31, 0.74),
+              (0.27, 0.74), (0.31, 0.5), (0.0, 0.5)]  # fmt: skip
+    body = add(scene, "barrel", turned("barrel", staves), plain("bus", PLAIN * 2.2))
+    body.location = (x, y, 0)
+    for z in (0.16, 0.5):
+        hoop = [(0.36, z), (0.385, z), (0.385, z + 0.05), (0.36, z + 0.05)]
+        add(scene, "hoop", turned("hoop", hoop), plain("frame", PALE)).location = (x, y, 0)
     return x, y, 0.6

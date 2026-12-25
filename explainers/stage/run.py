@@ -25,9 +25,7 @@ import street  # noqa: E402
 import tally  # noqa: E402
 import television  # noqa: E402
 import weeks  # noqa: E402
-from parts import FPS, Camera, Set, aim, arrive, creep, leave, travel  # noqa: E402
-
-DRIFT = 0.012  # share of the way to its subject that it goes in a second, always
+from parts import FPS, Camera, Set, aim, arrive, leave, travel  # noqa: E402
 
 SETS = {
     "tv": television,
@@ -94,20 +92,13 @@ def ready(stage: Set, shot: dict, n: int) -> None:
 
 
 def standing(stage: Set, before: dict | None, shot: dict, n: int) -> Camera:
-    """Where the camera is. It cuts to a set, and then it moves from shot to shot. `before` is the
-    last shot of the same set, however long ago."""
-
-    def at(one: dict, frames: int) -> Camera:
-        # The television holds for half a minute, and there the camera must not stop.
-        most = 0.36 if one["set"] == "tv" else 0.18
-        drift = min(DRIFT * (one["still"] + frames) / FPS, most)
-        return creep(stage.camera(one), drift + one["push"] * frames / one["frames"])
-
-    here = at(shot, n)
+    """Where the camera is. It rests, unless the shot moves it on from the last one of its set, and
+    then it rests again."""
+    here = stage.camera(shot)
     if not before or shot["cut"]:
         return here
     share = min(n / (shot["travel"] * FPS), 1.0)
-    return travel(at(before, before["frames"] + n), here, share, stage.rise)
+    return travel(stage.camera(before), here, share, stage.rise)
 
 
 def settings(scene: bpy.types.Scene, bounces: int, *, draft: bool) -> None:
@@ -123,6 +114,7 @@ def settings(scene: bpy.types.Scene, bounces: int, *, draft: bool) -> None:
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = bounces
     scene.cycles.transmission_bounces = bounces
+    scene.cycles.transparent_max_bounces = 32  # a fading body has many layers; past it is black
     scene.view_settings.look = "AgX - Medium High Contrast"
 
     cards = bpy.context.preferences.addons["cycles"].preferences

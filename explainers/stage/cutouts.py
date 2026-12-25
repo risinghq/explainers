@@ -1,4 +1,4 @@
-"""Flat pieces cut from an outline: cards, the walls of a model, and still figures."""
+"""Flat pieces cut from an outline: cards and the walls of a model."""
 
 import math
 

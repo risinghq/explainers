@@ -101,7 +101,8 @@ def rest(episode: Episode) -> list[str]:
     lines = [
         "- Mapas: fronteras y ríos de [Natural Earth](https://www.naturalearthdata.com). "
         "Dominio público.",
-        "- Modelos 3D: [Poly Haven](https://polyhaven.com). CC0.",
+        "- Modelos 3D: [Poly Haven](https://polyhaven.com) y "
+        "[MakeHuman](https://static.makehumancommunity.org). CC0.",
         "- Voz: sintética, hecha con ElevenLabs.",
     ]
     if episode.music:
