@@ -44,7 +44,9 @@ When sources disagree, say so on screen.
 - Leave a silence after the line that matters, and let good evidence play without a voice over it.
 - Nothing comes between the climax and the answer. Advice goes after the answer.
 - Say what is not known. An honest open end is better than a neat false one.
-- One idea per sentence, in words you would say aloud.
+- Write whole sentences that lead into each other, in words you would say aloud. A row of fragments
+  sounds like a trailer.
+- Do not dramatize. Say what the source says, calmly, even when the scene is a good one.
 - Show the thing while you name it.
 
 ## 4. Cut it
