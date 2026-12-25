@@ -1,7 +1,8 @@
-"""The look of a staged place at night: plain dark models in fog, still figures under a lamp,
+"""The look of a staged place at night: plain dark models in fog, people as still white shapes,
 trails that show the way something went, and name tags.
 
-Nobody walks. A figure fades in where a source puts a person, holds its pose and fades out.
+A person is an outline and no more, because no source says how they looked. Nobody walks. A figure
+fades in where a source puts a person, holds its pose and fades out.
 """
 
 import math
@@ -25,7 +26,7 @@ DARK, PLAIN, PALE = 0.05, 0.11, 0.42  # how much light the ground, the walls and
 
 @dataclass(frozen=True)
 class Figure:
-    """Someone in one pose. Their lamp throws their shadow on the ground and the wall."""
+    """Someone in one pose, and the light that falls from them on the place."""
 
     thing: bpy.types.Object
     seen: bpy.types.NodeSocket
@@ -94,24 +95,25 @@ def ramp(share: float) -> float:
 
 
 def dark(scene: bpy.types.Scene) -> None:
-    """Fog without end, and hardly any light but what the people and windows give."""
+    """Fog without end, and a moon just strong enough to show what stands in the street."""
     scene.world = bpy.data.worlds.new("night")
     background = scene.world.node_tree.nodes["Background"]
     background.inputs["Color"].default_value = (*FOG, 1)
 
     moon = bpy.data.lights.new("moon", "SUN")
-    moon.energy, moon.color, moon.angle = 0.42, (0.92, 1.0, 0.94), 0.4
+    moon.energy, moon.color, moon.angle = 1.5, (0.92, 1.0, 0.94), 0.4
     add(scene, "moon", moon).rotation_euler = (math.radians(48), 0, math.radians(-38))
 
 
 def plain(name: str, tone: float) -> bpy.types.Material:
-    """A bare model with no texture and no colour, that sinks into the fog."""
+    """A model without colour, a little worn, that sinks into the fog."""
     known = bpy.data.materials.get(name)
     if known:
         return known
     material = surface(name, (tone, tone, tone * 0.95), 1.0)
     nodes, links = material.node_tree.nodes, material.node_tree.links
     nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
+    worn(material)
 
     fog, mix = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeMixShader")
     fog.inputs["Color"].default_value = (*FOG, 1)
@@ -120,6 +122,25 @@ def plain(name: str, tone: float) -> bpy.types.Material:
     links.new(fog.outputs[0], mix.inputs[2])
     links.new(mix.outputs[0], nodes["Material Output"].inputs["Surface"])
     return material
+
+
+def worn(material: bpy.types.Material) -> None:
+    """Old plaster and wood: patches of an uneven tone. They lie in the world's own measure, so
+    that two pieces side by side do not repeat them."""
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shade = nodes["Principled BSDF"].inputs["Base Color"]
+    patches, spread = nodes.new("ShaderNodeTexNoise"), nodes.new("ShaderNodeMapRange")
+    patches.inputs["Scale"].default_value, patches.inputs["Detail"].default_value = 1.1, 9
+    patches.inputs["Roughness"].default_value = 0.62
+    links.new(nodes.new("ShaderNodeNewGeometry").outputs["Position"], patches.inputs["Vector"])
+    for key, value in (("From Min", 0.3), ("From Max", 0.7), ("To Min", 0.55), ("To Max", 1.4)):
+        spread.inputs[key].default_value = value
+    links.new(patches.outputs[0], spread.inputs["Value"])
+
+    tone = nodes.new("ShaderNodeHueSaturation")
+    tone.inputs["Color"].default_value = shade.default_value
+    links.new(spread.outputs[0], tone.inputs["Value"])
+    links.new(tone.outputs[0], shade)
 
 
 def depth(material: bpy.types.Material) -> bpy.types.NodeSocket:
@@ -182,56 +203,36 @@ def shining(
     return source
 
 
-def figure(
-    scene: bpy.types.Scene, pose: str, place: Place, *, turn: float, lit: Place, power: float
-) -> Figure:
+def figure(scene: bpy.types.Scene, pose: str, place: Place, *, turn: float, power: float) -> Figure:
     """A person from `people.blend`, with their feet at `place`, who faces right before the `turn`
-    in degrees. `lit` is the way from them to their lamp."""
+    in degrees. Their light has the `power` to show the wall and the ground beside them."""
     with bpy.data.libraries.load(str(ASSETS / "people.blend")) as (_, wanted):
         wanted.meshes = [pose]
-    material, seen = fading("figure")
+    material, seen = shape("figure")
     thing = add(scene, "figure", wanted.meshes[0], material)
     thing.location, thing.rotation_euler.z = place, math.radians(turn)
+    thing.visible_diffuse = thing.visible_shadow = False
 
-    light = beam(scene, place, lit, power)
+    light = shining(scene, "body", WHITE, power, (place[0], place[1], place[2] + 1.3))
     return Figure(thing, seen, light, power)
 
 
-def fading(name: str) -> tuple[bpy.types.Material, bpy.types.NodeSocket]:
-    """A surface as light as the `tone` of each face, and the input that shows it, from 0 to 1.
+def shape(name: str) -> tuple[bpy.types.Material, bpy.types.NodeSocket]:
+    """One flat white without any shading, and the input that shows it, from 0 to 1.
 
     Only the first surface that a ray meets is there. Otherwise a half-shown body lets its far arm
     and the inside of its helmet through."""
-    material = surface(name, WHITE, 0.9)
+    material = glowing(name, WHITE, 0.95)
     nodes, links = material.node_tree.nodes, material.node_tree.links
-    tone = nodes.new("ShaderNodeAttribute")
-    tone.attribute_name = "tone"
-    links.new(tone.outputs["Fac"], nodes["Principled BSDF"].inputs["Base Color"])
+    mix = nodes["Mix Shader"]
 
     first, share = nodes.new("ShaderNodeMath"), nodes.new("ShaderNodeMath")
     first.operation, first.inputs[1].default_value = "LESS_THAN", 0.5
     links.new(nodes.new("ShaderNodeLightPath").outputs["Transparent Depth"], first.inputs[0])
     share.operation = "MULTIPLY"
     links.new(first.outputs[0], share.inputs[0])
-
-    mix = nodes.new("ShaderNodeMixShader")
     links.new(share.outputs[0], mix.inputs[0])
-    links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
-    links.new(nodes["Principled BSDF"].outputs[0], mix.inputs[2])
-    links.new(mix.outputs[0], nodes["Material Output"].inputs["Surface"])
     return material, share.inputs[1]
-
-
-def beam(scene: bpy.types.Scene, place: Place, lit: Place, power: float) -> bpy.types.Object:
-    """A lamp to one side of a person. It leaves their other side dark and throws their shadow."""
-    light = bpy.data.lights.new("beam", "SPOT")
-    light.energy, light.color, light.shadow_soft_size = power, WHITE, 0.06
-    light.spot_size, light.spot_blend = math.radians(56), 1.0
-
-    source, way = add(scene, "beam", light), Vector(lit)
-    source.location = Vector(place) + way
-    source.rotation_euler = (Vector((0, 0, 0.9)) - way).to_track_quat("-Z", "Y").to_euler()
-    return source
 
 
 def pane(scene: bpy.types.Scene, outline: Outline, place: Place, power: float) -> Shine:

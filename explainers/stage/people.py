@@ -6,8 +6,8 @@ It is run by hand, when a pose changes. Blender needs the MPFB extension, and CL
 `clothes` of MakeHuman's system assets. The film only reads the file that this makes.
 
 A pose gives each limb the way that it points, as (forward, to their left, up), and each part of the
-trunk the angle that it leans forward, and the angle that it turns to their left. The faces keep how
-much light they return, as `tone`.
+trunk the angle that it leans forward, and the angle that it turns to their left. The film shows the
+mesh as one flat shape, so a pose is good when its outline alone tells what the person does.
 """
 
 import importlib
@@ -24,8 +24,8 @@ UP = Vector((0, 0, 1))
 FINGERS = ("index", "middle", "ring", "pinky")
 CURL = 20.0  # degrees that each joint of a finger closes
 
-# How much light each part returns.
-SKIN, SHIRT, TROUSERS, SHOES, HELMET = 0.36, 0.72, 0.2, 0.06, 0.8
+# Metres that the cloth stands off the body. The clothes that we have fit like today's.
+SHIRT, WAIST, HEM = 0.022, 0.016, 0.042
 
 POSES = {
     "walk": {
@@ -45,8 +45,8 @@ POSES = {
         "neck_01": (10, 4), "head": (6, 6),
         "thigh_l": (0.05, 0.09, -1), "calf_l": (-0.04, 0.03, -1), "foot_l": (0.9, 0.3, -0.36),
         "thigh_r": (0.12, -0.08, -1), "calf_r": (-0.06, -0.03, -1), "foot_r": (0.95, -0.2, -0.36),
-        "upperarm_r": (0.50, -0.16, -0.85), "lowerarm_r": (0.93, 0.05, 0.12),
-        "hand_r": (0.97, 0.1, 0.05),
+        "upperarm_r": (0.72, -0.16, -0.62), "lowerarm_r": (0.80, 0.05, 0.58),
+        "hand_r": (0.85, 0.1, 0.5),
         "upperarm_l": (-0.06, 0.18, -0.98), "lowerarm_l": (0.14, 0.12, -0.98),
         "hand_l": (0.15, 0.02, -1),
     },
@@ -86,9 +86,9 @@ def main() -> None:
         file = assets / name / f"{name}.mhclo"
         services.HumanService.add_mhclo_asset(str(file), body, subdiv_levels=0)
     parts = [thing for thing in rig.children_recursive if thing.type == "MESH"]
-    waist = rig.data.bones["spine_01"].head_local.z
     for part in parts:
-        shade(part, waist)
+        if "suit" in part.name:
+            loosen(part, rig.data.bones["spine_01"].head_local.z)
     crown = max(v.co.z for v in worn(body))
 
     meshes = {bake(name, rig, parts, crown) for name in POSES}
@@ -102,17 +102,16 @@ def person(services: object) -> bpy.types.Object:
     return services.HumanService.create_human(macro_detail_dict=look)
 
 
-def shade(part: bpy.types.Object, waist: float) -> None:
-    """The suit is one piece: what is below the waist, and is not a sleeve, is the trousers."""
-    tone = part.data.attributes.new("tone", "FLOAT", "FACE")
-    for face, kept in zip(part.data.polygons, tone.data, strict=True):
-        middle = part.matrix_world @ face.center
-        if "shoes" in part.name:
-            kept.value = SHOES
-        elif "suit" in part.name:
-            kept.value = TROUSERS if middle.z < waist and abs(middle.x) < 0.27 else SHIRT
+def loosen(suit: bpy.types.Object, waist: float) -> None:
+    """The suit is one piece: what is below the waist, and is not a sleeve, is the trousers. They
+    widen to the hem."""
+    ease = suit.data.attributes.new("ease", "FLOAT", "POINT")
+    for point, kept in zip(suit.data.vertices, ease.data, strict=True):
+        at = suit.matrix_world @ point.co
+        if at.z < waist and abs(at.x) < 0.27:
+            kept.value = HEM + (WAIST - HEM) * at.z / waist
         else:
-            kept.value = SKIN
+            kept.value = SHIRT
 
 
 def worn(body: bpy.types.Object) -> list:
@@ -127,28 +126,26 @@ def bake(name: str, rig: bpy.types.Object, parts: list, crown: float) -> bpy.typ
     bpy.context.view_layer.update()
     seen = bpy.context.evaluated_depsgraph_get()
 
-    points, faces, tones = [], [], []
+    points, faces = [], []
     for part in parts:
         mesh = bpy.data.meshes.new_from_object(part.evaluated_get(seen), depsgraph=seen)
         gather(points, faces, mesh, part.matrix_world)
-        tones += [kept.value for kept in mesh.attributes["tone"].data]
     moved = rig.pose.bones["head"].matrix @ rig.data.bones["head"].matrix_local.inverted()
     gather(points, faces, helmet(crown), rig.matrix_world @ moved)
-    tones += [HELMET] * (len(faces) - len(tones))
 
     turn = Matrix.Rotation(math.radians(90), 4, "Z")
     low = Vector((0, 0, min(p.z for p in points)))
     whole = bpy.data.meshes.new(name)
     whole.from_pydata([turn @ (p - low) for p in points], [], faces)
-    whole.shade_smooth()
-    whole.attributes.new("tone", "FLOAT", "FACE").data.foreach_set("value", tones)
     return whole
 
 
 def gather(points: list, faces: list, mesh: bpy.types.Mesh, place: Matrix) -> None:
-    """Adds a mesh to the points and faces of the whole."""
+    """Adds a mesh to the points and faces of the whole. Loose cloth stands off by its `ease`."""
     first = len(points)
-    points += [place @ v.co for v in mesh.vertices]
+    ease = mesh.attributes.get("ease")
+    off = [kept.value for kept in ease.data] if ease else [0.0] * len(mesh.vertices)
+    points += [place @ (v.co + v.normal * e) for v, e in zip(mesh.vertices, off, strict=True)]
     faces += [[first + k for k in face.vertices] for face in mesh.polygons]
 
 
@@ -209,4 +206,5 @@ def helmet(crown: float) -> bpy.types.Mesh:
     return mesh
 
 
-main()
+if __name__ == "__main__":
+    main()

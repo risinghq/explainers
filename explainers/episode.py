@@ -60,8 +60,8 @@ class Paper:
 @dataclass(frozen=True)
 class Person:
     """Someone in the story. `portrait` is the key of a paper with their photograph. Without one the
-    head on their card is blank: we never draw a face that nobody knows. `voice` is the ElevenLabs
-    voice of the reader who speaks their words."""
+    head on their portrait has no face: we never draw one that nobody knows. `voice` is the
+    ElevenLabs voice of the reader who speaks their words."""
 
     name: str
     portrait: str = ""
@@ -94,9 +94,10 @@ class Shot:
     labels away, and `lit` leaves only the marked words of a paper in the light. `acts` names what
     happens on a set in the shot, and what has happened stays so.
 
-    On the cards, `person` is whose portrait lies there. In a beat that they speak, the card is
-    theirs and their words light up as they are read. On the street, `part` is the stretch that the
-    inspector visits in the shot, as shares of its houses.
+    On the cards, `people` are those whose portraits lie there, in the order in which they come. In
+    a beat that someone speaks, the portrait is theirs and their words light up as they are read. On
+    the street, `part` is the stretch that the inspector visits in the shot, as shares of its
+    houses.
     """
 
     set: str = "tv"
@@ -120,7 +121,7 @@ class Shot:
     out: tuple[str, ...] = ()
     off: tuple[str, ...] = ()
     lit: bool = False
-    person: str = ""
+    people: tuple[str, ...] = ()
     part: tuple[float, float] | None = None
     weight: float = 1.0
     clear: bool = False

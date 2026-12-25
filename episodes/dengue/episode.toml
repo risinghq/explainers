@@ -1013,7 +1013,7 @@ claims = ["colan"]
 hold = 0.5
 shots = [
   { set = "map", camera = "place", place = [-73.25, -3.75] },
-  { set = "cards", camera = "face", cue = "El médico", person = "colan" },
+  { set = "cards", camera = "face", cue = "El médico", people = ["colan"] },
 ]
 
 [[beats]]
@@ -1098,7 +1098,7 @@ say = "En 1890, el médico José Casimiro Ulloa comparó esas epidemias. Otros m
 claims = ["ulloa", "same"]
 hold = 0.3
 shots = [
-  { set = "cards", camera = "face", person = "ulloa" },
+  { set = "cards", camera = "face", people = ["ulloa"] },
   { set = "desk", paper = "ulloa", cue = "comparó", marks = ["epidemias"], clear = true },
 ]
 
@@ -1140,7 +1140,7 @@ say = "En 1881, el médico cubano Carlos Finlay propuso que la transmitía un mo
 claims = ["finlay", "campaign", "havana"]
 hold = 0.6
 shots = [
-  { set = "cards", camera = "face", person = "finlay" },
+  { set = "cards", camera = "face", people = ["finlay"] },
   { set = "continent", camera = "caribbean", cue = "Veinte" },
   { set = "continent", camera = "place", cue = "en La Habana", place = [-82.37, 23.13], free = ["La Habana"], text = "LA HABANA, 1901", weight = 2 },
 ]
@@ -1190,7 +1190,7 @@ say = "Esto le preocupaba al doctor Carlos Lazarte, jefe del servicio peruano co
 claims = ["lazarte", "roads"]
 hold = 0.5
 shots = [
-  { set = "cards", camera = "face", person = "lazarte" },
+  { set = "cards", camera = "face", people = ["lazarte"] },
   { set = "map", camera = "country", cue = "Con los aviones", routes = ["avion", "carretera"], maybe = true },
 ]
 
@@ -1441,7 +1441,7 @@ say = "Fred Soper, que había dirigido la campaña del continente, le escribió 
 claims = ["head", "letter", "threat"]
 hold = 0.8
 shots = [
-  { set = "cards", camera = "face", person = "soper" },
+  { set = "cards", camera = "face", people = ["soper"] },
   { set = "desk", paper = "carta", cue = "le escribió" },
   { set = "desk", paper = "carta", cue = "Le advirtió", marks = ["boca", "valle"] },
   { set = "continent", camera = "basin", cue = "a la Amazonía" },
@@ -1597,7 +1597,7 @@ claims = ["rural", "dinner"]
 hold = 0.4
 shots = [
   { set = "map", camera = "place", place = [-76.97, -6.03], text = "MOYOBAMBA, 1990" },
-  { set = "cards", camera = "face", cue = "Luis Suárez", person = "suarez" },
+  { set = "cards", camera = "face", cue = "Luis Suárez", people = ["suarez"] },
 ]
 
 [[beats]]
@@ -1664,7 +1664,7 @@ claims = ["warned", "one-day"]
 hold = 0.6
 shots = [
   { set = "continent", camera = "place", place = [-82.37, 23.13], free = ["La Habana"], text = "CUBA, 1981", clear = true },
-  { set = "cards", camera = "face", cue = "Se quedaron", person = "suarez" },
+  { set = "cards", camera = "face", cue = "Se quedaron", people = ["suarez"] },
 ]
 
 [[beats]]
@@ -1691,7 +1691,7 @@ hold = 2.5
 shots = [
   { media = "inspector", at = 303.5, camera = "screen" },
   { set = "street", camera = "station", cue = "encontró", acts = ["visit", "found"], part = [0.6, 1.0], clear = true },
-  { set = "cards", camera = "face", cue = "En 1990", person = "suarez" },
+  { set = "cards", camera = "group", cue = "En 1990", people = ["lazarte", "suarez"] },
 ]
 
 # From the jungle to the coast.

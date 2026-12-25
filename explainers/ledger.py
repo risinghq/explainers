@@ -75,7 +75,7 @@ def problems(episode: Episode) -> list[str]:
         cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
         found += [
             f"{where}: unknown person {key!r}"
-            for key in dict.fromkeys([beat.by, *(s.person for s in beat.shots)])
+            for key in dict.fromkeys([beat.by, *(p for s in beat.shots for p in s.people)])
             if key and key not in episode.people
         ]
         if beat.by and not any(plain(beat.say) in plain(c.quote) for c in cited):

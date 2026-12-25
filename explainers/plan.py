@@ -67,9 +67,9 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
 
 
 def subject(beat: Beat, shot: Shot) -> str:
-    """What the camera cannot leave without a cut: the one card that lies there, or a room."""
+    """What the camera cannot leave without a cut: the portraits that lie there, or a room."""
     if shot.set == "cards":
-        return shot.person or beat.by or shot.camera
+        return " ".join(shot.people) or beat.by or shot.camera
     return "room" if shot.camera == "room" else ""
 
 
@@ -91,13 +91,10 @@ def view(shot: Shot) -> tuple[object, ...]:
 
 
 def carded(episode: Episode, beat: Beat, shot: Shot, frames: int) -> Plan:
-    """The portrait that lies on the cards, what its person says, and when their voice ends."""
-    key = shot.person or beat.by
-    if not key:
-        return {"person": None, "quote": "", "said": 1.0}
-    person = episode.people[key]
+    """The portraits that lie on the cards, what their person says, and when that voice ends."""
+    shown = shot.people or ((beat.by,) if beat.by else ())
     return {
-        "person": {"name": person.name, "picture": f"person-{key}.png" if person.portrait else ""},
+        "people": [{"name": episode.people[k].name, "picture": f"person-{k}.png"} for k in shown],
         "quote": beat.say if beat.by else "",
         "said": 1 - beat.hold * FPS / frames,
     }

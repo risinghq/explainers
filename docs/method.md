@@ -81,18 +81,22 @@ When sources disagree, say so on screen.
 - Each set means one thing. The map says where, the desk holds what was written, the cards say who and
   when, and the television shows what was filmed. The street at night stages what a source describes
   and is no plan of a real town. Keep to it, so a viewer knows what kind of thing they see.
-- In a staged scene nobody walks. A person is a whole body in one pose, taken from a real one, that
-  fades in where the source puts them and fades out. A red trail shows how something came.
-- Light a person from one side, so they have a bright side, a dark side and a shadow on the ground.
-  Without that they look flat. Give the pose a reason: a hand goes into a barrel, not into the air.
-- Keep a staged scene bare and dark, with no texture and no sky. Light shows where to look: the
-  person, a window, or the red of what was found.
+- In a staged scene nobody walks. A person fades in where the source puts them, holds one pose and
+  fades out. A red trail shows how something came.
+- A staged person is one flat white shape, without a face, folds or shading. A body that is half real
+  looks wrong, and it claims to know how they looked. The outline must tell what they do, so turn
+  them until their arms and legs stand clear of the body, and give the pose a reason: a hand goes
+  into a barrel, not into the air.
+- The detail belongs to the place: worn walls, paving, wires, crates, what stands in a kitchen. It
+  stays grey and darker than the people. Only what the story points at is bright: the person, a
+  window, or the red of what was found.
 - Before you place a camera, say what the viewer should look at. Lines, light and gaps lead there: a
   row of houses runs to the person, and a light thing stands against a dark one.
 - Keep the horizon level. Tilt it a little, and only where the story goes wrong.
 - Choose the picture from small stills. What does not read small does not read.
-- Give a person their photograph when there is one. Without one, show a card with a blank head and
-  their name. Never draw or generate a likeness.
+- Give a person their photograph when there is one. Without one, show a pencil drawing of a head whose
+  face is left empty, with their name. Never draw or generate a likeness. Every portrait has the same
+  torn white edge, and those of several people lie one over the other.
 - When someone's own words matter, another voice reads them while they light up on the screen. Only
   words that stand in a source are read so.
 - Show evidence whole first. Go in close, or mark it, the second time.

@@ -14,7 +14,6 @@ from night import (
     WHITE,
     Figure,
     Tag,
-    beam,
     dark,
     figure,
     glowing,
@@ -24,6 +23,7 @@ from night import (
     trail,
 )
 from parts import FPS, Camera, Place, Set, add, turned
+from props import furniture, lived_in
 from town import FRONT, House, barrel, belongings, bus, house, station, surroundings
 
 HOUSES = 8
@@ -32,8 +32,8 @@ END = -START
 ENTERED = 3  # the house that the camera goes into
 BALCONIES = (1, 6)
 FOUND = (5, 6, 7)  # the houses beside the station
+SEARCHED = 6  # the house with the barrel that the inspector looks into
 BUS = (34.0, -5.6)  # its front, and the side of it that the camera sees
-LAMP: Place = (-2.2, -2.6, 2.8)  # from an inspector to their lamp: their shadow falls on the wall
 
 INSIDE = START + ENTERED * FRONT + 1.75  # the middle of the door that the camera goes through
 CAMERAS = {
@@ -41,7 +41,7 @@ CAMERAS = {
     "station": Camera((9, -18, 6.0), (24, 0, 2.9), 28, 16, -5),
     "arrival": Camera((25, -17, 4.6), (39, -4, 2.2), 28, 16, 0),
     "door": Camera((INSIDE - 3.4, -9.0, 3.2), (INSIDE + 0.9, 0, 1.7), 30, 16, 0),
-    "room": Camera((INSIDE - 0.1, 1.2, 1.7), (INSIDE + 1.1, 4.3, 0.9), 26, 16, 0),
+    "room": Camera((INSIDE - 0.1, 1.0, 2.75), (INSIDE + 1.5, 4.9, 0.75), 23, 16, 0),
 }
 # What the tag of each camera points at, and the height of its letters.
 NAMED: dict[str, tuple[Place, float]] = {
@@ -62,9 +62,10 @@ def build(scene: bpy.types.Scene, _models: Path, _out: Path, shots: list[dict]) 
     ]  # fmt: skip
     station(scene, END + 2)
     bus(scene, *BUS)
+    lived_in(scene, START, END)
 
     callers = [caller(scene, k, one) for k, one in enumerate(houses)]
-    finder = finding(scene, houses[6].door + 1.9)
+    finder = finding(scene, houses[SEARCHED].door + 1.9)
     enters = entry(scene)
     arrived = road(scene)
     inside = room(scene)
@@ -96,18 +97,19 @@ def progress(acts: dict, act: str, share: float) -> float:
 
 
 def caller(scene: bpy.types.Scene, k: int, one: House) -> Figure:
-    """The inspector at the door of a house, or on the way to it."""
+    """The inspector at the door of a house, or on the way to it. They stand in profile to the
+    cameras, because from behind the outline of a person tells nothing."""
     if k % 2:
-        place, pose, turn = (one.door, -0.75, 0), "door", 90
+        place, pose, turn = (one.door + 0.35, -0.75, 0), "door", 125
     else:
-        place, pose, turn = (one.door - 0.9, -1.1, 0), "walk", 20
-    return figure(scene, pose, place, turn=turn, lit=LAMP, power=170)
+        place, pose, turn = (one.door + 0.5, -1.5, 0), "walk", 120
+    return figure(scene, pose, place, turn=turn, power=50)
 
 
 def finding(scene: bpy.types.Scene, x: float) -> Figure:
     """The inspector with a hand in a barrel that stands against the front of a house."""
     barrel(scene, x - 0.64, -1.2)
-    return figure(scene, "reach", (x, -1.2, 0), turn=180, lit=LAMP, power=170)
+    return figure(scene, "reach", (x, -1.2, 0), turn=180, power=50)
 
 
 def visit(houses: list[House], callers: list[Figure], shot: dict, share: float) -> None:
@@ -118,7 +120,9 @@ def visit(houses: list[House], callers: list[Figure], shot: dict, share: float) 
 
     for k, (one, person) in enumerate(zip(houses, callers, strict=True)):
         at = seen - k
-        here = ramp(at / 0.2) * (1 - ramp((at - 0.55) / 0.2)) if acts.get("visit") else 0.0
+        # Whoever is over the barrel of a house is not also shown on the way to its door.
+        calls = acts.get("visit") and not ("found" in acts and k == SEARCHED)
+        here = ramp(at / 0.2) * (1 - ramp((at - 0.55) / 0.2)) if calls else 0.0
         person.show(here)
         one.open(ramp((at - 0.45) / 0.35))
         one.window.show(WARM, ramp((at - 0.75) / 0.25))
@@ -165,12 +169,13 @@ def road(scene: bpy.types.Scene) -> Callable[[float], None]:
 
 
 def room(scene: bpy.types.Scene) -> Callable[[float, bool], None]:
-    """The inspector over the barrel. The light of the yard falls on them from behind, and their
-    shadow comes to the camera. When there are larvae, the water is red."""
+    """The inspector over the barrel, seen from above the door. When there are larvae, the water is
+    red."""
     x, y, z = belongings(scene, INSIDE)
-    looker = figure(scene, "search", (x - 0.72, y, 0), turn=10, lit=(-1.6, -1.5, 1.7), power=80)
-    beam(scene, (x - 0.35, y, 0), (3.0, 7.4, 1.6), 3200)
-    shining(scene, "ceiling", (0.92, 1.0, 0.94), 16.0, (INSIDE + 0.6, 5.2, 3.7))
+    furniture(scene, INSIDE)
+    looker = figure(scene, "search", (x - 0.72, y, 0), turn=10, power=45)
+    shining(scene, "ceiling", (0.92, 1.0, 0.94), 90.0, (INSIDE + 1.6, 5.6, 3.6))
+    shining(scene, "yard", (0.92, 1.0, 0.94), 140.0, (INSIDE + 3.2, 10.0, 3.2))
 
     surface = turned("water", [(0.0, z), (0.30, z)])
     water = add(scene, "water", surface, glowing("water", RED, 2.2))

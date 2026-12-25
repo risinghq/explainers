@@ -28,6 +28,7 @@ from explainers.media import (
     silent,
 )
 from explainers.plan import planned, split
+from explainers.portraits import portraits
 from explainers.voice import Take
 
 SPEECH = -16.0  # LUFS
@@ -62,10 +63,8 @@ def build(episode: Episode, takes: list[Take | None]) -> None:
         printed[str(name)]().save(episode.out / f"{name}.png")
     for key in {str(s["paper"]) for s in shots} - {""}:
         papers.printed(episode.papers[key]).save(episode.out / f"paper-{key}.png")
-    for key, person in episode.people.items():
-        if person.portrait:
-            face = papers.portrait(episode.papers[person.portrait])
-            face.save(episode.out / f"person-{key}.png")
+    for key, portrait in portraits(episode).items():
+        portrait.save(episode.out / f"person-{key}.png")
 
     with tempfile.TemporaryDirectory() as work:
         listed = [(beat, shot) for beat in episode.beats for shot in beat.shots]

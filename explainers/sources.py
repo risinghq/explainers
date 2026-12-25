@@ -52,19 +52,19 @@ def appearances(episode: Episode) -> tuple[Times, Times]:
 
     said: Times = {}
     seen: Times = {}
-    before = ""
+    before: set[str] = set()
     for beat in episode.beats:
         times = [next(starts) for _ in beat.shots]
         for claim in beat.claims:
             said.setdefault(claim, []).append(times[0])
 
         for shot, time in zip(beat.shots, times, strict=True):
-            shown = shot.person or (beat.by if shot.set == "cards" else "")
-            face = episode.people[shown].portrait if shown else ""
-            name = shot.media or shot.paper or face
-            if name and name != before:
+            speaker = (beat.by,) if beat.by and shot.set == "cards" else ()
+            faces = [episode.people[key].portrait for key in shot.people or speaker]
+            shown = {shot.media, shot.paper, *faces} - {""}
+            for name in shown - before:
                 seen.setdefault(name, []).append(time)
-            before = name
+            before = shown
     return said, seen
 
 
