@@ -1,16 +1,15 @@
-"""What people left in the street and in the house: stones, steps, wires, crates, a table, a sink.
+"""What a street and a house have besides walls: slabs, steps, poles, wires, a table, a sink.
 
-These things make a place that somebody lives in. They stay darker than the figures, and none of
-them glows, because a light in this film always means something.
+Each thing is there because the place would not work without it. They stay darker than the figures,
+and none of them glows, because a light in this film always means something.
 """
 
 import math
-import random
 
 import bpy
-from night import DARK, PALE, PLAIN, plain
+from night import PALE, PLAIN, plain
 from parts import Place, add, solid, turned
-from town import DOOR, FRONT, WINDOW
+from town import DOOR, FRONT
 
 Corners = tuple[Place, Place]
 
@@ -51,64 +50,26 @@ def round_things(
 
 def lived_in(scene: bpy.types.Scene, start: float, end: float) -> None:
     """The street from one end of the houses to the other, and the square of the station."""
-    chance = random.Random(1940)
-    paved(scene, start, end + 26, chance)
-    for k in range(round((end - start) / FRONT)):
-        threshold(scene, start + k * FRONT)
+    paved(scene, start, end + 26)
+    a, b, _ = DOOR
+    lefts = [start + k * FRONT for k in range(round((end - start) / FRONT))]
+    steps = [((left + a - 0.25, -0.42, 0), (left + b + 0.25, 0, 0.13)) for left in lefts]
+    blocks(scene, "steps", steps, plain("trim", PLAIN * 1.5))
     opposite(scene, start - 3 * FRONT, end - 3 * FRONT)
     # Every second house has a pole. None stands between a camera and a door or a barrel.
     wired(scene, [start + at for at in (-10.7, 3.3, 17.3, 31.3, 46.9, 60.0, 74.0)])
-    goods(scene, start, chance)
     square(scene, end + 2)
 
 
-def paved(scene: bpy.types.Scene, start: float, end: float, chance: random.Random) -> None:
-    """Slabs on the pavement and round-worn stones on the road, all a little uneven."""
-    long, deep = 1.15, 0.66
+def paved(scene: bpy.types.Scene, start: float, end: float) -> None:
+    """Even slabs on the pavement. Their joints show its slope away from the camera."""
+    long, deep, joint = 1.15, 0.66, 0.02
     slabs = [
         ((start + k * long, KERB + 0.02 + row * deep, -0.02),
-         (start + (k + 1) * long - 0.025, KERB + (row + 1) * deep, 0.006 + chance.random() * 0.012))
+         (start + (k + 1) * long - joint, KERB + (row + 1) * deep, 0.01))
         for k in range(int((end - start) / long)) for row in range(3)
     ]  # fmt: skip
     blocks(scene, "slabs", slabs, plain("paving", PLAIN * 1.4))
-
-    stones, wide, tall = [], 0.42, 0.30
-    for row in range(int((KERB - ACROSS - 2) / tall)):
-        for k in range(int((end - start + 10) / wide)):
-            x, y = start - 10 + (k + row % 2 / 2) * wide, ACROSS + 2 + row * tall
-            top = -0.145 + chance.random() * 0.03
-            stones.append(((x, y, -0.2), (x + wide - 0.05, y + tall - 0.05, top)))
-    blocks(scene, "stones", stones, plain("stone", DARK * 1.5))
-
-
-def threshold(scene: bpy.types.Scene, left: float) -> None:
-    """What a front has besides its door and window: a step, a lantern, a pipe from the roof, the
-    number of the house and the holes that air its room."""
-    a, b, top = DOOR
-    trim, iron = plain("trim", PLAIN * 1.5), plain("frame", PALE)
-    blocks(scene, "step", [((left + a - 0.25, -0.42, 0), (left + b + 0.25, 0, 0.13))], trim)
-
-    middle = left + b + 0.62
-    lantern = [
-        ((middle - 0.02, -0.34, 2.86), (middle + 0.02, 0, 2.9)),
-        ((middle - 0.13, -0.45, 2.72), (middle + 0.13, -0.19, 2.77)),
-        ((middle - 0.10, -0.42, 2.34), (middle + 0.10, -0.22, 2.37)),
-    ]
-    for x in (-0.10, 0.08):
-        for y in (-0.42, -0.24):
-            lantern.append(((middle + x, y, 2.37), (middle + x + 0.02, y + 0.02, 2.72)))
-    blocks(scene, "lantern", lantern, iron)
-
-    pipe = [((left + 0.16, -0.15, 0.25), (left + 0.26, -0.05, 4.6))]
-    pipe += [((left + 0.13, -0.17, z), (left + 0.29, 0, z + 0.05)) for z in (0.9, 2.3, 3.7)]
-    blocks(scene, "pipe", pipe, trim)
-
-    low = WINDOW[3] + 0.42
-    plate = [((left + (a + b) / 2 - 0.17, -0.13, top + 0.24),
-              (left + (a + b) / 2 + 0.17, 0, top + 0.44))]  # fmt: skip
-    plate += [((left + 4.45 + k * 0.17, -0.02, low), (left + 4.55 + k * 0.17, 0, low + 0.22))
-              for k in range(6)]  # fmt: skip
-    blocks(scene, "plate", plate, trim)
 
 
 def opposite(scene: bpy.types.Scene, start: float, end: float) -> None:
@@ -164,79 +125,8 @@ def hanging(scene: bpy.types.Scene, start: Place, end: Place, sag: float) -> Non
     add(scene, "wire", curve, plain("wire", 0.02))
 
 
-def goods(scene: bpy.types.Scene, start: float, chance: random.Random) -> None:
-    """Crates, pots with plants and a handcart, against the fronts and never before a door."""
-    for house, side in ((0, 3.0), (2, 6.0), (4, 2.85), (7, 6.0)):
-        x = start + house * FRONT + side
-        crate(scene, (x, -0.75, 0.01), 0.58)
-        if house != 4:
-            crate(scene, (x + 0.05, -0.72, 0.6), 0.46)
-
-    pots = [(start + k * FRONT + 3.3 + 0.42 * n, -0.42, 0.01) for k in (1, 3, 5) for n in range(2)]
-    pots += [(start + k * FRONT + 1.2 + n, -0.8, 4.73) for k in (1, 6) for n in range(5)]
-    round_things(scene, POT, pots, plain("clay", 0.2), 1.25)
-    for place in pots:
-        plant(scene, place, chance)
-    cart(scene, (start + 4 * FRONT + 0.4, -3.3, -0.14))
-
-
-def crate(scene: bpy.types.Scene, place: Place, side: float) -> None:
-    """Boards with gaps between them, around posts."""
-    x, y, z = place
-    board, gap, thick = side / 4, 0.02, 0.02
-    boards = [((x + 0.03, y + 0.03, z), (x + side - 0.03, y + side - 0.03, z + side - 0.08))]
-    for k in range(4):
-        low, up = z + k * board, z + (k + 1) * board - gap
-        boards.append(((x, y, low), (x + side, y + thick, up)))
-        boards.append(((x, y, low), (x + thick, y + side, up)))
-        boards.append(((x + side - thick, y, low), (x + side, y + side, up)))
-    blocks(scene, "crate", boards, plain("crate", PLAIN * 1.3))
-
-
-def plant(scene: bpy.types.Scene, foot: Place, chance: random.Random) -> None:
-    """Long leaves that rise from a pot and bend out."""
-    points, faces = [], []
-    for k in range(15):
-        turn, high = 2.4 * k, 0.28 + 0.3 * chance.random()
-        out, wide = 0.12 + 0.2 * chance.random(), 0.028
-        along, aside = (math.cos(turn), math.sin(turn)), (-math.sin(turn), math.cos(turn))
-        first = len(points)
-        for t, share in ((0.0, 0.5), (0.5, 1.0), (1.0, 0.05)):
-            reach, z = out * t * t + 0.02, 0.2 + high * t * (1.35 - 0.45 * t)
-            points += [(along[0] * reach + aside[0] * wide * share * s,
-                        along[1] * reach + aside[1] * wide * share * s, z)
-                       for s in (-1, 1)]  # fmt: skip
-        faces += [(first + n, first + n + 1, first + n + 3, first + n + 2) for n in (0, 2)]
-    thing = add(scene, "plant", solid("plant", points, faces), plain("leaf", PLAIN * 0.9))
-    thing.location = foot
-
-
-def cart(scene: bpy.types.Scene, place: Place) -> None:
-    """A handcart with two wheels, that rests on its handles."""
-    wood = plain("crate", PLAIN * 1.3)
-    boards = [((0, k * 0.2, 0.62), (1.7, k * 0.2 + 0.18, 0.66)) for k in range(5)]
-    boards += [((0, y, 0.66), (1.7, y + 0.03, 0.92)) for y in (0.0, 0.95)]
-    boards += [((1.7, y, 0.56), (2.6, y + 0.05, 0.62)) for y in (0.05, 0.88)]
-    boards.append(((0.8, -0.1, 0.42), (0.86, 1.08, 0.48)))
-    body = blocks(scene, "cart", boards, wood)
-
-    rim = [(0.44, -0.025), (0.48, -0.025), (0.48, 0.025), (0.44, 0.025), (0.44, -0.025)]
-    for y in (-0.08, 1.06):
-        wheel = add(scene, "wheel", turned("wheel", rim), plain("frame", PALE))
-        spokes = [((-0.45, -0.02, -0.015), (0.45, 0.02, 0.015)),
-                  ((-0.02, -0.45, -0.015), (0.02, 0.45, 0.015))]  # fmt: skip
-        cross = blocks(scene, "spokes", spokes, wood)
-        for part in (wheel, cross):
-            part.location, part.rotation_euler, part.parent = (
-                (0.83, y, 0.47),
-                (math.pi / 2, 0, 0),
-                body,
-            )
-    body.location, body.rotation_euler.z = place, 0.12
-
-
 def square(scene: bpy.types.Scene, left: float) -> None:
-    """Steps before the station, benches between its arches, and trunks that wait for a cart."""
+    """Steps before the station, and benches between its arches."""
     trim, wood = plain("trim", PLAIN * 1.5), plain("crate", PLAIN * 1.3)
     steps = [((left + 1.4, -0.75, 0), (left + 18.6, 0, 0.28)),
              ((left + 1.1, -1.1, 0), (left + 18.9, 0, 0.14))]  # fmt: skip
@@ -252,15 +142,6 @@ def square(scene: bpy.types.Scene, left: float) -> None:
         ]
         benches += [((x + a, -0.62, 0.28), (x + a + 0.06, -0.17, 0.72)) for a in (0.1, 1.54)]
     blocks(scene, "benches", benches, wood)
-
-    trunks = [((0, 0, 0), (0.95, 0.5, 0.5)), ((0.1, 0.05, 0.5), (0.8, 0.45, 0.82)),
-              ((1.1, 0.05, 0), (1.75, 0.5, 0.4))]  # fmt: skip
-    bands = [((x, y - 0.01, z), (x + 0.05, y, up)) for x, y, z, up in
-             ((0.15, 0, 0, 0.5), (0.72, 0, 0, 0.5), (0.25, 0.05, 0.5, 0.82), (0.6, 0.05, 0.5, 0.82),
-              (1.25, 0.05, 0, 0.4), (1.55, 0.05, 0, 0.4))]  # fmt: skip
-    for part in (blocks(scene, "trunks", trunks, wood),
-                 blocks(scene, "bands", bands, plain("frame", PALE))):  # fmt: skip
-        part.location = (left + 0.1, -1.7, 0.01)
 
 
 def furniture(scene: bpy.types.Scene, door: float) -> None:

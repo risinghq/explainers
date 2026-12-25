@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import bpy
+from bus import bus
 from night import (
     RED,
     WARM,
@@ -24,7 +25,7 @@ from night import (
 )
 from parts import FPS, Camera, Place, Set, add, turned
 from props import furniture, lived_in
-from town import FRONT, House, barrel, belongings, bus, house, station, surroundings
+from town import FRONT, House, barrel, belongings, house, station, surroundings
 
 HOUSES = 8
 START = -HOUSES * FRONT / 2
@@ -33,13 +34,14 @@ ENTERED = 3  # the house that the camera goes into
 BALCONIES = (1, 6)
 FOUND = (5, 6, 7)  # the houses beside the station
 SEARCHED = 6  # the house with the barrel that the inspector looks into
-BUS = (34.0, -5.6)  # its front, and the side of it that the camera sees
+BUS = (34.0, -4.5)  # where the middle of its front stops, before the station
 
 INSIDE = START + ENTERED * FRONT + 1.75  # the middle of the door that the camera goes through
 CAMERAS = {
     "street": Camera((-13, -11, 4.6), (9, 0, 2.7), 28, 16, 0),
-    "station": Camera((9, -18, 6.0), (24, 0, 2.9), 28, 16, -5),
-    "arrival": Camera((25, -17, 4.6), (39, -4, 2.2), 28, 16, 0),
+    "found": Camera((9.5, -9.5, 3.0), (18.6, 0, 1.9), 30, 16, 0),
+    "station": Camera((12, -16, 5.0), (27, 0, 3.3), 28, 16, 0),
+    "arrival": Camera((27.5, -14.5, 3.0), (38.5, -4, 2.1), 30, 16, 0),
     "door": Camera((INSIDE - 3.4, -9.0, 3.2), (INSIDE + 0.9, 0, 1.7), 30, 16, 0),
     "room": Camera((INSIDE - 0.1, 1.0, 2.75), (INSIDE + 1.5, 4.9, 0.75), 23, 16, 0),
 }
@@ -47,7 +49,7 @@ CAMERAS = {
 NAMED: dict[str, tuple[Place, float]] = {
     "street": ((START + 5 * FRONT, -1.6, 5.0), 0.62),
     "station": ((31.5, -0.6, 6.5), 0.56),
-    "arrival": ((BUS[0] + 3.0, BUS[1], 2.5), 0.62),
+    "arrival": ((BUS[0] + 3.0, BUS[1], 2.4), 0.3),
     "door": ((INSIDE, -0.6, 3.2), 0.3),
 }
 
@@ -61,13 +63,12 @@ def build(scene: bpy.types.Scene, _models: Path, _out: Path, shots: list[dict]) 
         for k in range(HOUSES)
     ]  # fmt: skip
     station(scene, END + 2)
-    bus(scene, *BUS)
     lived_in(scene, START, END)
 
     callers = [caller(scene, k, one) for k, one in enumerate(houses)]
     finder = finding(scene, houses[SEARCHED].door + 1.9)
     enters = entry(scene)
-    arrived = road(scene)
+    coach = bus(scene, BUS)
     inside = room(scene)
     tags = named(scene, shots)
 
@@ -80,7 +81,7 @@ def build(scene: bpy.types.Scene, _models: Path, _out: Path, shots: list[dict]) 
         enters(shot, share)
         reveal(houses, found)
         finder.show(ramp(found * 3))
-        arrived(progress(acts, "bus", share))
+        coach.show(progress(acts, "bus", share) if "bus" in acts else None)
         # From the street, nobody is seen in the room before the camera is through the door.
         late = second - shot["wait"] if shot["camera"] == "room" else 0.0
         inside(late, "larvae" in acts)
@@ -150,24 +151,6 @@ def reveal(houses: list[House], found: float) -> None:
             houses[k].window.show(RED, red)
 
 
-def road(scene: bpy.types.Scene) -> Callable[[float], None]:
-    """The way into the town, that ends at the bus with something red inside."""
-    front, side = BUS
-    way = []
-    for k in range(41):
-        share = k / 40
-        aside = 2.6 * ramp(1 - share) - 1.0  # it swings in from the middle of the road
-        way.append((front + 6.7 + 55 * (1 - share), side - aside, -0.08))
-    line = trail(scene, way, RED, wide=0.12, strength=2.4)
-    carried = shining(scene, "carried", RED, 0.0, (front + 3.6, side + 1.0, 1.9))
-
-    def arrived(share: float) -> None:
-        line.show(0.0, ramp(share / 0.7))
-        carried.data.energy = 60 * ramp((share - 0.6) / 0.3)
-
-    return arrived
-
-
 def room(scene: bpy.types.Scene) -> Callable[[float, bool], None]:
     """The inspector over the barrel, seen from above the door. When there are larvae, the water is
     red."""
@@ -203,6 +186,8 @@ def named(scene: bpy.types.Scene, shots: list[dict]) -> dict[str, Tag]:
 
 
 def name(tags: dict[str, Tag], shot: dict, second: float) -> None:
-    """A tag draws itself in its own shot, and is gone after it."""
+    """A tag draws itself in its own shot, and is gone after it. The one of the bus waits until the
+    bus stands still under it."""
+    comes = 0.5 * shot["frames"] / FPS if shot["acts"].get("bus") else shot["wait"]
     for text, one in tags.items():
-        one.show((second - shot["wait"]) / 1.3 if text == shot["text"] else 0.0)
+        one.show((second - comes) / 1.3 if text == shot["text"] else 0.0)

@@ -13,9 +13,9 @@ from cutouts import Outline, box, cut, stand
 from mathutils import Matrix, Vector
 from parts import ASSETS, Place, add, solid, surface
 
-FOG: Place = (0.0235, 0.0250, 0.0225)
+FOG: Place = (0.0125, 0.0133, 0.0120)
 CLEAR = 9.0  # metres that the camera sees before the fog begins
-THICKNESS = 46.0  # metres of fog that hide about two thirds of a thing
+THICKNESS = 34.0  # metres of fog that hide about two thirds of a thing
 
 WHITE: Place = (0.86, 0.86, 0.82)
 WARM: Place = (1.0, 0.76, 0.36)
@@ -95,25 +95,26 @@ def ramp(share: float) -> float:
 
 
 def dark(scene: bpy.types.Scene) -> None:
-    """Fog without end, and a moon just strong enough to show what stands in the street."""
+    """Fog without end, and a moon so weak that it only parts the walls from the sky. What a viewer
+    should look at brings its own light: a person, a window, the lamps of a bus."""
     scene.world = bpy.data.worlds.new("night")
     background = scene.world.node_tree.nodes["Background"]
     background.inputs["Color"].default_value = (*FOG, 1)
 
     moon = bpy.data.lights.new("moon", "SUN")
-    moon.energy, moon.color, moon.angle = 1.5, (0.92, 1.0, 0.94), 0.4
+    moon.energy, moon.color, moon.angle = 0.5, (0.92, 1.0, 0.94), 0.4
     add(scene, "moon", moon).rotation_euler = (math.radians(48), 0, math.radians(-38))
 
 
 def plain(name: str, tone: float) -> bpy.types.Material:
-    """A model without colour, a little worn, that sinks into the fog."""
+    """A smooth model without colour, that sinks into the fog. Its shape and the light on it are all
+    that there is to see, so it has no stains and no grain."""
     known = bpy.data.materials.get(name)
     if known:
         return known
     material = surface(name, (tone, tone, tone * 0.95), 1.0)
     nodes, links = material.node_tree.nodes, material.node_tree.links
     nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
-    worn(material)
 
     fog, mix = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeMixShader")
     fog.inputs["Color"].default_value = (*FOG, 1)
@@ -122,25 +123,6 @@ def plain(name: str, tone: float) -> bpy.types.Material:
     links.new(fog.outputs[0], mix.inputs[2])
     links.new(mix.outputs[0], nodes["Material Output"].inputs["Surface"])
     return material
-
-
-def worn(material: bpy.types.Material) -> None:
-    """Old plaster and wood: patches of an uneven tone. They lie in the world's own measure, so
-    that two pieces side by side do not repeat them."""
-    nodes, links = material.node_tree.nodes, material.node_tree.links
-    shade = nodes["Principled BSDF"].inputs["Base Color"]
-    patches, spread = nodes.new("ShaderNodeTexNoise"), nodes.new("ShaderNodeMapRange")
-    patches.inputs["Scale"].default_value, patches.inputs["Detail"].default_value = 1.1, 9
-    patches.inputs["Roughness"].default_value = 0.62
-    links.new(nodes.new("ShaderNodeNewGeometry").outputs["Position"], patches.inputs["Vector"])
-    for key, value in (("From Min", 0.3), ("From Max", 0.7), ("To Min", 0.55), ("To Max", 1.4)):
-        spread.inputs[key].default_value = value
-    links.new(patches.outputs[0], spread.inputs["Value"])
-
-    tone = nodes.new("ShaderNodeHueSaturation")
-    tone.inputs["Color"].default_value = shade.default_value
-    links.new(spread.outputs[0], tone.inputs["Value"])
-    links.new(tone.outputs[0], shade)
 
 
 def depth(material: bpy.types.Material) -> bpy.types.NodeSocket:
@@ -236,14 +218,21 @@ def shape(name: str) -> tuple[bpy.types.Material, bpy.types.NodeSocket]:
 
 
 def pane(scene: bpy.types.Scene, outline: Outline, place: Place, power: float) -> Shine:
-    """A window with light behind it, that falls on the pavement."""
+    """A window with light behind it. The light leaves through the whole opening, so the bars and
+    the frame before it throw their shadows on the pavement."""
     material = glowing("pane", WARM)
     thing = stand(cut(scene, "pane", [outline], material, 0.004), place)
     thing.visible_diffuse = False
 
-    middle = sum(x for x, _ in outline) / len(outline)
-    light = shining(scene, "pane light", WARM, power, (place[0] + middle, place[1] - 1.1, 1.5))
-    return Shine(thing, material.node_tree.nodes["Emission"], light, power)
+    across, up = ([point[k] for point in outline] for k in (0, 1))
+    light = bpy.data.lights.new("pane light", "AREA")
+    light.shape, light.color = "RECTANGLE", WARM
+    light.size, light.size_y = max(across) - min(across), max(up) - min(up)
+    source = add(scene, "pane light", light)
+    source.location = (place[0] + (max(across) + min(across)) / 2, place[1] - 0.02,
+                       place[2] + (max(up) + min(up)) / 2)  # fmt: skip
+    source.rotation_euler.x = math.radians(-90)  # out to the street
+    return Shine(thing, material.node_tree.nodes["Emission"], source, power)
 
 
 def trail(

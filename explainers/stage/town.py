@@ -55,7 +55,7 @@ def house(scene: bpy.types.Scene, left: float, high: float, *, balcony: bool, ya
 
     leaves = tuple(leaf(scene, left + hinge, side, (b - a) / 2, top)
                    for hinge, side in ((a, 1), (b, -1)))  # fmt: skip
-    lit = pane(scene, box(*WINDOW), (left, WALL - 0.05, 0), 16.0)
+    lit = pane(scene, box(*WINDOW), (left, WALL - 0.05, 0), 60.0)
     # Unlit, a window shows the dark of the room and not the fog.
     shut = cut(scene, "shut", [box(*WINDOW)], plain("shut", 0.015), 0.01)
     stand(shut, (left, WALL, 0))
@@ -158,23 +158,6 @@ def station(scene: bpy.types.Scene, left: float) -> None:
         block(scene, (x, 0.5, 0), (x + 0.3, 4, 6.2), wall)
 
 
-def bus(scene: bpy.types.Scene, front: float, side: float) -> None:
-    """A small bus of the thirties that faces left. `side` is the edge that the camera sees."""
-    paint, dark, wide = plain("bus", PLAIN * 2.2), plain("road", DARK), 2.1
-    outline = [(0, 0.45), (6.6, 0.45), (6.6, 2.35), (6.3, 2.6), (1.7, 2.6), (1.35, 1.62),
-               (0.2, 1.45), (0, 1.2)]  # fmt: skip
-    panes = [box(x, 1.65, x + 0.72, 2.3) for x in (1.85, 2.75, 3.65, 4.55, 5.45)]
-    body = [outline, *panes]
-    stand(cut(scene, "bus", body, paint, wide), (front, side + wide / 2, -0.16))
-
-    for x in (1.0, 5.4):
-        for y in (side + 0.05, side + wide - 0.05):
-            tyre = cut(scene, "tyre", [oval((x, 0.45), 0.45, 0.45)], dark, 0.24)
-            stand(tyre, (front, y, -0.16))
-            hub = cut(scene, "hub", [oval((x, 0.45), 0.2, 0.2)], plain("frame", PALE), 0.02)
-            stand(hub, (front, y - 0.13, -0.16))
-
-
 def belongings(scene: bpy.types.Scene, door: float) -> Place:
     """All that holds water in a house. Returns where the water of the barrel is."""
     clay, (x, y) = plain("clay", 0.2), (door + 1.55, 4.3)
@@ -187,7 +170,7 @@ def belongings(scene: bpy.types.Scene, door: float) -> Place:
 
     ring = [(0.31 + 0.11 * math.cos(a), 0.12 + 0.11 * math.sin(a))
             for a in (2 * math.pi * k / 16 for k in range(17))]  # fmt: skip
-    tyre = add(scene, "tyre", turned("tyre", ring), plain("bus", PLAIN * 2.2))
+    tyre = add(scene, "tyre", turned("tyre", ring), plain("cask", PLAIN * 2.2))
     tyre.location, tyre.rotation_euler = (door - 0.9, 6.9, 0.1), (math.radians(72), 0, 0.3)
     return water
 
@@ -196,7 +179,7 @@ def barrel(scene: bpy.types.Scene, x: float, y: float) -> Place:
     """Returns where its water is."""
     staves = [(0.0, 0.0), (0.29, 0.0), (0.36, 0.2), (0.38, 0.38), (0.36, 0.56), (0.31, 0.74),
               (0.27, 0.74), (0.31, 0.5), (0.0, 0.5)]  # fmt: skip
-    body = add(scene, "barrel", turned("barrel", staves), plain("bus", PLAIN * 2.2))
+    body = add(scene, "barrel", turned("barrel", staves), plain("cask", PLAIN * 2.2))
     body.location = (x, y, 0)
     for z in (0.16, 0.5):
         hoop = [(0.36, z), (0.385, z), (0.385, z + 0.05), (0.36, z + 0.05)]

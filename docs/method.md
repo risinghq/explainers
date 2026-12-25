@@ -55,7 +55,9 @@ When sources disagree, say so on screen.
 ## 4. Cut it
 
 - The camera rests. It moves only to show how two things belong together, once in a shot: it starts
-  slowly, ends slowly, and holds what it came for. A shot with no time to move and hold is a cut.
+  slowly, ends slowly, and holds what it came for.
+- No picture jumps to another place. When the camera cannot move there, it goes in a little, the
+  picture sinks into the dark, and the next one rises out of it. Only old film cuts to old film.
 - One look for every source, so old film and new film belong together.
 - No set carries the film. When one has more than a quarter of the shots, ask of each whether a
   face, a document or the event itself would tell the line better.
@@ -87,9 +89,12 @@ When sources disagree, say so on screen.
   looks wrong, and it claims to know how they looked. The outline must tell what they do, so turn
   them until their arms and legs stand clear of the body, and give the pose a reason: a hand goes
   into a barrel, not into the air.
-- The detail belongs to the place: worn walls, paving, wires, crates, what stands in a kitchen. It
-  stays grey and darker than the people. Only what the story points at is bright: the person, a
-  window, or the red of what was found.
+- A staged place is smooth, plain and dark. Its detail is what a builder would put there: frames,
+  bars, a cornice, a step, wires. Stains, grain and scattered props make it look like a toy.
+- Light has a source that the viewer can see: a person, a window, the lamps of a bus. It fades to
+  black within a few metres. An even light over everything shows that the place is a model.
+- A vehicle drives in, slows down and stops, and its trail follows it. A line never runs ahead of
+  what draws it.
 - Before you place a camera, say what the viewer should look at. Lines, light and gaps lead there: a
   row of houses runs to the person, and a light thing stands against a dark one.
 - Keep the horizon level. Tilt it a little, and only where the story goes wrong.

@@ -10,7 +10,9 @@ Plan = dict[str, object]
 
 SHEETS = {"chart": sheets.CHART, "continent": sheets.AMERICAS}
 EARLY = 0.12  # seconds before its word that a shot starts
-SETTLES = 4.0  # seconds that a shot needs for the camera to move and rest. A shorter one is a cut.
+SETTLES = 4.0  # seconds that a shot needs for the camera to move and rest
+SINKS, RISES = 0.35, 0.55  # seconds from a picture to the dark, and from the dark to the next one
+DARKENED = 0.2  # the most of a short shot that either may take
 
 
 @dataclass
@@ -52,7 +54,8 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
                 "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
                 "first": first, "frames": frames, "text": shot.text, "count": shot.count,
                 "marked": shot.marked, "level": shot.level, "travel": travel,
-                "cut": not (held or moves), "part": shot.part or (0.0, 1.0),
+                "cut": not (held or moves), "rises": 0.0, "sinks": 0.0,
+                "part": shot.part or (0.0, 1.0),
                 # What a shot adds waits until the camera is nearly there and its paper lies still.
                 "wait": min(max(0.6 * travel if moves else 0.25, 0.9 if slides else 0.0),
                             0.4 * frames / FPS),
@@ -63,7 +66,20 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
             first += frames
             before, lay = shot, lies
             clear_away(tables[shot.set], shot)
+    joined(shots)
     return shots
+
+
+def joined(shots: list[Plan]) -> None:
+    """Where the camera cannot move on to the next shot, one place sinks into the dark and the next
+    one rises out of it. Each shot gets the seconds that it takes to rise and to sink."""
+    for before, shot in zip([None, *shots], [*shots, None], strict=True):
+        if before and shot and not shot["cut"]:
+            continue
+        if before:
+            before["sinks"] = min(SINKS, DARKENED * int(str(before["frames"])) / FPS)
+        if shot:
+            shot["rises"] = min(RISES, DARKENED * int(str(shot["frames"])) / FPS)
 
 
 def subject(beat: Beat, shot: Shot) -> str:

@@ -1245,7 +1245,7 @@ claims = ["again"]
 hold = 3.0
 shots = [
   { media = "inspector", at = 303.5, camera = "screen" },
-  { set = "street", camera = "station", cue = "Y en diciembre", acts = ["found"], weight = 2 },
+  { set = "street", camera = "found", cue = "Y en diciembre", acts = ["found"], weight = 2 },
   { set = "street", camera = "room", cue = "a aparecer", acts = ["larvae"] },
 ]
 
@@ -1690,7 +1690,7 @@ claims = ["zero", "again", "dinner"]
 hold = 2.5
 shots = [
   { media = "inspector", at = 303.5, camera = "screen" },
-  { set = "street", camera = "station", cue = "encontró", acts = ["visit", "found"], part = [0.6, 1.0], clear = true },
+  { set = "street", camera = "found", cue = "encontró", acts = ["visit", "found"], part = [0.6, 1.0], clear = true },
   { set = "cards", camera = "group", cue = "En 1990", people = ["lazarte", "suarez"] },
 ]
 

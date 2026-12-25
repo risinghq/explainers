@@ -7,10 +7,13 @@ render goes on where it was.
 """
 
 import json
+import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -42,6 +45,9 @@ SETS = {
     "cards": cards,
     "desk": desk,
 }
+
+DARKEST = 9.0  # stops under its own light at which nothing of a picture is left
+PUSH = 0.12  # the share of its distance that the camera goes in while the picture sinks
 
 
 def main() -> None:
@@ -89,16 +95,31 @@ def ready(stage: Set, shot: dict, n: int) -> None:
         if text in shot["off"]:
             leave(things, n / FPS - shot["wait"])
     stage.pose(shot, n)
+    shown = risen(shot, n) * (1 - sunk(shot, n))
+    stage.scene.view_settings.exposure = max(2 * math.log2(max(shown, 0.001)), -DARKEST)
+
+
+def risen(shot: dict, n: int) -> float:
+    """How much of the picture has come out of the dark, from 0 to 1."""
+    return min((n + 1) / (shot["rises"] * FPS), 1.0) if shot["rises"] else 1.0
+
+
+def sunk(shot: dict, n: int) -> float:
+    """How far the picture is on its way into the dark, from 0 to 1."""
+    left = shot["frames"] - 1 - n
+    return max(1 - left / (shot["sinks"] * FPS), 0.0) if shot["sinks"] else 0.0
 
 
 def standing(stage: Set, before: dict | None, shot: dict, n: int) -> Camera:
     """Where the camera is. It rests, unless the shot moves it on from the last one of its set, and
-    then it rests again."""
+    then it rests again. As the picture sinks into the dark, the camera goes in."""
     here = stage.camera(shot)
-    if not before or shot["cut"]:
-        return here
-    share = min(n / (shot["travel"] * FPS), 1.0)
-    return travel(stage.camera(before), here, share, stage.rise)
+    if before and not shot["cut"]:
+        share = min(n / (shot["travel"] * FPS), 1.0)
+        here = travel(stage.camera(before), here, share, stage.rise)
+
+    eye = Vector(here.eye).lerp(Vector(here.look), PUSH * sunk(shot, n) ** 2)
+    return replace(here, eye=tuple(eye))
 
 
 def settings(scene: bpy.types.Scene, bounces: int, *, draft: bool) -> None:
