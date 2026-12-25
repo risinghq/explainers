@@ -21,7 +21,8 @@ where it first appears. [method.md](method.md) explains the rules behind the que
 
 ### Script, before the voice is recorded
 
-- [ ] The question is asked in the first 40 seconds.
+- [ ] The opening scene ends with the question, before the first chapter.
+- [ ] Each chapter ends with what it established. Every claim of change has its evidence on screen.
 - [ ] Beats join with "so" or "but", not "and then".
 - [ ] The opening is one scene. After it, the story goes back once and runs in order.
 - [ ] Each beat helps answer the question. Someone who does not know the subject can say how.

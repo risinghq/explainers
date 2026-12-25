@@ -17,11 +17,13 @@ class Table:
     """What was put on a set so far. A shot adds to it or clears it whole."""
 
     pins: dict[Spot, bool] = field(default_factory=dict)  # whether each is red
+    holes: list[Spot] = field(default_factory=list)
     routes: dict[str, bool] = field(default_factory=dict)  # whether each is dashed
     labels: dict[object, list[str]] = field(default_factory=dict)  # by place, from the top down
     boats: list[str] = field(default_factory=list)  # the route that each sailed
     papers: list[str] = field(default_factory=list)
     marks: list[tuple[str, str]] = field(default_factory=list)
+    acts: list[str] = field(default_factory=list)
 
 
 def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
@@ -29,6 +31,7 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
     tables: dict[str, Table] = {}
     first, still, frames = 1, 0, 0
     before: Shot | None = None
+
     for b, beat in enumerate(episode.beats):
         for s, shot in enumerate(beat.shots):
             stays = before is not None and before.set == shot.set
@@ -38,6 +41,7 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
             frames = counts[b][s]
             # On the television the camera has nothing to reach, so it takes the whole shot.
             travel = frames / FPS if shot.set == "tv" else min(0.8 * frames / FPS, 3.2)
+
             if shot.clear:
                 tables[shot.set] = Table()
             table = tables.setdefault(shot.set, Table())
@@ -50,20 +54,30 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
                 # What a shot adds waits until the camera is nearly there and its paper lies still.
                 "wait": min(max(0.6 * travel if moves else 0.25, 0.9 if slides else 0.0),
                             0.4 * frames / FPS),
-                "switch": stays and shot.set == "tv" and before is not None
-                          and bool(before.media) != bool(shot.media),
                 **added(episode, table, shot, held),
             })  # fmt: skip
+
             first += frames
             before = shot
+            clear_away(tables[shot.set], shot)
     return shots
+
+
+def clear_away(table: Table, shot: Shot) -> None:
+    """What a shot took away is gone for the next one."""
+    for place in shot.out:
+        table.pins.pop(SHEETS.get(shot.set, sheets.PERU).spot(sheets.PLACES[place]), None)
+    table.papers = [name for name in table.papers if name not in shot.off]
+    table.marks = [mark for mark in table.marks if mark[0] not in shot.off]
+    for at, texts in table.labels.items():
+        table.labels[at] = [text for text in texts if text not in shot.off]
 
 
 def view(shot: Shot) -> tuple[object, ...]:
     """What the camera looks at. While it stays the same, the camera only drifts."""
     if shot.paper:
         return shot.paper, shot.marks
-    return shot.camera, shot.place if shot.camera == "place" else None
+    return shot.camera, shot.place if shot.camera in ("place", "hole") else None
 
 
 def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
@@ -72,8 +86,13 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
     spot = sheet.spot(shot.place) if shot.place else None
     landing = {sheet.spot(sheets.PLACES[p]): False for p in shot.free}
     landing |= {sheet.spot(sheets.PLACES[p]): True for p in shot.back}
-    if spot and shot.set == "map" and spot not in landing and spot not in table.pins:
+    pinned = shot.set == "map" and shot.camera != "hole"  # that camera looks at what a pin left
+    if spot and pinned and spot not in landing and spot not in table.pins:
         landing[spot] = True
+    table.pins |= {sheet.spot(sheets.PLACES[p]): True for p in shot.under}
+    pulled = [sheet.spot(sheets.PLACES[p]) for p in shot.out]
+    # A pin that stands is not put in again.
+    landing = {at: red for at, red in landing.items() if at not in table.pins}
     table.pins |= landing
 
     drawn = [name for name in shot.routes if table.routes.get(name) != shot.maybe]
@@ -89,14 +108,26 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
     slides = bool(shot.paper) and shot.paper not in table.papers
     if slides:
         table.papers.append(shot.paper)
-    ruled = [(shot.paper, m) for m in shot.marks if (shot.paper, m) not in table.marks]
+    drawn_over = () if shot.lit else shot.marks
+    ruled = [(shot.paper, m) for m in drawn_over if (shot.paper, m) not in table.marks]
     table.marks += ruled
+
+    acted = [act for act in shot.acts if act not in table.acts]
+    table.acts += acted
 
     sailing = shot.routes if shot.boat else ()
     table.boats += sailing
+    holes = [{"spot": p, "new": p in pulled} for p in dict.fromkeys([*table.holes, *pulled])]
+    table.holes += [p for p in pulled if p not in table.holes]
     return {
         "spot": spot,
-        "pins": [{"spot": p, "red": red, "new": p in landing} for p, red in table.pins.items()],
+        "pins": [
+            {"spot": p, "red": red, "new": p in landing, "out": p in pulled}
+            for p, red in table.pins.items()
+        ],
+        "holes": holes,
+        "off": shot.off,
+        "lit": shot.marks if shot.lit else (),
         "routes": [
             {"name": name, "maybe": maybe, "new": name in drawn,
              "points": [sheet.spot((p[0], p[1])) for p in sheets.ROUTES[name]]}
@@ -108,6 +139,7 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
             for row, text in enumerate(texts)
         ],
         "boats": [{"route": name, "new": name in sailing} for name in table.boats],
+        "acts": {act: act in acted for act in table.acts},
         "paper": shot.paper,
         "marks": shot.marks,
         "papers": [lying(episode, name, slides and name == shot.paper) for name in table.papers],
@@ -123,7 +155,8 @@ def lying(episode: Episode, name: str, slides: bool) -> Plan:
     paper = episode.papers[name]
     return {
         "name": name, "picture": f"paper-{name}.png", "wide": paper.wide, "at": paper.at,
-        "turn": paper.turn, "photo": paper.photo, "new": slides,
+        "turn": paper.turn, "photo": paper.photo, "pages": paper.pages, "over": paper.over,
+        "marks": paper.marks, "report": paper.page, "new": slides,
     }  # fmt: skip
 
 

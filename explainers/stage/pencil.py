@@ -143,6 +143,15 @@ def stroke(lines: list[Line], far: float) -> tuple[list[float], Vector]:
     return drawn, lines[-1].points[-1]
 
 
+def ringed(middle: Vector, wide: float, tall: float) -> list[Vector]:
+    """A ring by hand around some words: it does not close where it began."""
+    turns = [math.tau * (0.12 + 1.07 * k / 60) for k in range(61)]
+    return [
+        middle + Vector((wide * (1 + 0.0012 * k) * math.cos(a), tall * math.sin(a), 0))
+        for k, a in enumerate(turns)
+    ]
+
+
 def marker(scene: bpy.types.Scene) -> bpy.types.Object:
     """A highlighter with a slanted felt tip. Its point is at the origin."""
     felt = surface("felt", (0.80, 0.62, 0.03), 0.7)

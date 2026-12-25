@@ -38,6 +38,12 @@ def problems(episode: Episode) -> list[str]:
                   if s.paper in episode.papers
                   for m in s.marks if m not in episode.papers[s.paper].marks]  # fmt: skip
 
+        found += [
+            f"{where}: the television has no film for {s.text!r}"
+            for s in beat.shots
+            if s.set == "tv" and not s.media
+        ]
+
         if not beat.shots:
             found.append(f"{where}: has no picture")
         if [bool(beat.say), bool(beat.plays), bool(beat.rest)].count(True) != 1:

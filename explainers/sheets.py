@@ -68,6 +68,7 @@ PERU = Map(
         ("Pucallpa", (-74.55, -8.38), "left"),
         ("Yurimaguas", (-76.11, -5.90), "right"),
         ("Moyobamba", (-76.97, -6.03), "left"),
+        ("Tarapoto", (-76.36, -6.49), "right"),
         ("Trujillo", (-79.03, -8.11), "right"),
         ("Paita", (-81.11, -5.09), "left"),
     ),
@@ -106,6 +107,7 @@ PLACES = {
     "Pucallpa": (-74.55, -8.38),
     "Yurimaguas": (-76.11, -5.90),
     "Moyobamba": (-76.97, -6.03),
+    "Tarapoto": (-76.36, -6.49),
     "Lima": (-77.03, -12.05),
     "Trujillo": (-79.03, -8.11),
     "La Habana": (-82.37, 23.13),
@@ -167,6 +169,16 @@ ROUTES = {
     "avion": [
         list(IQUITOS), [-74.5, -5.6], [-75.6, -7.7], [-76.5, -9.9], list(PLACES["Lima"]),
     ],
+    "muestras": [
+        list(PLACES["Moyobamba"]), [-77.5, -7.6], [-77.7, -9.6], list(PLACES["Lima"]),
+    ],
+    "helicoptero": [
+        list(PLACES["Tarapoto"]), [-76.55, -6.18], [-76.78, -6.02], list(PLACES["Moyobamba"]),
+    ],
+    "caribe-belem": [
+        [-61.2, 11.2], [-58.2, 9.2], [-54.4, 7.4], [-50.8, 5.2], [-48.2, 2.0], [-47.6, 0.2],
+        list(BELEM),
+    ],
     "frontera": [
         [-117.1, 32.5], [-114.8, 32.5], [-111.1, 31.3], [-108.2, 31.3], [-108.2, 31.8],
         [-106.5, 31.8], [-104.9, 30.6], [-103.2, 29.0], [-102.4, 29.8], [-101.4, 29.8],
@@ -178,6 +190,7 @@ ROUTES = {
     "martinica": ring(-61.0, 14.65, 0.8, 0.9),
 }  # fmt: skip
 CHART = Sheet(-0.9, 7.7, 35.0, 41.6)
+WEEKS = Sheet(-0.6, 12.6, -1.4, 7.4)
 
 
 def printed_map(area: Map) -> Image.Image:
@@ -243,6 +256,34 @@ def fever_chart() -> Image.Image:
     draw.text(at(3.5, 41.0), "HOJA DE TEMPERATURA", font=heading, fill=INK, anchor="mm")
     draw.text(at(0, 40.35), "Paciente: ejemplo", font=small, fill=INK, anchor="lm")
     draw.text(at(3.5, 35.35), "Días de enfermedad", font=small, fill=INK, anchor="mm")
+    framed(draw, size)
+    return aged(image)
+
+
+def week_form() -> Image.Image:
+    """An empty form with a column for each week. The set makes a mark on it for each patient."""
+    size = (3300, 2200)
+    at = scaled(WEEKS, size)
+    small = ImageFont.truetype(SERIF, 66)
+    image = Image.new("RGB", size, (228, 216, 184))
+    draw = ImageDraw.Draw(image)
+
+    for k in range(13):
+        rule(draw, at(k, 0), at(k, 5.7), whole=k in (0, 12))
+    for k in range(11):
+        rule(draw, at(0, 0.57 * k), at(12, 0.57 * k), whole=k in (0, 10))
+    # The Sundays from 25 March to 10 June 1990.
+    months = ("mar", "abr", "abr", "abr", "abr", "abr", "may", "may", "may", "may", "jun", "jun")
+    days = (25, 1, 8, 15, 22, 29, 6, 13, 20, 27, 3, 10)
+    for k, (day, month) in enumerate(zip(days, months, strict=True)):
+        draw.text(at(k + 0.5, -0.28), f"{day} {month}", font=small, fill=INK, anchor="mm")
+
+    heading = ImageFont.truetype(SERIF, 120)
+    draw.text(at(6, 6.75), "PACIENTES POR SEMANA", font=heading, fill=INK, anchor="mm")
+    note = ImageFont.truetype(ITALIC, 76)
+    draw.text(at(6, 6.12), "Iquitos, 1990. Cada marca es un paciente",
+              font=note, fill=INK, anchor="mm")  # fmt: skip
+    draw.text(at(6, -0.85), "Semana que empieza el", font=note, fill=INK, anchor="mm")
     framed(draw, size)
     return aged(image)
 

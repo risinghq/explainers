@@ -35,21 +35,22 @@ DRAUGHT = 0.0010  # how deep its keel lies in the paper, so it floats on the riv
 ABOVE = 0.10  # where the boat falls from, over the top edge of the picture
 # Seconds that the boat takes to fall, to lie still, to draw back, and to rest at the end.
 DROPS, SETTLES, CROUCHES, RESTS = 0.80, 0.35, 0.30, 0.55
+TAPE = 0.012  # every label comes off one roll, so two on a map never differ in height
 # Where a camera looks, as shares of the sheet, where it stands from there, its lens, and where
-# its label lies and how tall that is.
+# its label lies.
 VIEWS = {
-    "country": ((0.42, 0.56), (0.04, -0.40, 0.45), 45, (0.285, 0.70), 0.017),
-    "whole": ((0.53, 0.50), (0.03, -0.42, 0.56), 46, (0.27, 0.68), 0.017),
-    "table": ((0.50, 0.46), (0.04, -0.50, 0.88), 45, (0.27, 0.80), 0.017),
-    "north": ((0.27, 0.15), (0.03, -0.24, 0.26), 45, (0.27, 0.152), 0.011),
-    "spread": ((0.35, 0.48), (0.03, -0.35, 0.385), 45, (0.275, 0.625), 0.0105),
-    "border": ((0.225, 0.31), (0.03, -0.20, 0.17), 48, (0.20, 0.27), 0.0085),
-    "caribbean": ((0.565, 0.305), (0.03, -0.18, 0.15), 48, (0.56, 0.36), 0.0085),
-    "middle": ((0.37, 0.33), (0.03, -0.18, 0.15), 48, (0.31, 0.385), 0.0085),
-    "river": ((0.66, 0.34), (0.03, -0.27, 0.27), 45, (0.80, 0.352), 0.0105),
-    "selva": ((0.565, 0.475), (0.02, -0.20, 0.14), 48, (0.51, 0.42), 0.0085),
-    "basin": ((0.665, 0.475), (0.02, -0.24, 0.18), 46, (0.66, 0.545), 0.0085),
-    "amazon": ((0.80, 0.475), (0.03, -0.20, 0.14), 48, (0.79, 0.525), 0.0085),
+    "country": ((0.42, 0.56), (0.04, -0.40, 0.45), 45, (0.285, 0.70)),
+    "whole": ((0.53, 0.50), (0.03, -0.42, 0.56), 46, (0.27, 0.68)),
+    "table": ((0.50, 0.46), (0.04, -0.50, 0.88), 45, (0.27, 0.80)),
+    "north": ((0.27, 0.15), (0.03, -0.24, 0.26), 45, (0.27, 0.152)),
+    "spread": ((0.35, 0.48), (0.03, -0.35, 0.385), 45, (0.275, 0.625)),
+    "border": ((0.25, 0.31), (0.03, -0.20, 0.17), 48, (0.20, 0.27)),
+    "caribbean": ((0.565, 0.305), (0.03, -0.18, 0.15), 48, (0.56, 0.36)),
+    "middle": ((0.37, 0.33), (0.03, -0.18, 0.15), 48, (0.31, 0.385)),
+    "river": ((0.66, 0.34), (0.03, -0.27, 0.27), 45, (0.80, 0.352)),
+    "selva": ((0.565, 0.475), (0.02, -0.20, 0.14), 48, (0.51, 0.42)),
+    "basin": ((0.665, 0.475), (0.02, -0.24, 0.18), 46, (0.66, 0.545)),
+    "amazon": ((0.80, 0.475), (0.03, -0.20, 0.14), 48, (0.79, 0.525)),
 }
 
 
@@ -69,14 +70,16 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
 
     cameras = {
         name: Camera(on(spot) + Vector(eye), on(spot) + Vector((0, 0.01, 0)), lens, 5.6)
-        for name, (spot, eye, lens, _, _) in VIEWS.items()
+        for name, (spot, eye, lens, _) in VIEWS.items()
     }
     near = shots[0]["set"] == "map"
     small = 1.0 if near else 0.72
 
-    # A white pin gives its place to a red one.
+    # A place can be white in one chapter and red in another, after the table was cleared.
     stuck = {(*p["spot"], p["red"]) for shot in shots for p in shot["pins"]}
     heads = {key: pin(scene, RED if key[2] else WHITE) for key in sorted(stuck)}
+    holes = {tuple(h["spot"]): hole(scene, on(tuple(h["spot"])))
+             for shot in shots for h in shot["holes"]}  # fmt: skip
     slid = {p["name"]: p for shot in shots for p in shot["papers"]}
     papers = {
         name: Paper(scene, p, out, TABLE + 0.001, k) for k, (name, p) in enumerate(slid.items())
@@ -91,22 +94,37 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             if key not in lines:
                 lines[key] = Line(scene, traced(route["points"], on), width, dashed=route["maybe"])
     for (paper, mark), line in ruled.items():
-        lines[paper, mark] = Line(scene, papers[paper].ruled(line), 0.0036, wet=True)
+        # A mark of four numbers is a ring in pencil, and one of three is the marker's.
+        wet = len(line) == 3
+        lines[paper, mark] = Line(
+            scene, papers[paper].ruled(line), 0.0036 if wet else 0.0012, wet=wet
+        )
+        papers[paper].carry(lines[paper, mark])
+
+    def pile(shot: dict) -> None:
+        """Each shot has its own piles: after the table was cleared, the first sheet lies low."""
+        lying = [papers[p["name"]] for p in shot["papers"]]
+        for k, sheet in enumerate(lying):
+            sheet.settle(lying[:k])
 
     tools = {"pencil": pencil(scene), "marker": marker(scene)}
     sailed = {b["route"] for shot in shots for b in shot["boats"]}
     boats = {route: add(scene, "boat", boat(BOAT)) for route in sorted(sailed)}
 
-    def beside(spot: tuple[float, float]) -> Vector:
+    def beside(tag: bpy.types.Object, spot: tuple[float, float]) -> Vector:
         """Where a place's label lies: under its pin, or to the right if another pin is there."""
+        long, high = tag.data.vertices[-1].co.xy
         under = on(spot) + Vector((0.006, -0.031, 0))
-        if any((on(key[:2]) - under).length < 0.02 for key in stuck):
-            return on(spot) + Vector((0.045, 0.010, 0))
+        for key in stuck:
+            gap = on(key[:2]) - under
+            if abs(gap.x) < long + 0.004 and abs(gap.y) < high + 0.004:
+                return on(spot) + Vector((long + 0.010, 0.010, 0))
         return under
 
     def covers(tag: bpy.types.Object, place: Vector, shot: dict) -> bool:
-        """Whether the label would lie on another one that is already on the map."""
+        """Whether the label would lie on another one that is already on the map, or touch it."""
         long, high = tag.data.vertices[-1].co.xy
+        high += 0.4 * TAPE
         for other in (tags[t["text"]] for t in shot["labels"] if t["text"] in tags):
             wide, deep = other.data.vertices[-1].co.xy
             gap = place - other.location
@@ -117,15 +135,12 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
     tags = {}
     for shot in shots:
         if shot["text"] and shot["text"] not in tags:
-            foot, height = (0, 0), 0.0085
-            if not shot["spot"]:
-                *_, foot, height = VIEWS[shot["camera"]]
-            tag = tags[shot["text"]] = label(scene, shot["text"], height)
-            place = beside(shot["spot"]) if shot["spot"] else on(foot)
+            tag = tags[shot["text"]] = label(scene, shot["text"], TAPE)
+            place = beside(tag, shot["spot"]) if shot["spot"] else on(VIEWS[shot["camera"]][3])
             row = next(tag["row"] for tag in shot["labels"] if tag["text"] == shot["text"])
-            place.y -= 1.7 * height * row
+            place.y -= 1.4 * TAPE * row
             while covers(tag, place, shot):
-                place.y -= 0.4 * height
+                place.y -= 0.4 * TAPE
             # Stiff tape rests on the highest fold under it.
             under = [relief(place.x + v.co.x, place.y + v.co.y, tall) for v in tag.data.vertices]
             tag.location = (place.x, place.y, TABLE + 0.0014 + max(under))
@@ -140,16 +155,21 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
                 rows[spot] = max(rows.get(spot, 0), tag["row"])
 
     def follow(shot: dict) -> Camera | None:
+        pile(shot)
         if shot["paper"]:
             known = papers[shot["paper"]]
-            return known.camera([ruled[shot["paper"], mark] for mark in shot["marks"]])
+            return known.camera([known.marks[mark] for mark in shot["marks"]])
+        if shot["camera"] == "hole":
+            foot = on(shot["spot"])
+            return Camera(foot + Vector((0.012, -0.085, 0.062)), foot, 50, 11)
         if shot["camera"] != "place":
             return None
-        foot = on(shot["spot"]) - Vector((0, 0.009 * rows.get(tuple(shot["spot"]), 0), 0))
-        eye, look = Vector((0.03, -0.165, 0.10)), Vector((0.004, -0.008, 0.008))
-        return Camera(foot + eye, foot + look, 58, 11)
+        foot = on(shot["spot"]) - Vector((0, 0.8 * TAPE * rows.get(tuple(shot["spot"]), 0), 0))
+        eye, look = Vector((0.04, -0.245, 0.155)), Vector((0.006, -0.012, 0.008))
+        return Camera(foot + eye, foot + look, 50, 11)
 
     def pose(shot: dict, n: int) -> None:
+        pile(shot)
         for line in lines.values():
             line.upto(0.0)
         known = [(lines[r["name"], r["maybe"]], r["new"]) for r in shot["routes"]]
@@ -168,18 +188,29 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         # A boat that sails draws its own route.
         mine = [line for line, new in known if new and not any(sailing.values())]
         drawn, tip = stroke(mine, far) if mine else ([], None)
+        if tip and shot["paper"]:
+            # The lines of a sheet were traced before anything lay under it.
+            tip.z += papers[shot["paper"]].up
         for line, share in zip(mine, drawn, strict=True):
             line.upto(share)
-        used = "marker" if any(m["new"] for m in shot["ruled"]) else "pencil"
+        used = (
+            "marker" if any(m["new"] and len(m["line"]) == 3 for m in shot["ruled"]) else "pencil"
+        )
         for name, tool in tools.items():
             hold(tool, tip if name == used else None, n / FPS, lifted)
 
         lying = {p["name"]: p["new"] for p in shot["papers"]}
         for name, sheet in papers.items():
-            if name in lying:
+            if name in shot["off"]:
+                sheet.lift(n / FPS - shot["wait"])
+            elif name in lying:
                 sheet.put(n / FPS if lying[name] else None)
             else:
                 sheet.put(0.0)
+
+        for name, sheet in papers.items():
+            marks = [sheet.marks[m] for m in shot["lit"]] if name == shot["paper"] else []
+            sheet.shade(marks, n / FPS - shot["wait"])
 
         stand(shot, n)
 
@@ -187,15 +218,27 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         for head in heads.values():
             for part in (head, *head.children):
                 part.hide_render = True
+        for spot, pit in holes.items():
+            fresh = {tuple(h["spot"]): h["new"] for h in shot["holes"]}
+            for part in (pit, *pit.children):
+                part.hide_render = spot not in fresh or (
+                    fresh[spot] and n / FPS < shot["wait"] + 0.5
+                )
+
         landing = [p["spot"] for p in shot["pins"] if p["new"]]
+        pulled = [p["spot"] for p in shot["pins"] if p["out"]]
         lands = shot["wait"] + FALLS
         # Many pins land one after another, and the last is in before the shot ends.
         apart = max(shot["frames"] / FPS * 0.75 - lands, 0) / max(len(landing) - 1, 1)
+
         for p in shot["pins"]:
             late = n / FPS - lands - apart * landing.index(p["spot"]) if p["new"] else math.inf
             head = heads[*p["spot"], p["red"]]
             head.scale = [small] * 3
             stick(head, on(tuple(p["spot"])), late)
+            if p["out"]:
+                turn = 0.18 * pulled.index(p["spot"])
+                pull(head, on(tuple(p["spot"])), n / FPS - shot["wait"] - turn)
 
     things = {text: [tag, *tag.children] for text, tag in tags.items()}
     return Set(scene, cameras, pose, labels=things, follow=follow, rise=0.35)
@@ -293,6 +336,18 @@ def stick(head: bpy.types.Object, foot: Vector, late: float) -> None:
     head.rotation_euler = (lean + Vector((shake, 0, 0))).to_track_quat("Z", "Y").to_euler()
 
 
+def pull(head: bpy.types.Object, foot: Vector, late: float) -> None:
+    """The pin, `late` seconds after a hand began to draw it out. Its hole stays."""
+    lean = Vector((0.22, 0.10, 1)).normalized()
+    # It gives a little, and then it comes.
+    share = max(late, 0.0) / 0.5
+    high = 0.0015 * min(share, 1.0) + 0.16 * max(share - 1, 0.0) ** 2
+    for part in (head, *head.children):
+        part.hide_render = high > 0.16
+    head.location = foot + lean * high
+    head.rotation_euler = lean.to_track_quat("Z", "Y").to_euler()
+
+
 def relief(x: float, y: float, tall: float) -> float:
     """The sheet was folded in six and does not lie flat."""
     height = 0.0016 * (noise.noise(Vector((x * 9, y * 9, 3.1))) + 0.6)
@@ -332,5 +387,19 @@ def pin(scene: bpy.types.Scene, colour: tuple[float, float, float]) -> bpy.types
     dent = surface("dent", (0.02, 0.012, 0.008), 1.0)
     chance = random.Random(3)
     ring = [(0.0007 + 0.0001 * chance.random(), 0.0002), (0.00005, 0.0002)]
-    add(scene, "hole", turned("hole", ring, 12), dent).parent = head
+    add(scene, "dent", turned("dent", ring, 12), dent).parent = head
     return head
+
+
+def hole(scene: bpy.types.Scene, foot: Vector) -> bpy.types.Object:
+    """What a pin leaves in the paper: a dark point with a torn, raised edge."""
+    dark = surface("hole", (0.006, 0.004, 0.003), 1.0)
+    torn = surface("torn", (0.46, 0.39, 0.28), 1.0)
+    chance = random.Random(round(foot.x * 1e4))
+    pit = add(scene, "hole", turned("hole", [(0.0008, 0.0003), (0.00005, 0.0003)], 20), dark)
+    edge = turned("edge", [(0.0007, 0.0003), (0.0009, 0.0004), (0.0016, 0.0001)], 20)
+    for vertex in edge.vertices:
+        vertex.co *= 1 + chance.uniform(-0.16, 0.16)
+    add(scene, "edge", edge, torn).parent = pit
+    pit.location = foot
+    return pit

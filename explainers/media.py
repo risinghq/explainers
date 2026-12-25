@@ -27,9 +27,15 @@ def download(footage: Footage | Paper, kind: str = "film") -> Path:
     with urllib.request.urlopen(footage.file, timeout=60) as answer:
         size = int(answer.headers["Content-Length"] or 0)
         address = answer.url
-    if not size:  # some archives answer only a browser
-        raise SystemExit(f"download {footage.title!r} from {footage.page} to {path}")
+        if answer.headers.get_content_type() == "text/html":  # some archives answer only a browser
+            raise SystemExit(f"download {footage.title!r} from {footage.page} to {path}")
+        # An archive that makes the file as it sends it does not know its size.
+        whole = b"" if size else answer.read()
     part = path.with_suffix(".part")
+    if whole:
+        part.write_bytes(whole)
+        part.replace(path)
+        return path
     with part.open("wb") as file, ThreadPoolExecutor(8) as pool:
         for data in pool.map(lambda start: piece(address, start, size), range(0, size, PIECE)):
             file.write(data)

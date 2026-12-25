@@ -17,10 +17,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 import atlas  # noqa: E402
 import candles  # noqa: E402
 import chart  # noqa: E402
+import hold  # noqa: E402
 import jar  # noqa: E402
 import tally  # noqa: E402
 import television  # noqa: E402
-from parts import FPS, Camera, Set, aim, arrive, creep, travel  # noqa: E402
+import weeks  # noqa: E402
+from parts import FPS, Camera, Set, aim, arrive, creep, leave, travel  # noqa: E402
 
 DRIFT = 0.012  # share of the way to its subject that it goes in a second, always
 
@@ -29,10 +31,12 @@ SETS = {
     "map": atlas,
     "continent": atlas,
     "jar": jar,
+    "hold": hold,
     "candles": candles,
     "chart": chart,
     "boats": tally,
     "houses": tally,
+    "weeks": weeks,
 }
 
 
@@ -78,6 +82,8 @@ def ready(stage: Set, shot: dict, n: int) -> None:
     shown = {tag["text"]: lands if tag["new"] else None for tag in shot["labels"]}
     for text, things in stage.labels.items():
         arrive(things, text in shown, shown.get(text), n)
+        if text in shot["off"]:
+            leave(things, n / FPS - shot["wait"])
     stage.pose(shot, n)
 
 

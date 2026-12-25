@@ -42,8 +42,9 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
 
     chance = random.Random(7)
     body = skin()
-    larvae = [Larva(scene, chance, body, k) for k in range(26)]
+    larvae = [Larva(scene, chance, body, k, hanging(chance, k)) for k in range(26)]
     adrift = crumbs(scene, chance)
+    oil = film(scene, inside - 0.0006)
     laid = eggs(scene)
     still = [c for v in water.data.vertices for c in v.co]
 
@@ -53,6 +54,7 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
         for thing in (*adrift, *(larva.body for larva in larvae)):
             thing.hide_render = bool(level)
         laid.hide_render = not level
+
         start, end = level or (1.0, 1.0)
         rise = (start + (end - start) * n / max(shot["frames"] - 1, 1) - 1) * SURFACE
         # The rings of its foot stay on the bottom.
@@ -60,9 +62,19 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
             c + rise if k % 3 == 2 and c > 0.01 else c for k, c in enumerate(still)
         ])  # fmt: skip
         water.data.update()
+
+        # `oil` spreads over the water, and what breathes there sinks.
+        poured = -math.inf
+        if "oil" in shot["acts"]:
+            poured = n / FPS - shot["wait"] if shot["acts"]["oil"] else math.inf
+        spread = min(max(poured / 2.0, 0.0), 1.0)
+        oil.hide_render = spread <= 0
+        oil.scale = (max(spread, 0.01) ** 0.6, max(spread, 0.01) ** 0.6, 1)
+
         second = (shot["first"] + n) / FPS
-        for larva in larvae:
-            larva.move(second)
+        for k, larva in enumerate(larvae):
+            sunk = min(max((poured - 1.6 - 0.11 * (k * 7 % 26)) / 2.6, 0.0), 1.0)
+            larva.move(second, sunk * sunk * (3 - 2 * sunk), 0.006)
 
     return Set(
         scene,
@@ -74,6 +86,15 @@ def build(scene: bpy.types.Scene, *_: object) -> Set:
         pose,
         bounces=14,
     )
+
+
+def film(scene: bpy.types.Scene, radius: float) -> bpy.types.Object:
+    """Petroleum on the water: thin, brown and shiny."""
+    skin = [(0.0001, 0.0), (radius * 0.98, 0.0), (radius, 0.0006), (radius * 0.98, 0.0013),
+            (0.0001, 0.0013)]  # fmt: skip
+    oil = add(scene, "oil", turned("oil", skin, 96), clear("oil", (0.55, 0.30, 0.10), 1.44))
+    oil.location.z = SURFACE + 0.0002
+    return oil
 
 
 def backdrop(scene: bpy.types.Scene) -> None:
@@ -150,23 +171,27 @@ def thickness(s: float) -> float:
     return 0.052 * math.sqrt(max(1 - ((s - 0.94) / 0.062) ** 2, 0.02))
 
 
-class Larva:
-    def __init__(self, scene: bpy.types.Scene, chance: random.Random, body: bpy.types.Material,
-                 number: int) -> None:  # fmt: skip
-        far, turn = 0.034 * math.sqrt(chance.random()), chance.uniform(0, 2 * math.pi)
-        # The first few hang where the close camera looks.
-        if number < 7:
-            self.root = Vector((-0.017 + 0.0056 * number, chance.uniform(-0.022, -0.006), SURFACE))
-        else:
-            self.root = Vector((far * math.cos(turn), far * math.sin(turn), SURFACE))
+def hanging(chance: random.Random, number: int) -> Vector:
+    """Where a larva hangs in the jar. The first few are where the close camera looks."""
+    far, turn = 0.034 * math.sqrt(chance.random()), chance.uniform(0, 2 * math.pi)
+    if number < 7:
+        return Vector((-0.017 + 0.0056 * number, chance.uniform(-0.022, -0.006), SURFACE))
+    return Vector((far * math.cos(turn), far * math.sin(turn), SURFACE))
 
+
+class Larva:
+    """It hangs by its tail from `root`. `deep` is how much of its usual dive the water allows."""
+
+    def __init__(self, scene: bpy.types.Scene, chance: random.Random, body: bpy.types.Material,
+                 number: int, root: Vector, deep: float = 1.0) -> None:  # fmt: skip
+        self.root = root
         self.heading = chance.uniform(0, 2 * math.pi)
         self.tilt = chance.uniform(0.15, 0.6)
         self.size = LENGTH * chance.uniform(0.7, 1.1)
         self.phase = chance.uniform(0, 5)
         self.period = chance.uniform(2.6, 5.0)
         self.diver = number % 3 == 1
-        self.depth = chance.uniform(0.012, 0.05)
+        self.depth = chance.uniform(0.012, 0.05) * deep
 
         faces = [
             (i * AROUND + k, i * AROUND + (k + 1) % AROUND,
@@ -184,16 +209,20 @@ class Larva:
         along.data.foreach_set("value", values + [0.4] * (3 * len(self.hairs)))
         self.body = add(scene, "larva", self.mesh, body)
 
-    def move(self, second: float) -> None:
-        self.mesh.vertices.foreach_set("co", [c for p in self.points(second) for c in p])
+    def move(self, second: float, sunk: float = 0.0, bottom: float = 0.0) -> None:
+        """`sunk` goes from 0, alive, to 1, dead on the bottom."""
+        points = self.points(second, sunk, bottom)
+        self.mesh.vertices.foreach_set("co", [c for p in points for c in p])
         self.mesh.update()
 
-    def points(self, second: float) -> list[Vector]:
+    def points(self, second: float, sunk: float = 0.0, bottom: float = 0.0) -> list[Vector]:
+        alive = 1 - min(sunk * 4, 1.0)
         cycle = ((second + self.phase) % self.period) / self.period
-        burst = math.sin(math.pi * min(cycle / 0.3, 1.0))
+        burst = math.sin(math.pi * min(cycle / 0.3, 1.0)) * alive
         down = 0.0
         if self.diver:
             down = self.depth * (min(cycle / 0.3, 1.0) if cycle < 0.3 else 1 - (cycle - 0.3) / 0.7)
+        down += (self.root.z - bottom - 0.001 - down) * sunk
 
         root = self.root + Vector((0.002 * math.sin(second * 0.9 + self.phase), 0, -down))
         side = Vector((math.cos(self.heading), math.sin(self.heading), 0))
@@ -201,7 +230,8 @@ class Larva:
         here, step, spine, widths = root, self.size / (RINGS - 1), [], []
         for i in range(RINGS):
             s = i / (RINGS - 1)
-            bend = self.tilt + 0.12 * math.sin(second * 1.6 + self.phase + 2 * s)
+            sway = 0.12 * math.sin(second * 1.6 + self.phase + 2 * s) * alive
+            bend = self.tilt + (1.5 - self.tilt) * sunk + sway
             bend += (0.25 + 1.5 * s) * burst * math.sin(2 * math.pi * (s * 0.9 - second * 3.1))
             ahead = side * math.sin(bend) - Vector((0, 0, math.cos(bend)))
             spine.append((here, ahead.cross(depth), ahead))

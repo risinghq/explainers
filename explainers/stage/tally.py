@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import bpy
-from atlas import RED, pin, stick
+from atlas import RED, pin, pull, stick
 from mathutils import Vector
 from origami import boat, house
 from parts import FPS, TABLE, Camera, Set, add, daylight, label, table
@@ -57,6 +57,11 @@ def build(scene: bpy.types.Scene, models: Path, _out: Path, shots: list[dict]) -
 def stand(crowd: Crowd, shot: dict, n: int, marked: int) -> None:
     """The pins land one after another."""
     apart = shot["frames"] / FPS * 0.6 / max(marked, 1)
+    if "out" in shot["acts"]:
+        # They come out as they went in, one after another.
+        for k, (head, foot) in enumerate(zip(crowd.heads, crowd.found, strict=True)):
+            pull(head, foot, n / FPS - FIRST - k * apart if k < marked else math.inf)
+        return
     for k, (head, foot) in enumerate(zip(crowd.heads, crowd.found, strict=True)):
         if k < marked:
             stick(head, foot, n / FPS - FIRST - k * apart)
@@ -96,8 +101,10 @@ def gathered(scene: bpy.types.Scene, shots: list[dict]) -> Crowd:
 
     middle = Vector((0, -0.012, TABLE))
     far = max(wide * across, LEAST)
+    # A big crowd is seen from higher up, or the end of the table shows behind it.
+    back_off, up = (1.12, 0.94) if count <= 100 else (0.74, 1.26)
     cameras = {
-        "all": Camera(middle + Vector((0.03, -far * 1.12, far * 0.94)), middle, 42, 8),
+        "all": Camera(middle + Vector((0.03, -far * back_off, far * up)), middle, 42, 8),
         "near": Camera(
             Vector((-far * 0.12, near - far * 0.28, TABLE + 0.10)),
             Vector((far * 0.06, near + back * 1.5, TABLE + 0.01)), 50, 5.6,

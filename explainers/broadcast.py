@@ -16,8 +16,7 @@ TO_RGB = np.linalg.inv(TO_YIQ).astype("f4")
 CARRIER = 0.25  # cycles to a pixel
 
 
-def received(picture: NDArray[np.uint8], frame: int, *, static: float = 0.0) -> NDArray[np.uint8]:
-    """`static`, from 0 to 1, is how much of the picture is lost to snow."""
+def received(picture: NDArray[np.uint8], frame: int) -> NDArray[np.uint8]:
     rng = np.random.default_rng(frame)
     height, width, _ = picture.shape
     y, i, q = np.moveaxis((picture.astype("f4") / 255) @ TO_YIQ.T, -1, 0)
@@ -45,9 +44,6 @@ def received(picture: NDArray[np.uint8], frame: int, *, static: float = 0.0) -> 
     i, q = (np.roll(c, (2, 4), axis=(0, 1)) * 0.9 for c in (i, q))
 
     out: NDArray[Any] = wobble(np.stack([y, i, q], axis=-1) @ TO_RGB.T, frame, rng)
-    if static:
-        snow = rng.random((height, width // 2, 1)).repeat(2, axis=1)
-        out = np.where(rng.random((height, 1, 1)) < static, snow, out)
     seen: NDArray[np.uint8] = (np.clip(out, 0, 1) * 255).astype(np.uint8)
     return seen
 

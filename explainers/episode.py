@@ -34,22 +34,30 @@ class Footage:
 class Paper:
     """A letter, a page or a photograph that lies on the table beside a map.
 
-    `leaf` is its page in a PDF. `wide` is its width in metres and `at` where its middle lies, from
-    the middle of the map. `marks` are lines that a marker can draw over its words: left, right
-    and the height of their foot, as shares of the sheet.
+    `leaf` is the page of the PDF that shows and `pages` how many the original has, for the
+    thickness of its pile. `wide` is its width in metres and `at` where its middle lies, from the
+    middle of the map. `marks` are lines that a marker can draw over its words: left, right and the
+    height of their foot, as shares of the sheet. With a fourth number, the height of their head,
+    the pencil draws a ring around them. `over` is a sheet that lies on the pins of the map.
+    `crop` keeps one part of a picture: its left, top, right and bottom, as shares. An account that
+    exists only as a web page has no `file`: `words` are its paragraphs, which we set in type.
     """
 
     title: str
     page: str
-    file: str
     license: str
     source: str
     at: tuple[float, float]
+    file: str = ""
+    crop: tuple[float, ...] = ()
+    words: tuple[str, ...] = ()
     leaf: int = 1
+    pages: int = 1
     wide: float = 0.216
     turn: float = 0.0  # degrees
     photo: bool = False
-    marks: dict[str, tuple[float, float, float]] = field(default_factory=dict)
+    over: bool = False
+    marks: dict[str, tuple[float, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -63,7 +71,7 @@ class Shot:
     `cue` is the word of the line on which the shot starts. Without one, the beat's shots share its
     time by `weight`.
 
-    The television plays footage from a second of its source, or else a card with the text. The
+    The television plays footage from a second of its source, and its text is the film's credit. The
     other sets show the text as a label. `place` is a longitude and latitude for the map's pin,
     or a day and a temperature for a label on the fever chart. `count` is how many candles burn. On
     a map, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin lands:
@@ -74,6 +82,10 @@ class Shot:
     `marked` how many get a pin. `level` is where something starts and ends: the water in the jar,
     as a share of full, or the line on the fever chart, as a share of the days. `push` is the share
     of the way to its subject that the camera travels, over the slow drift that it always has.
+    `out` pulls the pins of places out and leaves their holes, `under` names red pins that were
+    there without anyone seeing them, `off` takes papers and labels away, and `lit` leaves only the
+    marked words of a paper in the light. `acts` names what happens on a set in the shot, and what
+    has happened stays so.
     """
 
     set: str = "tv"
@@ -94,6 +106,11 @@ class Shot:
     marked: int = 0
     level: tuple[float, float] | None = None
     push: float = 0.0
+    acts: tuple[str, ...] = ()
+    out: tuple[str, ...] = ()
+    under: tuple[str, ...] = ()
+    off: tuple[str, ...] = ()
+    lit: bool = False
     weight: float = 1.0
     clear: bool = False
 

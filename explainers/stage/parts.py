@@ -105,6 +105,13 @@ def printed(picture: bpy.types.Image) -> bpy.types.Material:
     image = nodes.new("ShaderNodeTexImage")
     image.image = picture
     links.new(image.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    fibrous(material)
+    return material
+
+
+def fibrous(material: bpy.types.Material) -> None:
+    """The grain that paper shows from close by."""
+    nodes, links = material.node_tree.nodes, material.node_tree.links
     fibre = nodes.new("ShaderNodeTexNoise")
     fibre.inputs["Scale"].default_value, fibre.inputs["Detail"].default_value = 900, 6
     links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], fibre.inputs["Vector"])
@@ -112,7 +119,6 @@ def printed(picture: bpy.types.Image) -> bpy.types.Material:
     bump.inputs["Distance"].default_value = 0.00012
     links.new(fibre.outputs[0], bump.inputs["Height"])
     links.new(bump.outputs[0], nodes["Principled BSDF"].inputs["Normal"])
-    return material
 
 
 def roughen(material: bpy.types.Material, scale: float, depth: float) -> None:
@@ -225,6 +231,16 @@ def arrive(things: list[bpy.types.Object], shown: bool, lands: float | None, n: 
     high = min(-late / 0.2, 1.3) ** 2 if late < 0 else 0.0
     strip.location.z = strip["rest"] + 0.10 * high
     strip.rotation_euler.y = strip["turn"] + 0.35 * high
+
+
+def leave(things: list[bpy.types.Object], late: float) -> None:
+    """A label comes unstuck from its left end `late` seconds ago, and goes up."""
+    share = min(max(late / 1.2, 0.0), 1.0)
+    for thing in things:
+        thing.hide_render = share >= 1
+    strip = things[0]
+    strip.location.z = strip["rest"] + 0.16 * share**3
+    strip.rotation_euler.y = strip["turn"] + 0.9 * share * (2 - share)
 
 
 def creep(camera: Camera, push: float) -> Camera:

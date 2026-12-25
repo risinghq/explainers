@@ -1,4 +1,4 @@
-"""What is drawn flat for the television: film titles and cards."""
+"""The credit and the subtitle that the television shows over a film."""
 
 import random
 from pathlib import Path
@@ -10,7 +10,6 @@ ASSETS = Path(__file__).parent.parent / "assets"
 FONT = str(ASSETS / "Anton-Regular.ttf")
 PLAIN = str(ASSETS / "Barlow-SemiBold.ttf")
 CREAM = (238, 226, 190)
-GROUND = (22, 26, 34)
 
 
 def title(text: str, subtitle: str = "", top: bool = False) -> Image.Image:
@@ -30,23 +29,6 @@ def title(text: str, subtitle: str = "", top: bool = False) -> Image.Image:
         shade = mask.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(v * 2.6, 235))
         image.paste((8, 8, 10, 255), mask=shade)
         image.paste((*CREAM, 255), mask=ImageChops.lighter(worn(name, len(text)), words))
-    return image
-
-
-def card(text: str) -> Image.Image:
-    size = 200
-    probe = ImageDraw.Draw(Image.new("L", (1, 1)))
-    font = ImageFont.truetype(FONT, size)
-    while probe.multiline_textbbox((0, 0), text, font=font)[2] > WIDTH - 130:
-        size -= 4
-        font = ImageFont.truetype(FONT, size)
-    mask = Image.new("L", (WIDTH, HEIGHT), 0)
-    middle = (WIDTH / 2, HEIGHT / 2)
-    ImageDraw.Draw(mask).multiline_text(
-        middle, text, font=font, fill=255, anchor="mm", align="center"
-    )
-    image = Image.new("RGB", (WIDTH, HEIGHT), GROUND)
-    image.paste(CREAM, mask=worn(mask, len(text)))
     return image
 
 

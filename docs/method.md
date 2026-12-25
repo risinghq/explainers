@@ -63,7 +63,9 @@ When sources disagree, say so on screen.
   graphics look clean and belong to no place.
 - On a map, draw the way something travelled. A solid line is a route a source names. A dashed line
   is only a possible one, and the narrator says so.
-- The television plays film. A date, a number or a warning goes on the object it is about.
+- The television plays film, with no words of ours but the credit. A title, a date, a number or a
+  warning goes on the object it is about.
+- A line that says something changed shows the thing that proves it. If nothing can, cut the line.
 - A label lands while the line says it, and the pencil is out of the way before that.
 - Give each part of the script a tone. A voice that never changes loses the viewer.
 - Only one person speaks at a time. Film murmurs under the narrator, or the narrator stops and the
@@ -77,7 +79,9 @@ When sources disagree, say so on screen.
 - Show evidence whole first. Go in close, or mark it, the second time.
 - An object enters, settles, holds still long enough to be read, and leaves the way it came. Nothing
   appears or vanishes in one frame.
-- An object or label that stays between two shots stays in the same place.
+- An object or label that stays between two shots stays in the same place, and does not enter again.
+- Labels of one kind have one size. A report of many pages is a stack, and no paper passes through
+  a pin.
 - Let a recording of the time speak where it proves the line before it, or shows how wrong people
   were. Give it a few seconds, its credit, and a subtitle when it is not in Spanish.
 - A report with all rights reserved is a `quotation`: it speaks alone, for 8 seconds at most, with

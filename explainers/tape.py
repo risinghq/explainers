@@ -35,7 +35,6 @@ UNDER = 24.0  # how far below the narrator a film murmurs, in loudness units
 FADE = 0.25  # seconds
 MURMUR = "highpass=f=180,lowpass=f=1100"
 CLIP = "highpass=f=120,lowpass=f=7000"
-STATIC = 4  # frames of static when the television goes from film to a card
 
 
 def build(episode: Episode, takes: list[Take | None]) -> None:
@@ -57,6 +56,7 @@ def build(episode: Episode, takes: list[Take | None]) -> None:
         "map": lambda: sheets.printed_map(sheets.PERU),
         "continent": lambda: sheets.printed_map(sheets.AMERICAS),
         "chart": sheets.fever_chart,
+        "weeks": sheets.week_form,
     }
     for name in printed.keys() & {s["set"] for s in shots}:
         printed[str(name)]().save(episode.out / f"{name}.png")
@@ -67,11 +67,11 @@ def build(episode: Episode, takes: list[Take | None]) -> None:
         listed = [(beat, shot) for beat in episode.beats for shot in beat.shots]
         for (beat, shot), plan in zip(listed, shots, strict=True):
             if shot.set == "tv":
-                white = episode.media[shot.media].white if shot.media else 1.0
+                white = episode.media[shot.media].white
                 # A film that speaks has its credit above and its words below.
                 letters = drawn.title(shot.text, beat.subtitle, top=beat.plays > 0)
                 develop(shot, plan, films, white, letters, tape, Path(work))
-        mix(episode, voices, counts, films, shots, Path(work))
+        mix(episode, voices, counts, films, Path(work))
 
 
 def develop(
@@ -83,16 +83,12 @@ def develop(
     tape: Path,
     work: Path,
 ) -> None:
-    first, count, switch = int(str(plan["first"])), int(str(plan["frames"])), plan["switch"]
-    if shot.media:
-        pictures = footage(films[shot.media], shot.at, white, letters, count, work / str(first))
-    else:
-        pictures = iter([drawn.card(shot.text)] * count)
+    first, count = int(str(plan["first"])), int(str(plan["frames"]))
+    pictures = footage(films[shot.media], shot.at, white, letters, count, work / str(first))
 
     def keep(item: tuple[int, Image.Image]) -> None:
         n, picture = item
-        static = max(1 - n / STATIC, 0.0) if switch else 0.0
-        seen = received(np.asarray(picture), first + n, static=static)
+        seen = received(np.asarray(picture), first + n)
         Image.fromarray(seen).save(tape / f"{first + n:05}.jpg", quality=95)
 
     with ThreadPoolExecutor(4) as pool:
@@ -123,7 +119,6 @@ def mix(
     voices: list[Path | None],
     counts: list[list[int]],
     films: dict[str, Path],
-    shots: list[dict[str, object]],
     work: Path,
 ) -> None:
     """What is said, over the hum of the room and the music.
@@ -137,7 +132,7 @@ def mix(
     voice = np.concatenate([samples("-i", v) for v in voices if v])
     raise_voice = SPEECH - measured(voice, work)
 
-    plans, start = iter(shots), 0
+    start = 0
     for beat, path, frames in zip(episode.beats, voices, counts, strict=True):
         if path:
             lay(said, samples("-i", path) * gain(raise_voice), start)
@@ -151,9 +146,6 @@ def mix(
                 # Each excerpt fades over its neighbours, so no sound stops at a cut.
                 clip = excerpt(films[shot.media], shot.at, count / FPS, MURMUR, spill=FADE)
                 lay(room, clip * gain(SPEECH - UNDER - levels[shot.media]), start - FADE * FPS)
-            if next(plans)["switch"]:
-                snow = np.random.default_rng(start).normal(0, 0.03, (RATE * STATIC // FPS, 2))
-                lay(room, faded(snow.astype("f4"), 0.02), start)
             start += count
 
     tune = np.zeros_like(said)
