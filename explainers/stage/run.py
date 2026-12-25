@@ -16,9 +16,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import atlas  # noqa: E402
 import candles  # noqa: E402
+import cards  # noqa: E402
 import chart  # noqa: E402
 import hold  # noqa: E402
 import jar  # noqa: E402
+import street  # noqa: E402
 import tally  # noqa: E402
 import television  # noqa: E402
 import weeks  # noqa: E402
@@ -37,6 +39,8 @@ SETS = {
     "boats": tally,
     "houses": tally,
     "weeks": weeks,
+    "street": street,
+    "cards": cards,
 }
 
 
