@@ -36,7 +36,8 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
     for b, beat in enumerate(episode.beats):
         for s, shot in enumerate(beat.shots):
             lies = subject(beat, shot)
-            stays = before is not None and before.set == shot.set and lay == lies
+            enters = before is not None and (before.camera, shot.camera) == ("door", "room")
+            stays = before is not None and before.set == shot.set and (lay == lies or enters)
             held = stays and before is not None and view(before) == view(shot)
             still = still + frames if held else 0
             moves = stays and not held

@@ -78,8 +78,12 @@ When sources disagree, say so on screen.
 - One accent colour, kept for one meaning through the whole film. Here red is the mosquito: its pins
   are red, and labels and pencils are not. A card carries one number or a few words.
 - Each set means one thing. The map says where, the desk holds what was written, the cards say who and
-  when, and the television shows what was filmed. The paper street acts out what a source describes
+  when, and the television shows what was filmed. The street at night stages what a source describes
   and is no plan of a real town. Keep to it, so a viewer knows what kind of thing they see.
+- In a staged scene only the camera travels. A person is a silhouette in one pose, traced from a real
+  one, that fades in where the source puts them and fades out. A red trail shows how something came.
+- Keep a staged scene bare and dark, with no texture and no sky. Light shows where to look: the
+  person, a window, or the red of what was found.
 - Give a person their photograph when there is one. Without one, show a card with a blank head and
   their name. Never draw or generate a likeness.
 - When someone's own words matter, another voice reads them while they light up on the screen. Only

@@ -1207,7 +1207,7 @@ hold = 0.3
 shots = [
   { set = "map", camera = "place", place = [-79.03, -8.11], off = ["PAITA, 1919", "EL VIRUS", "EL MOSQUITO"], text = "LA LIBERTAD, 1938" },
   { media = "aedes", at = 24.3, camera = "screen", cue = "y consistía" },
-  { set = "street", camera = "door", cue = "Un inspector", acts = ["visit"], part = [0.28, 0.53], push = 0.1 },
+  { set = "street", camera = "door", cue = "Un inspector", acts = ["visit"], part = [0.375, 0.5], push = 0.2 },
   { set = "street", camera = "room", cue = "y revisaba", push = 0.1 },
   { media = "inspector", at = 329, camera = "screen", cue = "floreros", text = "EE. UU., 1945" },
   { media = "inspector", at = 398, camera = "screen", cue = "barriles" },
@@ -1237,7 +1237,7 @@ tone = "intrigued"
 say = "En octubre de 1940, después de dos años de trabajo, los inspectores ya no encontraron ninguna larva en Trujillo."
 claims = ["zero"]
 hold = 2.2
-shots = [{ set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], push = 0.06 }]
+shots = [{ set = "street", camera = "street", acts = ["visit"], part = [0.5, 1.0], push = 0.25, text = "TRUJILLO, OCTUBRE DE 1940" }]
 
 [[beats]]
 say = "Pero siguieron buscando. Y en diciembre volvieron a aparecer."
@@ -1252,8 +1252,8 @@ shots = [
 [[beats]]
 say = "Lazarte anotó dónde:"
 claims = ["station"]
-hold = 0.3
-shots = [{ set = "street", camera = "station" }]
+hold = 1.4
+shots = [{ set = "street", camera = "station", text = "ESTACIÓN DEL FERROCARRIL", push = 0.1 }]
 
 [[beats]]
 by = "lazarte"
@@ -1266,7 +1266,7 @@ shots = [{ set = "cards", camera = "person" }]
 say = "Lo más probable, concluyó, era que el mosquito hubiera llegado en algún vehículo desde Laredo, un pueblo vecino."
 claims = ["laredo"]
 hold = 0.8
-shots = [{ set = "street", camera = "arrival", acts = ["bus"], push = 0.08 }]
+shots = [{ set = "street", camera = "arrival", acts = ["bus"], push = 0.2, text = "DESDE LAREDO" }]
 
 [[beats]]
 tone = "warm"

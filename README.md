@@ -7,7 +7,8 @@ An episode is one file, [`episode.toml`](episodes/dengue/episode.toml): the ques
 claims, the licensed footage, the music and the beats. Every shot is filmed in Blender on one of the
 [sets](explainers/stage). Archive film plays on an old television, so film of any age and quality
 belongs. The rest is shown as an object: a map with pins, letters on a desk, a card with the face of a
-person, a jar of larvae, a candle for each death.
+person, a jar of larvae, a candle for each death. What a source describes and nobody filmed is staged
+on a dark street with still figures.
 
 ## Stages
 

@@ -2,11 +2,11 @@
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 ASSETS = Path(__file__).parents[2] / "assets"
 FPS = 24
@@ -21,6 +21,7 @@ class Camera:
     look: Place
     lens: float
     stop: float = 4.0
+    roll: float = 0.0  # degrees that it leans to one side
 
 
 @dataclass
@@ -247,7 +248,7 @@ def leave(things: list[bpy.types.Object], late: float) -> None:
 def creep(camera: Camera, push: float) -> Camera:
     """The camera moved that share of the way to its subject."""
     eye = Vector(camera.eye).lerp(Vector(camera.look), push)
-    return Camera(tuple(eye), camera.look, camera.lens, camera.stop)
+    return replace(camera, eye=tuple(eye))
 
 
 def travel(start: Camera, end: Camera, share: float, rise: float) -> Camera:
@@ -257,14 +258,18 @@ def travel(start: Camera, end: Camera, share: float, rise: float) -> Camera:
     far = (Vector(end.look) - Vector(start.look)).length
     eye.z += rise * far * math.sin(math.pi * s) ** 2
     look = Vector(start.look).lerp(Vector(end.look), s)
-    lens = start.lens + (end.lens - start.lens) * s
-    return Camera(tuple(eye), tuple(look), lens, start.stop + (end.stop - start.stop) * s)
+    lens, stop, roll = (
+        a + (b - a) * s
+        for a, b in ((start.lens, end.lens), (start.stop, end.stop), (start.roll, end.roll))
+    )
+    return Camera(tuple(eye), tuple(look), lens, stop, roll)
 
 
 def aim(view: bpy.types.Object, camera: Camera) -> None:
     look, eye = Vector(camera.look), Vector(camera.eye)
     view.location = eye
-    view.rotation_euler = (look - eye).to_track_quat("-Z", "Y").to_euler()
+    lean = Quaternion((0, 0, 1), math.radians(camera.roll))
+    view.rotation_euler = ((look - eye).to_track_quat("-Z", "Y") @ lean).to_euler()
     view.data.lens = camera.lens
     view.data.clip_start = 0.005
     view.data.dof.use_dof = True
