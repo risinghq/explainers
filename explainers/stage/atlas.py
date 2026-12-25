@@ -43,11 +43,11 @@ VIEWS = {
     "table": ((0.50, 0.46), (0.04, -0.50, 0.88), 45, (0.27, 0.80), 0.017),
     "north": ((0.27, 0.15), (0.03, -0.24, 0.26), 45, (0.27, 0.152), 0.011),
     "spread": ((0.35, 0.48), (0.03, -0.35, 0.385), 45, (0.10, 0.60), 0.0105),
-    "border": ((0.215, 0.215), (0.03, -0.20, 0.17), 48, (0.20, 0.27), 0.0085),
+    "border": ((0.225, 0.31), (0.03, -0.20, 0.17), 48, (0.20, 0.27), 0.0085),
     "caribbean": ((0.565, 0.305), (0.03, -0.18, 0.15), 48, (0.56, 0.36), 0.0085),
     "middle": ((0.37, 0.33), (0.03, -0.18, 0.15), 48, (0.31, 0.385), 0.0085),
     "river": ((0.66, 0.34), (0.03, -0.27, 0.27), 45, (0.80, 0.352), 0.0105),
-    "selva": ((0.565, 0.475), (0.02, -0.20, 0.14), 48, (0.56, 0.535), 0.0085),
+    "selva": ((0.565, 0.475), (0.02, -0.20, 0.14), 48, (0.51, 0.42), 0.0085),
     "basin": ((0.665, 0.475), (0.02, -0.24, 0.18), 46, (0.66, 0.545), 0.0085),
     "amazon": ((0.80, 0.475), (0.03, -0.20, 0.14), 48, (0.79, 0.525), 0.0085),
 }
@@ -98,11 +98,21 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
     boats = {route: add(scene, "boat", boat(BOAT)) for route in sorted(sailed)}
 
     def beside(spot: tuple[float, float]) -> Vector:
-        """Where a place's label lies: under its pin, or to the left if another pin is there."""
+        """Where a place's label lies: under its pin, or to the right if another pin is there."""
         under = on(spot) + Vector((0.006, -0.031, 0))
         if any((on(key[:2]) - under).length < 0.02 for key in stuck):
-            return on(spot) + Vector((-0.026, 0, 0))
+            return on(spot) + Vector((0.045, 0.010, 0))
         return under
+
+    def covers(tag: bpy.types.Object, place: Vector, shot: dict) -> bool:
+        """Whether the label would lie on another one that is already on the map."""
+        long, high = tag.data.vertices[-1].co.xy
+        for other in (tags[t["text"]] for t in shot["labels"] if t["text"] in tags):
+            wide, deep = other.data.vertices[-1].co.xy
+            gap = place - other.location
+            if other is not tag and abs(gap.x) < long + wide and abs(gap.y) < high + deep:
+                return True
+        return False
 
     tags = {}
     for shot in shots:
@@ -114,10 +124,20 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             place = beside(shot["spot"]) if shot["spot"] else on(foot)
             row = next(tag["row"] for tag in shot["labels"] if tag["text"] == shot["text"])
             place.y -= 1.7 * height * row
+            while covers(tag, place, shot):
+                place.y -= 0.4 * height
             # Stiff tape rests on the highest fold under it.
             under = [relief(place.x + v.co.x, place.y + v.co.y, tall) for v in tag.data.vertices]
             tag.location = (place.x, place.y, TABLE + 0.0014 + max(under))
             tag.rotation_euler.z = math.radians(3 if shot["spot"] else -2)
+
+    # Where labels lie one under another, the camera looks lower from the start.
+    rows = {}
+    for shot in shots:
+        for tag in shot["labels"] if shot["spot"] else ():
+            if tag["text"] == shot["text"]:
+                spot = tuple(shot["spot"])
+                rows[spot] = max(rows.get(spot, 0), tag["row"])
 
     def follow(shot: dict) -> Camera | None:
         if shot["paper"]:
@@ -125,7 +145,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             return known.camera([ruled[shot["paper"], mark] for mark in shot["marks"]])
         if shot["camera"] != "place":
             return None
-        foot = on(shot["spot"])
+        foot = on(shot["spot"]) - Vector((0, 0.009 * rows.get(tuple(shot["spot"]), 0), 0))
         eye, look = Vector((0.03, -0.165, 0.10)), Vector((0.004, -0.008, 0.008))
         return Camera(foot + eye, foot + look, 58, 11)
 

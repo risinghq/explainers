@@ -66,14 +66,14 @@ class Shot:
     The television plays footage from a second of its source, or else a card with the text. The
     other sets show the text as a label. `place` is a longitude and latitude for the map's pin,
     or a day and a temperature for a label on the fever chart. `count` is how many candles burn. On
-    the continent, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin
-    lands. `routes` names lines in `sheets.ROUTES` that a pencil draws, dashed when the shot says
-    `maybe`. With `boat`, a paper boat sails the shot's one route and draws it instead. `paper`
-    looks at a paper, and `marks` highlights words on it. On boats and houses, `count` is how many
-    stand there and `marked` how many get a pin. `level` is where something starts and ends: the
-    water in the jar, as a share of full, or the line on the fever chart, as a share of the days.
-    `push` is the share of the way to its subject that the camera travels, over the slow drift that
-    it always has.
+    a map, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin lands:
+    red is for the mosquito, and a `place` on the map of Peru gets a red one by itself. `routes`
+    names lines in `sheets.ROUTES` that a pencil draws, dashed when the shot says `maybe`. With
+    `boat`, a paper boat sails the shot's one route and draws it instead. `paper` looks at a paper,
+    and `marks` highlights words on it. On boats and houses, `count` is how many stand there and
+    `marked` how many get a pin. `level` is where something starts and ends: the water in the jar,
+    as a share of full, or the line on the fever chart, as a share of the days. `push` is the share
+    of the way to its subject that the camera travels, over the slow drift that it always has.
     """
 
     set: str = "tv"

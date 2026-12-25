@@ -66,7 +66,10 @@ PERU = Map(
         ("Tingo María", (-75.99, -9.30), "right"),
         ("Chanchamayo", (-75.32, -11.05), "right"),
         ("Pucallpa", (-74.55, -8.38), "left"),
-        ("Yurimaguas", (-76.11, -5.90), "left"),
+        ("Yurimaguas", (-76.11, -5.90), "right"),
+        ("Moyobamba", (-76.97, -6.03), "left"),
+        ("Trujillo", (-79.03, -8.11), "right"),
+        ("Paita", (-81.11, -5.09), "left"),
     ),
 )
 AMERICAS = Map(
@@ -102,6 +105,11 @@ PLACES = {
     "Iquitos": (-73.25, -3.75),
     "Pucallpa": (-74.55, -8.38),
     "Yurimaguas": (-76.11, -5.90),
+    "Moyobamba": (-76.97, -6.03),
+    "Lima": (-77.03, -12.05),
+    "Trujillo": (-79.03, -8.11),
+    "La Habana": (-82.37, 23.13),
+    "Puerto Rico": (-66.4, 18.2),
     "Belice": (-88.7, 17.3),
     "Bolivia": (-64.8, -14.6),
     "Brasil": (-48.5, -1.45),  # Belém, where the mosquito was found again
@@ -152,6 +160,12 @@ ROUTES = {
     "ucayali": [
         *course("Ucayali", PUCALLPA, (-73.49, -4.44)),
         *course("Amazonas", (-73.49, -4.44), IQUITOS),
+    ],
+    "carretera": [
+        [-75.99, -9.30], [-76.2, -10.0], [-76.25, -10.7], [-76.4, -11.5], list(PLACES["Lima"]),
+    ],
+    "avion": [
+        list(IQUITOS), [-74.5, -5.6], [-75.6, -7.7], [-76.5, -9.9], list(PLACES["Lima"]),
     ],
     "frontera": [
         [-117.1, 32.5], [-114.8, 32.5], [-111.1, 31.3], [-108.2, 31.3], [-108.2, 31.8],

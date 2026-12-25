@@ -23,7 +23,7 @@ where it first appears. [method.md](method.md) explains the rules behind the que
 
 - [ ] The question is asked in the first 40 seconds.
 - [ ] Beats join with "so" or "but", not "and then".
-- [ ] The spine evidence is in the opening, the middle and the ending.
+- [ ] The opening is one scene. After it, the story goes back once and runs in order.
 - [ ] Each beat helps answer the question. Someone who does not know the subject can say how.
 - [ ] No sentence carries two numbers or two dates.
 - [ ] Each chapter has a title, and a rest before the next.

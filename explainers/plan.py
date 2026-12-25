@@ -72,7 +72,7 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
     spot = sheet.spot(shot.place) if shot.place else None
     landing = {sheet.spot(sheets.PLACES[p]): False for p in shot.free}
     landing |= {sheet.spot(sheets.PLACES[p]): True for p in shot.back}
-    if spot and shot.set == "map" and spot not in table.pins:
+    if spot and shot.set == "map" and spot not in landing and spot not in table.pins:
         landing[spot] = True
     table.pins |= landing
 

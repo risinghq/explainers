@@ -28,12 +28,15 @@ When sources disagree, say so on screen.
 
 ## 3. Tell it
 
-- Open on the strangest evidence. The first frame has no logo and no greeting.
+- Open on one scene that raises the question, and stay in it: one place, one date. The first frame
+  has no logo and no greeting.
 - Ask the question within 40 seconds. Every section answers one question and opens the next.
 - Join two events with "so" or "but". When only "and then" fits, cut one or find what links them. A
   list of dates is not a story.
-- Choose one piece of evidence as the spine. Show it whole at the start, come back to it when the
-  viewer knows more, and end on it.
+- After the opening, go back once, to where the story begins, and tell it in order. Give the viewer
+  what they need to know before the event that needs it.
+- Follow the subject, not a document. Evidence gets the scene it earns, and an early event can
+  return at the end to explain the answer.
 - Tell what people saw before you judge it. Then give the best explanation, and the best objection
   to that explanation.
 - Follow people. Give each a name, a face, a job and something they said. Include someone who lived
