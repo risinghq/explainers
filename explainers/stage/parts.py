@@ -198,7 +198,8 @@ def label(scene: bpy.types.Scene, text: str, height: float = 0.009) -> bpy.types
         (x, y, thick + height * 0.12 * abs(x / half) ** curl) for x in spine for y in (-tall, tall)
     ]
     faces = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(steps)]
-    strip = add(scene, "tape", solid("tape", points, faces), tape)
+    # Smooth shading would round the thin edges, and a line of glare would cross the letters.
+    strip = add(scene, "tape", solid("tape", points, faces, smooth=False), tape)
     strip.modifiers.new("thick", "SOLIDIFY").thickness = thick
 
     font = bpy.data.fonts.load(str(ASSETS / "Barlow-SemiBold.ttf"), check_existing=True)

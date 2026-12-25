@@ -35,7 +35,8 @@ class Quote:
 def build(scene: bpy.types.Scene, _models: Path, out: Path, shots: list[dict]) -> Set:
     ground = solid("cloth", [(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)], [(0, 1, 2, 3)])
     add(scene, "cloth", ground, card("cloth", (0.020, 0.019, 0.018)))
-    lamp(scene, (-0.45, 0.40, 0.70), (0, 0, 0), (1.0, 0.86, 0.70), power=7.0, size=0.18)
+    # Far enough back that no label tape mirrors it into the camera.
+    lamp(scene, (-0.45, 0.75, 0.70), (0, 0, 0), (1.0, 0.86, 0.70), power=11.0, size=0.18)
 
     people = {s["name"]: portrait(scene, out, s["person"]) for s in shots if s.get("person")}
     quotes = {s["name"]: quote(scene, s["quote"]) for s in shots if s.get("quote")}
@@ -60,7 +61,7 @@ def build(scene: bpy.types.Scene, _models: Path, out: Path, shots: list[dict]) -
         {
             "person": Camera((-0.006, -0.16, 0.64), (0.0, -0.004, 0.0), 50, 8),
             "face": Camera((FACE[0], -0.12, 0.40), (FACE[0], -0.006, 0.0), 50, 8),
-            "years": Camera((0.0, -0.26, 0.80), (0.0, -0.004, 0.0), 44, 8),
+            "years": Camera((0.0, -0.24, 0.74), (0.0, -0.012, 0.0), 39, 8),
         },
         pose,
     )
@@ -155,24 +156,24 @@ def read(one: Quote, share: float | None) -> None:
 
 
 def years(scene: bpy.types.Scene) -> tuple[Strip, list[bpy.types.Object]]:
-    """A square of card for each year in which somebody looked, and an empty place for the rest."""
-    paper, trace = card("year", (0.80, 0.68, 0.44)), card("trace", (0.075, 0.070, 0.063))
-    apart, side = 0.0148, 0.0122
+    """A strip of card for each year in which somebody looked, and an empty place for the rest."""
+    paper, trace = card("year", (0.80, 0.68, 0.44)), card("trace", (0.16, 0.15, 0.13))
+    apart, side, tall = 0.0148, 0.0122, 0.070
     strip, tags = {}, []
 
     for k, year in enumerate(YEARS):
         x = (k - (len(YEARS) - 1) / 2) * apart
-        edge, inside = side / 2, side / 2 - 0.0006
-        rim = [box(-edge, -edge, edge, edge), box(-inside, -inside, inside, inside)]
+        edge, end, line = side / 2, tall / 2, 0.0006
+        rim = [box(-edge, -end, edge, end), box(line - edge, line - end, edge - line, end - line)]
         mark = cut(scene, "place", rim, trace, 0.0003)
-        square = cut(scene, "year", [box(-edge, -edge, edge, edge)], paper, 0.0012)
+        square = cut(scene, "year", [box(-edge, -end, edge, end)], paper, 0.0012)
         mark.location, square.location = (x, 0, 0.0003), (x, 0, 0.0008)
-        square.rotation_euler.z = 0.05 * (k % 3 - 1)
+        square.rotation_euler.z = 0.012 * (k % 3 - 1)
         if year in UNWATCHED:
             square.scale = (0, 0, 0)
         strip[year] = (square, mark)
         if year in NAMED:
-            tag = label(scene, str(year), 0.013)
-            tag.location, tag.parent = (0, -0.022, 0), mark
+            tag = label(scene, str(year), 0.018)
+            tag.location, tag.parent = (0, -0.053, 0), mark
             tags.extend([tag, *tag.children])
     return strip, tags

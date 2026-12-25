@@ -16,11 +16,13 @@ HOUSES = 8
 WIDE = 0.105  # metres of front for each house
 TALL = 0.055  # a person
 FRONT = -0.030  # where people walk, in front of the houses
+INDOORS = 0.72  # the share of a visit at which the inspector enters and the light comes on
 FOUND = (5, 6, 7)  # the houses beside the station
 ROOM: Place = (0.0, 3.0, 0.0)  # the room stands far behind the street, out of its sight
 
 LAMPLIGHT: Place = (1.0, 0.62, 0.26)
 RED: Place = (1.0, 0.03, 0.02)
+SKY: Place = (0.10, 0.20, 0.42)
 WALLS: tuple[Place, ...] = (
     (0.34, 0.25, 0.17), (0.22, 0.27, 0.28), (0.40, 0.31, 0.18), (0.30, 0.19, 0.15),
 )  # fmt: skip
@@ -33,16 +35,24 @@ class House:
     red: bpy.types.Object
 
 
+@dataclass(frozen=True)
+class Room:
+    looker: Person
+    light: bpy.types.Object  # in the hand of the looker
+    larvae: list[bpy.types.Object]  # all that shows only when larvae are found
+
+
 def build(scene: bpy.types.Scene, _models: Path, _out: Path, shots: list[dict]) -> Set:
     ground(scene, (0, 1.4, 0), (0.055, 0.050, 0.046))
     lamp(scene, (-0.7, -0.7, 0.9), (0, 0, 0.04), (0.60, 0.74, 1.0), power=8.0, size=0.5)
     houses = [house(scene, k) for k in range(HOUSES)]
     behind(scene)
+    night(scene)
     station(scene)
     bus = vehicle(scene)
     walker = person(scene, "blue", TALL, hat=True)
     lantern = carried(scene, walker)
-    larvae = room(scene)
+    inside = room(scene)
 
     tags = {}
     for text in dict.fromkeys(s["text"] for s in shots if s["text"]):
@@ -60,21 +70,24 @@ def build(scene: bpy.types.Scene, _models: Path, _out: Path, shots: list[dict]) 
         for k, one in enumerate(houses):
             red = k in FOUND and FOUND.index(k) < found
             one.red.hide_render = not red
-            one.lit.hide_render = red or k >= seen
+            one.lit.hide_render = red or seen < k + INDOORS
         walk(walker, houses, seen, walking="visit" in acts and acts["visit"])
         lantern.hide_render = walker.body.hide_render
 
-        came = min(max((second - 0.4) / 2.6, 0.0), 1.0) if acts.get("bus") else float("bus" in acts)
-        bus.hide_render = came <= 0
-        stand(bus, (0.95 - 0.74 * (1 - (1 - came) ** 3), FRONT - 0.035, 0.0))
+        came = eased((second - 0.3) / 4.6) if acts.get("bus") else float("bus" in acts)
+        for thing in (bus, *bus.children):
+            thing.hide_render = came <= 0
+        stand(bus, (0.72 - 0.33 * came, FRONT - 0.035, 0.0))
 
-        for thing in larvae:
+        look_in(inside, 9.0 if "larvae" in acts else second)
+        for thing in inside.larvae:
             thing.hide_render = "larvae" not in acts
 
     return Set(
         scene,
         {
-            "street": Camera((0.03, -1.12, 0.11), (0.07, 0.0, 0.088), 38, 8),
+            "street": Camera((-0.20, -0.55, 0.070), (0.16, 0.0, 0.080), 38, 8),
+            "arrival": Camera((0.08, -0.62, 0.075), (0.36, 0.0, 0.078), 40, 5.6),
             "door": Camera((-0.34, -0.25, 0.055), (-0.20, 0.0, 0.042), 42, 4.0),
             "station": Camera((0.28, -0.52, 0.09), (0.33, 0.0, 0.062), 40, 5.6),
             "room": Camera(
@@ -91,6 +104,11 @@ def progress(acts: dict, act: str, share: float) -> float:
     if act not in acts:
         return 0.0
     return min(share * 1.15, 1.0) if acts[act] else 1.0
+
+
+def eased(share: float) -> float:
+    """Quick at first and slow at the end, from 0 to 1."""
+    return 1 - (1 - min(max(share, 0.0), 1.0)) ** 2
 
 
 def ground(scene: bpy.types.Scene, middle: Place, colour: Place) -> None:
@@ -151,6 +169,17 @@ def behind(scene: bpy.types.Scene) -> None:
             x += wide
 
 
+def night(scene: bpy.types.Scene) -> None:
+    """A blue sky with a moon behind the town, and a pavement in front of it."""
+    sky = cut(scene, "sky", [box(-2.6, 0, 2.6, 1.4)], glow("sky", SKY, 0.10))
+    stand(sky, (0, 0.50, 0))
+    moon = cut(scene, "moon", [oval((0, 0), 0.026, 0.026)], glow("moon", (0.90, 0.86, 0.70), 0.7))
+    stand(moon, (0.78, 0.48, 0.31))
+
+    paving = card("paving", (0.16, 0.145, 0.125))
+    cut(scene, "pavement", [box(-1.6, -0.050, 1.6, 0.012)], paving, 0.0006)
+
+
 def station(scene: bpy.types.Scene) -> None:
     """The railway station at the end of the street: three arches, a gable and a clock."""
     wall, left = card("station", (0.46, 0.38, 0.27)), (HOUSES / 2) * WIDE - 0.04
@@ -167,7 +196,7 @@ def station(scene: bpy.types.Scene) -> None:
 
 def vehicle(scene: bpy.types.Scene) -> bpy.types.Object:
     """A bus of the thirties, seen from the side. It drives to the left."""
-    paint = card("bus", (0.42, 0.40, 0.30))
+    paint = card("bus", (0.70, 0.64, 0.46))
     outline = [(0, 0.012), (0.115, 0.012), (0.115, 0.046), (0.110, 0.053), (0.030, 0.053),
                (0.024, 0.036), (0.004, 0.033), (0, 0.027)]  # fmt: skip
     panes = [box(x, 0.034, x + 0.013, 0.047) for x in (0.032, 0.049, 0.066, 0.083, 0.097)]
@@ -176,6 +205,18 @@ def vehicle(scene: bpy.types.Scene) -> bpy.types.Object:
         rings = [oval((x, 0.010), 0.010, 0.010), oval((x, 0.010), 0.004, 0.004)]
         wheel = cut(scene, "wheel", rings, card("tyre", (0.02, 0.02, 0.02)), 0.002)
         wheel.location.z, wheel.parent = 0.0015, bus
+
+    front = cut(scene, "headlight", [oval((0.004, 0.024), 0.0035, 0.0035)],
+                glow("headlight", LAMPLIGHT, 3.0))  # fmt: skip
+    front.location.z, front.parent = 0.0015, bus
+    # One light for the road ahead, and one for the side that the camera sees.
+    for place, strength in (((-0.030, 0.022, 0.004), 0.05), ((0.050, 0.075, 0.070), 0.16)):
+        light = bpy.data.lights.new("bus light", "POINT")
+        light.energy, light.color, light.shadow_soft_size = strength, LAMPLIGHT, 0.010
+        source = add(scene, "bus light", light)
+        source.location, source.parent = place, bus
+
+    bus.scale = (1.3, 1.3, 1.3)  # a head taller than the people beside it
     return bus
 
 
@@ -192,24 +233,37 @@ def carried(scene: bpy.types.Scene, holder: Person) -> bpy.types.Object:
 def walk(walker: Person, houses: list[House], seen: float, *, walking: bool) -> None:
     """From one door to the next. While they are inside a house, nobody is in the street."""
     k, share = min(int(seen), HOUSES - 1), seen % 1.0
-    outside = walking and share < 0.72 and seen < HOUSES
+    outside = walking and share < INDOORS and seen < HOUSES
     for part in walker.parts():
         part.hide_render = not outside
     if not outside:
         return
 
     start = houses[k - 1].door if k else houses[0].door - WIDE
-    x = start + (houses[k].door - start) * share / 0.72
-    stand(walker.body, (x, FRONT * min(1.0, (0.72 - share) * 6 + 0.2), 0))
-    walker.step(share / 0.72 * 5)
+    x = start + (houses[k].door - start) * share / INDOORS
+    stand(walker.body, (x, FRONT * min(1.0, (INDOORS - share) * 6 + 0.2), 0))
+    walker.step(share / INDOORS * 5)
 
 
-def room(scene: bpy.types.Scene) -> list[bpy.types.Object]:
-    """Inside a house: all that could hold water. Returns what shows when larvae are found."""
+def look_in(inside: Room, second: float) -> None:
+    """The inspector steps up to the barrel, and then holds the light over it."""
+    x, y, _ = ROOM
+    near, reach = eased(second / 2.0), eased((second - 1.6) / 1.6)
+    stand(inside.looker.body, (x - 0.095 + 0.045 * near, y - 0.012, 0))
+    inside.looker.step(0.3 + 2 * (1 - near))
+    inside.looker.arm.rotation_euler.z = 0.9 * (reach - 1)
+    inside.light.location = (x - 0.045 + 0.022 * near + 0.035 * reach, y - 0.022,
+                             0.050 + 0.025 * reach)  # fmt: skip
+
+
+def room(scene: bpy.types.Scene) -> Room:
+    """Inside a house: all that could hold water."""
     x, y, _ = ROOM
     paper = card("inside", (0.30, 0.25, 0.19))
     window = box(-0.075, 0.060, -0.035, 0.098)
     stand(cut(scene, "back wall", [box(-0.24, 0, 0.24, 0.17), window], paper), (x, y + 0.09, 0))
+    outdoors = cut(scene, "outdoors", [box(-0.09, 0.05, -0.02, 0.11)], glow("sky", SKY, 0.10))
+    stand(outdoors, (x, y + 0.10, 0))
     lamp(scene, (x - 0.35, y - 0.35, 0.40), (x, y, 0.03), (0.60, 0.74, 1.0), power=1.0, size=0.25)
 
     wood, clay = card("wood", (0.23, 0.13, 0.07)), card("clay", (0.42, 0.19, 0.10))
@@ -237,11 +291,9 @@ def room(scene: bpy.types.Scene) -> list[bpy.types.Object]:
     stand(cut(scene, "tyre", wheel, dark, 0.004), (x + 0.120, y + 0.030, 0))
 
     looker = person(scene, "blue", 0.092, hat=True, bent=True)
-    stand(looker.body, (x - 0.050, y - 0.012, 0))
-    looker.step(0.3)
     hand = bpy.data.lights.new("hand light", "POINT")
     hand.energy, hand.color, hand.shadow_soft_size = 0.16, LAMPLIGHT, 0.004
-    add(scene, "hand light", hand).location = (x + 0.012, y - 0.022, 0.075)
+    held = add(scene, "hand light", hand)
 
     shine = bpy.data.lights.new("red light", "POINT")
     shine.energy, shine.color, shine.shadow_soft_size = 0.05, RED, 0.008
@@ -253,4 +305,4 @@ def room(scene: bpy.types.Scene) -> list[bpy.types.Object]:
         at = (x + chance.uniform(0.020, 0.047), y + 0.0015, chance.uniform(0.020, 0.030))
         wriggle = limb((0, 0), (0.0022, chance.uniform(0.002, 0.005)), 0.0008, 0.0004)
         surfaced.append(stand(cut(scene, "larva", [wriggle], glow("larva", RED, 1.6)), at))
-    return surfaced
+    return Room(looker, held, surfaced)
