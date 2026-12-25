@@ -1,8 +1,10 @@
-"""Who speaks and what they wrote: a portrait card, words that light up as they are read, and years.
+"""What lies on a dark cloth: a portrait card and the words of its person, a strip of years, or the
+title of a chapter on label tape.
 
 Someone without a picture gets a card with a blank head. We never draw a face that nobody knows.
 """
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +19,7 @@ ACROSS = 0.205  # metres that a line of a quote may take
 YEARS = range(1958, 1991)
 UNWATCHED = range(1965, 1972)
 NAMED = (1964, 1972, 1990)
+TITLE = 0.020  # the height of a chapter's tape
 
 UNREAD: Place = (0.085, 0.080, 0.072)
 READ: Place = (0.86, 0.80, 0.68)
@@ -33,38 +36,50 @@ class Quote:
 
 
 def build(scene: bpy.types.Scene, _models: Path, out: Path, shots: list[dict]) -> Set:
+    cloth(scene)
+    people = {s["name"]: portrait(scene, out, s["person"]) for s in shots if s["person"]}
+    quotes = {s["name"]: quote(scene, f"«{s['quote']}»") for s in shots if s["quote"]}
+    strip, tags = years(scene) if any(s["camera"] == "years" for s in shots) else ({}, [])
+    titles = {s["text"]: label(scene, s["text"], TITLE) for s in shots if s["text"]}
+
+    def pose(shot: dict, n: int) -> None:
+        share = n / shot["frames"]
+        for name, things in people.items():
+            for thing in things:
+                thing.hide_render = name != shot["name"]
+        for name, one in quotes.items():
+            read(one, share / shot["said"] if name == shot["name"] else None)
+
+        here = shot["camera"] == "years"
+        for thing in (*tags, *(mark for _, mark in strip.values())):
+            thing.hide_render = not here
+        for year, (square, _) in strip.items():
+            square.hide_render = not (here and share >= turn(year, shot["level"]))
+
+    return Set(
+        scene,
+        {
+            "person": Camera((-0.006, -0.16, 0.64), (-0.006, -0.004, 0.0), 55, 8),
+            "face": Camera((FACE[0], -0.12, 0.40), (FACE[0], -0.006, 0.0), 50, 8),
+            "years": Camera((0.0, -0.24, 0.74), (0.0, -0.012, 0.0), 46, 8),
+            "title": Camera((0.05, -0.30, 0.44), (0.0, 0.0, 0.0), 50, 8),
+        },
+        pose,
+        labels={text: [tag, *tag.children] for text, tag in titles.items()},
+    )
+
+
+def cloth(scene: bpy.types.Scene) -> None:
     ground = solid("cloth", [(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)], [(0, 1, 2, 3)])
     add(scene, "cloth", ground, card("cloth", (0.020, 0.019, 0.018)))
     # Far enough back that no label tape mirrors it into the camera.
     lamp(scene, (-0.45, 0.75, 0.70), (0, 0, 0), (1.0, 0.86, 0.70), power=11.0, size=0.18)
 
-    people = {s["name"]: portrait(scene, out, s["person"]) for s in shots if s.get("person")}
-    quotes = {s["name"]: quote(scene, s["quote"]) for s in shots if s.get("quote")}
-    strip, tags = years(scene) if any(s["camera"] == "years" for s in shots) else ({}, [])
 
-    def pose(shot: dict, n: int) -> None:
-        for name, things in people.items():
-            for thing in things:
-                thing.hide_render = name != shot["name"]
-        for name, one in quotes.items():
-            read(one, n / shot["frames"] if name == shot["name"] else None)
-        for thing in tags:
-            thing.hide_render = shot["camera"] != "years"
-        for year, (square, mark) in strip.items():
-            here = shot["camera"] == "years"
-            mark.hide_render = not here
-            turn = (year - YEARS[0]) / len(YEARS) * 0.7
-            square.hide_render = not (here and n / shot["frames"] > turn)
-
-    return Set(
-        scene,
-        {
-            "person": Camera((-0.006, -0.16, 0.64), (0.0, -0.004, 0.0), 50, 8),
-            "face": Camera((FACE[0], -0.12, 0.40), (FACE[0], -0.006, 0.0), 50, 8),
-            "years": Camera((0.0, -0.24, 0.74), (0.0, -0.012, 0.0), 39, 8),
-        },
-        pose,
-    )
+def turn(year: int, level: list[float] | None) -> float:
+    """The share of the shot at which the card of a year comes. Those before `level` lie there."""
+    first, last = level or (YEARS[0], YEARS[-1])
+    return 0.7 * (year - first) / (last - first + 1) if year <= last else math.inf
 
 
 def portrait(scene: bpy.types.Scene, out: Path, who: dict) -> list[bpy.types.Object]:
@@ -145,9 +160,9 @@ def quote(scene: bpy.types.Scene, text: str) -> Quote:
 
 
 def read(one: Quote, share: float | None) -> None:
-    """The voice starts a little after the shot does, and ends before it."""
+    """Light the words up to `share` of the time that the voice takes, or hide them all."""
     letters = sum(len(word.data.body) for word in one.words)
-    done = 0 if share is None else (share - 0.08) / 0.78 * letters
+    done = 0 if share is None else share * letters
     passed = 0
     for word in one.words:
         word.hide_render = share is None

@@ -32,22 +32,20 @@ class Footage:
 
 @dataclass(frozen=True)
 class Paper:
-    """A letter, a page or a photograph that lies on the table beside a map.
+    """A letter, a page or a photograph that lies on the desk.
 
     `leaf` is the page of the PDF that shows and `pages` how many the original has, for the
-    thickness of its pile. `wide` is its width in metres and `at` where its middle lies, from the
-    middle of the map. `marks` are lines that a marker can draw over its words: left, right and the
-    height of their foot, as shares of the sheet. With a fourth number, the height of their head,
-    the pencil draws a ring around them. `over` is a sheet that lies on the pins of the map.
-    `crop` keeps one part of a picture: its left, top, right and bottom, as shares. An account that
-    exists only as a web page has no `file`: `words` are its paragraphs, which we set in type.
+    thickness of its pile. `wide` is its width in metres. `marks` are lines that a marker can draw
+    over its words: left, right and the height of their foot, as shares of the sheet. With a fourth
+    number, the height of their head, the pencil draws a ring around them. `crop` keeps one part of
+    a picture: its left, top, right and bottom, as shares. An account that exists only as a web page
+    has no `file`: `words` are its paragraphs, which we set in type.
     """
 
     title: str
     page: str
     license: str
     source: str
-    at: tuple[float, float]
     file: str = ""
     crop: tuple[float, ...] = ()
     words: tuple[str, ...] = ()
@@ -56,8 +54,18 @@ class Paper:
     wide: float = 0.216
     turn: float = 0.0  # degrees
     photo: bool = False
-    over: bool = False
     marks: dict[str, tuple[float, ...]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Person:
+    """Someone in the story. `portrait` is the key of a paper with their photograph. Without one the
+    head on their card is blank: we never draw a face that nobody knows. `voice` is the ElevenLabs
+    voice of the reader who speaks their words."""
+
+    name: str
+    portrait: str = ""
+    voice: str = ""
 
 
 @dataclass(frozen=True)
@@ -65,8 +73,9 @@ class Shot:
     """A camera on a set. Both are in `stage/`.
 
     The camera cuts to a set and then moves from one of its shots to the next. What was put on a
-    map or a chart stays there: pins, labels, papers and pencil lines. A shot that says `clear`
-    finds the table empty again, so it must follow a shot on another set.
+    map or a chart stays there: pins, labels and pencil lines. Papers pile up on the desk, and one
+    that is needed again comes back on top. A shot that says `clear` finds the table empty again, so
+    it must follow a shot on another set.
 
     `cue` is the word of the line on which the shot starts. Without one, the beat's shots share its
     time by `weight`.
@@ -80,12 +89,15 @@ class Shot:
     `boat`, a paper boat sails the shot's one route and draws it instead. `paper` looks at a paper,
     and `marks` highlights words on it. On boats and houses, `count` is how many stand there and
     `marked` how many get a pin. `level` is where something starts and ends: the water in the jar,
-    as a share of full, or the line on the fever chart, as a share of the days. `push` is the share
-    of the way to its subject that the camera travels, over the slow drift that it always has.
-    `out` pulls the pins of places out and leaves their holes, `under` names red pins that were
-    there without anyone seeing them, `off` takes papers and labels away, and `lit` leaves only the
-    marked words of a paper in the light. `acts` names what happens on a set in the shot, and what
-    has happened stays so.
+    as a share of full, the line on the fever chart, as a share of the days, or the strip of years,
+    in years. `push` is the share of the way to its subject that the camera travels, over the slow
+    drift that it always has. `out` pulls the pins of places out and leaves their holes, `off` takes
+    papers and labels away, and `lit` leaves only the marked words of a paper in the light. `acts`
+    names what happens on a set in the shot, and what has happened stays so.
+
+    On the cards, `person` is whose portrait lies there. In a beat that they speak, the card is
+    theirs and their words light up as they are read. On the street, `part` is the stretch that the
+    inspector visits in the shot, as shares of its houses.
     """
 
     set: str = "tv"
@@ -108,9 +120,10 @@ class Shot:
     push: float = 0.0
     acts: tuple[str, ...] = ()
     out: tuple[str, ...] = ()
-    under: tuple[str, ...] = ()
     off: tuple[str, ...] = ()
     lit: bool = False
+    person: str = ""
+    part: tuple[float, float] | None = None
     weight: float = 1.0
     clear: bool = False
 
@@ -131,6 +144,8 @@ class Music:
 class Beat:
     """A line of the narrator, or `plays` seconds in which the first shot's film speaks instead.
 
+    `by` is the person whose own words the line is. Another voice reads them, and they must stand
+    like that in a source.
     `tone` tells the voice how to say the line, in English, as an actor would be told. `subtitle`
     is what the film says, in Spanish, when it speaks another language. `rest` is seconds in which
     nobody speaks and the music goes on, for a chapter's title or a pause.
@@ -138,6 +153,7 @@ class Beat:
 
     shots: tuple[Shot, ...]
     say: str = ""
+    by: str = ""
     plays: float = 0.0
     rest: float = 0.0
     subtitle: str = ""
@@ -158,6 +174,7 @@ class Episode:
     media: dict[str, Footage]
     beats: tuple[Beat, ...]
     papers: dict[str, Paper] = field(default_factory=dict)
+    people: dict[str, Person] = field(default_factory=dict)
     music: Music | None = None
 
     @property
@@ -179,5 +196,6 @@ def load(folder: Path) -> Episode:
         media={k: Footage(**v) for k, v in raw["media"].items()},
         beats=beats,
         papers={k: Paper(**v) for k, v in raw.get("papers", {}).items()},
+        people={k: Person(**v) for k, v in raw.get("people", {}).items()},
         music=Music(**raw["music"]) if "music" in raw else None,
     )

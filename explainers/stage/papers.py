@@ -1,4 +1,4 @@
-"""Letters, reports and photographs that slide onto the table beside a map and stay there."""
+"""Letters, reports and photographs that slide onto the desk and pile up there."""
 
 import math
 import random
@@ -13,7 +13,6 @@ LANDS = 0.75  # seconds from the edge of the table to its place
 LEAF = 0.0002  # how much an old typed page adds to a pile, with the air under it
 BUNDLE = 0.0006  # the pages under the first one are drawn three at a time
 ACROSS, UP = 72, 96
-PINS = 0.030  # how high a sheet lies that rests on pins, over the folds of the map
 APART = 0.0042  # from a sheet to the one that was laid on it
 LINE = 0.0052  # metres from the foot of a printed line to just over its head
 SPOTS = 6  # how many lines of a page can stay in the light
@@ -31,36 +30,37 @@ class Paper:
         self.tall = self.wide * picture.size[1] / picture.size[0]
         # A letter came folded in three. A photograph was never folded.
         # A report of many pages lay flat in a folder.
-        self.over, self.marks = plan["over"], plan["marks"]
+        self.marks, self.report = plan["marks"], plan["report"]
         self.seed, self.folds = seed, 0 if plan["photo"] or plan["pages"] > 1 else 2
-        self.at, self.report = plan["at"], plan["report"]
         self.thick = (plan["pages"] - 1) * LEAF
-        self.flat = Matrix.Translation((*plan["at"], table)) @ Matrix.Rotation(
+
+        chance = random.Random(seed)
+        off = chance.uniform(-0.012, 0.012), chance.uniform(-0.010, 0.010)
+        self.flat = Matrix.Translation((*off, table)) @ Matrix.Rotation(
             math.radians(plan["turn"]), 4, "Z"
         )
         self.up, self.loose = 0.0, False
         self.drawn: list[Line] = []
+
         self.thing = add(scene, "paper", self.mesh(), printed(picture))
         self.thing.data.materials[0].node_tree.nodes["Principled BSDF"].inputs[
             "Roughness"
         ].default_value = 0.32 if plan["photo"] else 0.8
         self.lights, self.dimmed = shaded(self.thing.data.materials[0])
         self.pile = self.under(scene, self.thick)
-        # It comes from its own side of the table, so it never crosses the map and its pins.
-        self.side = math.copysign(1.0, plan["at"][0])
+        self.side = 1.0 if seed % 2 else -1.0  # where the hand that brings it comes from
 
     @property
     def rest(self) -> Matrix:
         return Matrix.Translation((0, 0, self.up)) @ self.flat
 
     def settle(self, below: list["Paper"]) -> None:
-        """Lie on the sheets that came before to the same place.
+        """Lie on the sheets that came before.
 
         A page whose report is already there was taken out of that pile, so it brings none.
         """
-        near = [other for other in below if math.dist(other.at, self.at) < 0.10]
-        self.loose = any(other.report == self.report for other in near)
-        self.up = sum(APART + (0.0 if other.loose else other.thick) for other in near)
+        self.loose = any(other.report == self.report for other in below)
+        self.up = sum(APART + (0.0 if other.loose else other.thick) for other in below)
         self.up += 0.0 if self.loose else self.thick
 
     def show(self, seen: bool) -> None:
@@ -84,12 +84,7 @@ class Paper:
             at = y - self.tall * (0.5 - (k + 1) / (self.folds + 1))
             lift += (-1) ** k * 0.0022 * math.exp(-abs(at) / 0.010)
         corner = (x / self.wide + 0.5) * (0.5 - y / self.tall)
-        lift = max(lift, 0.0) + 0.010 * max(corner - 0.72, 0.0) ** 2 / 0.08 + 0.0006
-        if self.over:
-            # Stiff paper stays almost flat on the pins, and only its edges hang a little.
-            far = math.hypot(2 * x / self.wide, 2 * y / self.tall)
-            lift += PINS - 0.006 * far**2
-        return lift
+        return max(lift, 0.0) + 0.010 * max(corner - 0.72, 0.0) ** 2 / 0.08 + 0.0006
 
     def under(self, scene: bpy.types.Scene, thick: float) -> list[bpy.types.Object]:
         """The other pages, in bundles that nobody squared up."""

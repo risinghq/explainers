@@ -14,6 +14,8 @@ title = "Report, 2023"
 url = "https://example.org"
 quote = "222,620 cases and 381 deaths"
 source = "Report, 2023"
+[people.author]
+name = "Author"
 [media.film]
 title = "Film"
 page = "https://example.org"
@@ -62,6 +64,15 @@ def test_a_picture_that_counts_must_show_the_sourced_number(
 ) -> None:
     assert check(tmp_path, monkeypatch, "Una por cada muerte.", count=381) == ""
     assert "states 400" in check(tmp_path, monkeypatch, "Una por cada muerte.", count=400)
+
+
+def test_what_a_person_says_must_be_their_words_in_a_cited_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    author = 'by = "author"\nclaims = ["deaths"]'
+
+    assert check(tmp_path, monkeypatch, "222,620 cases and 381 deaths", author) == ""
+    assert "no cited source has these words" in check(tmp_path, monkeypatch, "381 died", author)
 
 
 def test_a_line_with_no_source_must_be_marked_as_opinion(

@@ -707,7 +707,6 @@ source = "José Casimiro Ulloa, 1890. Biblioteca Nacional de Medicina, EE. UU."
 page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101221066-bk"
 file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-101221066-pgimg-1/full/1800,/0/default.jpg"
 license = "public domain"
-at = [-0.36, 0.05]
 turn = 3
 [papers.ulloa.marks]
 titulo = [0.230, 0.623, 0.297]
@@ -719,7 +718,6 @@ source = "José Casimiro Ulloa, 1890. Biblioteca Nacional de Medicina, EE. UU."
 page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101221066-bk"
 file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-101221066-pgimg-21/full/1800,/0/default.jpg"
 license = "public domain"
-at = [-0.61, 0.02]
 turn = -4
 [papers.conclusion.marks]
 misma = [0.300, 0.768, 0.812]
@@ -730,7 +728,6 @@ source = "Retrato de Carlos Finlay. Wellcome Collection"
 page = "https://commons.wikimedia.org/wiki/File:Carlos_Juan_Finlay._Photomechanical_print._Wellcome_V0026376.jpg"
 file = "https://upload.wikimedia.org/wikipedia/commons/f/f2/Carlos_Juan_Finlay._Photomechanical_print._Wellcome_V0026376.jpg"
 license = "CC BY"
-at = [0.36, 0.10]
 wide = 0.16
 turn = 4
 photo = true
@@ -742,7 +739,6 @@ page = "https://resource.nlm.nih.gov/2935038RX525"
 file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-78/full/1800,/0/default.jpg"
 license = "quotation"
 pages = 24
-at = [-0.36, 0.05]
 turn = -3
 
 [papers.trujillo]
@@ -752,7 +748,6 @@ page = "https://resource.nlm.nih.gov/2935038RX525"
 file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-82/full/1800,/0/default.jpg"
 license = "quotation"
 pages = 24
-at = [-0.36, 0.05]
 turn = 3
 [papers.trujillo.marks]
 peces = [0.725, 0.871, 0.923]
@@ -766,7 +761,6 @@ page = "https://resource.nlm.nih.gov/2935038RX525"
 file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-80/full/1800,/0/default.jpg"
 license = "quotation"
 pages = 24
-at = [-0.36, 0.05]
 turn = -3
 [papers.advertencia.marks]
 creemos = [0.845, 0.985, 0.784]
@@ -778,7 +772,7 @@ source = "Pasaporte de Fred Soper, 1920. Biblioteca Nacional de Medicina, EE. UU
 page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X86-img"
 file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-101584650X86-img/pct:65.9,69.8,31.6,20.2/1200,/0/default.jpg"
 license = "public domain"
-at = [0.36, -0.13]
+crop = [0.1375, 0.197, 0.521, 0.751]
 wide = 0.16
 turn = 4
 photo = true
@@ -789,7 +783,6 @@ source = "Carta de Fred Soper, 1967. Biblioteca Nacional de Medicina, EE. UU."
 page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X137-doc"
 file = "https://collections.nlm.nih.gov/pdf/nlm:nlmuid-101584650X137-doc"
 license = "quotation"
-at = [0.60, 0.03]
 turn = -4
 [papers.carta.marks]
 boca = [0.145, 0.854, 0.3380]
@@ -801,7 +794,6 @@ source = "Boletín de la OPS, 1992"
 page = "https://iris.paho.org/handle/10665.2/27035"
 file = "https://iris.paho.org/server/api/core/bitstreams/2cae4d87-1db0-4970-8b4a-3ab284c4e6cf/content"
 license = "quotation"
-at = [-0.36, 0.05]
 turn = 3
 
 [papers.boletin.marks]
@@ -813,7 +805,6 @@ title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín,
 source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
 page = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
 license = "quotation"
-at = [0.37, 0.05]
 turn = 3
 words = [
     "[…] mientras cenábamos escuchamos y vimos por Canal 7 […] que “una extraña enfermedad había aparecido en la ciudad de Iquitos en los últimos días, los pacientes tienen fiebres, dolores de los músculos y de las articulaciones […]”",
@@ -834,7 +825,6 @@ source = "Revista Peruana de Medicina Experimental y Salud Pública, 2005"
 page = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000300001"
 file = "https://www.scielo.org.pe/pdf/rins/v22n3/a01v22n3.pdf"
 license = "quotation"
-at = [0.37, 0.05]
 turn = -2
 [papers.editorial.marks]
 decayendo = [0.427, 0.658, 0.650]
@@ -846,7 +836,6 @@ page = "https://doi.org/10.1371/journal.pntd.0003648"
 file = "https://journals.plos.org/plosntds/article/figure/image?size=large&id=10.1371/journal.pntd.0003648.g001"
 license = "CC0"
 crop = [0.0, 0.0, 0.478, 0.349]
-at = [0.36, 0.09]
 wide = 0.24
 turn = -4
 photo = true
@@ -857,7 +846,6 @@ source = "Guagliardo y otros, 2015. PLOS Neglected Tropical Diseases"
 page = "https://doi.org/10.1371/journal.pntd.0003648"
 file = "https://journals.plos.org/plosntds/article/figure/image?size=large&id=10.1371/journal.pntd.0003648.g005"
 license = "CC0"
-at = [0.38, -0.11]
 wide = 0.30
 turn = 2
 photo = true
@@ -871,7 +859,6 @@ page = "https://resource.nlm.nih.gov/2935038RX525"
 file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-84/full/1800,/0/default.jpg"
 license = "quotation"
 pages = 24
-at = [-0.36, 0.05]
 turn = -2
 [papers.agua.marks]
 piura = [0.461, 0.561, 0.131]
@@ -886,7 +873,6 @@ page = "https://resource.nlm.nih.gov/2935038RX525"
 file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-85/full/1800,/0/default.jpg"
 license = "quotation"
 pages = 24
-at = [-0.36, 0.05]
 turn = 2
 [papers.barcos.marks]
 fondo = [0.197, 0.762, 0.260]
@@ -902,7 +888,6 @@ page = "https://iris.paho.org/handle/10665.2/57495"
 file = "https://iris.paho.org/server/api/core/bitstreams/05c8007e-a93d-4a5a-981b-0f0284a8880f/content"
 license = "quotation"
 leaf = 27
-at = [0.37, 0.05]
 turn = 2
 [papers.libre.marks]
 peru = [0.741, 0.787, 0.392]
@@ -915,7 +900,6 @@ page = "https://iris.paho.org/handle/10665.2/5713"
 file = "https://iris.paho.org/server/api/core/bitstreams/4e83d3c2-8ac4-4b5b-8555-9e146a45d0a6/content"
 license = "quotation"
 leaf = 70
-at = [0.37, 0.05]
 turn = -1
 [papers.cuadro1967.marks]
 argentina = [0.125, 0.938, 0.258]
@@ -933,7 +917,6 @@ page = "https://iris.paho.org/handle/10665.2/47694"
 file = "https://iris.paho.org/server/api/core/bitstreams/4e154ddd-0962-4372-a27c-1253c62cc5a3/content"
 license = "quotation"
 leaf = 36
-at = [0.37, 0.05]
 turn = 2
 [papers.cuadro1971.marks]
 peru = [0.080, 0.832, 0.467]
@@ -946,7 +929,6 @@ page = "https://iris.paho.org/handle/10665.2/47691"
 file = "https://iris.paho.org/server/api/core/bitstreams/98e77bb1-a792-4625-a003-7b625668f1b2/content"
 license = "quotation"
 leaf = 38
-at = [0.37, 0.05]
 turn = -2
 [papers.cuadro1972.marks]
 peru = [0.145, 0.804, 0.393]
@@ -958,22 +940,9 @@ page = "https://iris.paho.org/handle/10665.2/47688"
 file = "https://iris.paho.org/server/api/core/bitstreams/b23670bb-8ce7-4f58-855a-396aa4ff08bd/content"
 license = "quotation"
 leaf = 38
-at = [0.37, 0.05]
 turn = 1
 [papers.cuadro1973.marks]
 peru = [0.075, 0.810, 0.654]
-
-[papers.cuadro1977]
-title = "Report of the Director, annual 1977, table 26"
-source = "Oficina Sanitaria Panamericana, 1977"
-page = "https://iris.paho.org/handle/10665.2/37428"
-file = "https://iris.paho.org/server/api/core/bitstreams/2b4ec83a-3178-461c-b889-e22493317514/content"
-license = "quotation"
-leaf = 71
-at = [0.37, 0.05]
-turn = 2
-[papers.cuadro1977.marks]
-peru = [0.140, 0.802, 0.496]
 
 [papers.libres1982]
 title = "Study of the Aedes aegypti problem, CSP21/22, 1982"
@@ -982,9 +951,7 @@ page = "https://iris.paho.org/handle/10665.2/30217"
 file = "https://iris.paho.org/server/api/core/bitstreams/6de41e7a-6ea7-4559-a69e-d67e0eda3209/content"
 license = "quotation"
 leaf = 12
-at = [0.01, 0.07]
 turn = -2
-over = true
 [papers.libres1982.marks]
 quedan = [0.275, 0.868, 0.853]
 libres = [0.122, 0.362, 0.868]
@@ -996,11 +963,30 @@ page = "https://iris.paho.org/handle/10665.2/27035"
 file = "https://iris.paho.org/server/api/core/bitstreams/2cae4d87-1db0-4970-8b4a-3ab284c4e6cf/content"
 license = "quotation"
 leaf = 5
-at = [-0.36, 0.05]
 turn = -3
 [papers.huelga.marks]
 capped = [0.487, 0.927, 0.528]
 medical = [0.487, 0.690, 0.546]
+
+[people.colan]
+name = "ERNESTO COLÁN"
+
+[people.ulloa]
+name = "JOSÉ CASIMIRO ULLOA"
+
+[people.finlay]
+name = "CARLOS FINLAY"
+portrait = "finlay"
+
+[people.lazarte]
+name = "CARLOS LAZARTE"
+
+[people.soper]
+name = "FRED SOPER"
+portrait = "soper"
+
+[people.suarez]
+name = "LUIS SUÁREZ"
 
 [music]
 title = "Twin Lynches, by Density & Time"
@@ -1027,7 +1013,7 @@ claims = ["colan"]
 hold = 0.5
 shots = [
   { set = "map", camera = "place", place = [-73.25, -3.75], push = 0.08 },
-  { set = "weeks", camera = "form", cue = "El médico", level = [0, 0] },
+  { set = "cards", camera = "face", cue = "El médico", person = "colan", push = 0.1 },
 ]
 
 [[beats]]
@@ -1064,7 +1050,7 @@ shots = [
 say = "Era la primera vez que se confirmaba en un laboratorio que el dengue se estaba transmitiendo dentro del Perú."
 claims = ["confirmed"]
 hold = 0.9
-shots = [{ set = "map", paper = "boletin", marks = ["primer", "amazonia"], push = 0.05 }]
+shots = [{ set = "desk", paper = "boletin", marks = ["primer", "amazonia"], push = 0.05 }]
 
 [[beats]]
 say = "Pero el dengue no pasa directamente de una persona a otra. Necesita un mosquito, y ese mosquito ya no debía estar ahí. En 1958, el Perú había sido declarado libre de él."
@@ -1073,7 +1059,7 @@ hold = 0.8
 shots = [
   { media = "aedes", at = 41, camera = "screen" },
   { media = "aedes", at = 163.2, camera = "screen", cue = "Necesita" },
-  { set = "map", paper = "libre", cue = "En 1958", marks = ["peru", "libres"] },
+  { set = "desk", paper = "libre", cue = "En 1958", marks = ["peru", "libres"] },
 ]
 
 [[beats]]
@@ -1081,14 +1067,14 @@ tone = "intrigued"
 say = "¿Cómo volvió?"
 opinion = true
 hold = 3.0
-shots = [{ set = "map", camera = "country", off = ["libre", "boletin", "VIRUS DEL DENGUE", "IQUITOS, 1990"], text = "¿CÓMO VOLVIÓ?" }]
+shots = [{ set = "map", camera = "country", off = ["VIRUS DEL DENGUE", "IQUITOS, 1990"], text = "¿CÓMO VOLVIÓ?" }]
 
 # Dengue before anyone could test for it.
 
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "continent", camera = "table", text = "UNA FIEBRE ANTIGUA" }]
+shots = [{ set = "cards", camera = "title", text = "UNA FIEBRE ANTIGUA" }]
 
 [[beats]]
 tone = "curious, conversational"
@@ -1108,21 +1094,27 @@ shots = [
 
 [[beats]]
 tone = "intrigued"
-say = "En 1890, el médico José Casimiro Ulloa comparó esas epidemias. Otros médicos las habían llamado dengue, pero él pensaba que el dengue y la gripe eran la misma enfermedad."
+say = "En 1890, el médico José Casimiro Ulloa comparó esas epidemias. Otros médicos las habían llamado dengue, pero él llegó a otra conclusión:"
 claims = ["ulloa", "same"]
-hold = 0.7
+hold = 0.3
 shots = [
-  { set = "map", paper = "ulloa", marks = ["titulo"], push = 0.06 },
-  { set = "map", paper = "ulloa", cue = "comparó", marks = ["epidemias"] },
-  { set = "map", paper = "conclusion", cue = "pero él", marks = ["misma"] },
+  { set = "cards", camera = "face", person = "ulloa", push = 0.1 },
+  { set = "desk", paper = "ulloa", cue = "comparó", marks = ["epidemias"], clear = true },
 ]
+
+[[beats]]
+by = "ulloa"
+say = "el Dengue y la Grippe son una sola y misma enfermedad"
+claims = ["same"]
+hold = 1.2
+shots = [{ set = "desk", paper = "conclusion", marks = ["misma"] }]
 
 [[beats]]
 say = "Hoy no podemos saber con certeza qué fueron. Las descripciones se parecen al dengue, pero solo una prueba de laboratorio puede confirmarlo, y en esa época no existía. Tampoco se sabía que esa enfermedad la podía transmitir un mosquito."
 claims = ["laboratory", "bancroft"]
 hold = 1.2
 shots = [
-  { set = "map", camera = "country" },
+  { set = "desk", paper = "conclusion" },
   { media = "aedes", at = 142.5, camera = "room", cue = "Tampoco" },
 ]
 
@@ -1131,7 +1123,7 @@ shots = [
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "map", camera = "country", off = ["ulloa", "conclusion", "LIMA, 1818", "LA COSTA, 1875"], text = "EL VIRUS Y EL MOSQUITO" }]
+shots = [{ set = "cards", camera = "title", text = "EL VIRUS Y EL MOSQUITO" }]
 
 [[beats]]
 tone = "curious, conversational"
@@ -1148,7 +1140,7 @@ say = "En 1881, el médico cubano Carlos Finlay propuso que la transmitía un mo
 claims = ["finlay", "campaign", "havana"]
 hold = 0.6
 shots = [
-  { set = "continent", paper = "finlay", push = 0.12, clear = true },
+  { set = "cards", camera = "face", person = "finlay", push = 0.1 },
   { set = "continent", camera = "caribbean", cue = "Veinte" },
   { set = "continent", camera = "place", cue = "en La Habana", place = [-82.37, 23.13], free = ["La Habana"], text = "LA HABANA, 1901", weight = 2 },
 ]
@@ -1165,8 +1157,7 @@ say = "En el Perú, la última epidemia de fiebre amarilla en ciudades empezó e
 claims = ["paita", "northward"]
 hold = 0.3
 shots = [
-  { set = "map", camera = "country", clear = true },
-  { set = "map", camera = "place", cue = "empezó", place = [-81.11, -5.09], text = "PAITA, 1919" },
+  { set = "map", camera = "place", place = [-81.11, -5.09], text = "PAITA, 1919", clear = true },
   { set = "map", camera = "middle", cue = "y se extendió" },
 ]
 
@@ -1175,8 +1166,7 @@ say = "Desde 1922 no se registraron más casos en ciudades. Pero el virus seguí
 claims = ["northward", "jungle", "larvae"]
 hold = 0.6
 shots = [
-  { set = "map", camera = "country" },
-  { set = "map", camera = "selva", cue = "Pero el virus", text = "EL VIRUS" },
+  { set = "map", camera = "selva", text = "EL VIRUS" },
   { set = "map", camera = "spread", cue = "y el mosquito", back = ["Trujillo", "Iquitos"], text = "EL MOSQUITO" },
 ]
 
@@ -1192,7 +1182,7 @@ shots = [{ set = "map", camera = "country" }]
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "map", camera = "country", off = ["PAITA, 1919", "EL VIRUS", "EL MOSQUITO"], text = "CASA POR CASA" }]
+shots = [{ set = "cards", camera = "title", text = "CASA POR CASA" }]
 
 [[beats]]
 tone = "curious, conversational"
@@ -1200,7 +1190,7 @@ say = "Esto le preocupaba al doctor Carlos Lazarte, jefe del servicio peruano co
 claims = ["lazarte", "roads"]
 hold = 0.5
 shots = [
-  { set = "map", camera = "country", off = ["CASA POR CASA"] },
+  { set = "cards", camera = "face", person = "lazarte", push = 0.1 },
   { set = "map", camera = "country", cue = "Con los aviones", routes = ["avion", "carretera"], maybe = true },
 ]
 
@@ -1208,18 +1198,18 @@ shots = [
 say = "En 1942, Lazarte escribió un informe sobre lo que había hecho su servicio."
 claims = ["lazarte"]
 hold = 1.0
-shots = [{ set = "map", paper = "informe", push = 0.12 }]
+shots = [{ set = "desk", paper = "informe", push = 0.12, clear = true }]
 
 [[beats]]
 say = "El trabajo había empezado en 1938, en La Libertad, y consistía en buscar las larvas del mosquito. Un inspector entraba a cada casa y revisaba todo lo que pudiera guardar agua, como floreros, barriles, macetas y llantas."
 claims = ["larvae", "inspection", "tampa"]
 hold = 0.3
 shots = [
-  { set = "map", camera = "place", place = [-79.03, -8.11], text = "LA LIBERTAD, 1938" },
+  { set = "map", camera = "place", place = [-79.03, -8.11], off = ["PAITA, 1919", "EL VIRUS", "EL MOSQUITO"], text = "LA LIBERTAD, 1938" },
   { media = "aedes", at = 24.3, camera = "screen", cue = "y consistía" },
-  { media = "inspector", at = 276.4, camera = "screen", cue = "Un inspector", text = "EE. UU., 1945" },
-  { media = "inspector", at = 306, camera = "screen", cue = "y revisaba" },
-  { media = "inspector", at = 329, camera = "screen", cue = "floreros" },
+  { set = "street", camera = "door", cue = "Un inspector", acts = ["visit"], part = [0.28, 0.53], push = 0.1 },
+  { set = "street", camera = "room", cue = "y revisaba", push = 0.1 },
+  { media = "inspector", at = 329, camera = "screen", cue = "floreros", text = "EE. UU., 1945" },
   { media = "inspector", at = 398, camera = "screen", cue = "barriles" },
   { media = "tampa", at = 501, camera = "screen", cue = "macetas" },
   { media = "tampa", at = 837, camera = "screen", cue = "llantas" },
@@ -1239,7 +1229,7 @@ claims = ["oil", "fish"]
 hold = 0.6
 shots = [
   { set = "jar", camera = "larvae", acts = ["oil"] },
-  { set = "map", paper = "trujillo", cue = "También", marks = ["peces"], clear = true },
+  { set = "desk", paper = "trujillo", cue = "También", marks = ["peces"] },
 ]
 
 [[beats]]
@@ -1247,28 +1237,36 @@ tone = "intrigued"
 say = "En octubre de 1940, después de dos años de trabajo, los inspectores ya no encontraron ninguna larva en Trujillo."
 claims = ["zero"]
 hold = 2.2
-shots = [
-  { set = "map", camera = "place", place = [-79.03, -8.11], off = ["LA LIBERTAD, 1938"] },
-  { set = "map", camera = "hole", cue = "ya no", place = [-79.03, -8.11], out = ["Trujillo"] },
-]
+shots = [{ set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], push = 0.06 }]
 
 [[beats]]
 say = "Pero siguieron buscando. Y en diciembre volvieron a aparecer."
 claims = ["again"]
-hold = 0.8
+hold = 3.0
 shots = [
-  { set = "map", camera = "hole", place = [-79.03, -8.11] },
-  { set = "map", camera = "place", cue = "Y en diciembre", place = [-79.03, -8.11], back = ["Trujillo"] },
+  { media = "inspector", at = 303.5, camera = "screen" },
+  { set = "street", camera = "station", cue = "Y en diciembre", acts = ["found"], push = 0.1, weight = 2 },
+  { set = "street", camera = "room", cue = "a aparecer", acts = ["larvae"], push = 0.1 },
 ]
 
 [[beats]]
-say = "Estaban en unas pocas manzanas, cerca de la estación del tren y de los paraderos de buses. Lazarte concluyó que lo más probable era que el mosquito hubiera llegado en algún vehículo desde Laredo, un pueblo vecino."
-claims = ["station", "laredo"]
-hold = 0.6
-shots = [
-  { set = "map", paper = "trujillo", marks = ["focos"] },
-  { set = "map", paper = "trujillo", cue = "Lazarte", marks = ["laredo"] },
-]
+say = "Lazarte anotó dónde:"
+claims = ["station"]
+hold = 0.3
+shots = [{ set = "street", camera = "station" }]
+
+[[beats]]
+by = "lazarte"
+say = "fué precisamente en las manzanas en que hacen su estacionamiento todos estos vehículos y donde se encuentra tambien la Estación del Ferrocarril, donde se hallaron los primeros focos de larvas"
+claims = ["station"]
+hold = 0.8
+shots = [{ set = "cards", camera = "person" }]
+
+[[beats]]
+say = "Lo más probable, concluyó, era que el mosquito hubiera llegado en algún vehículo desde Laredo, un pueblo vecino."
+claims = ["laredo"]
+hold = 0.8
+shots = [{ set = "street", camera = "arrival", acts = ["bus"], push = 0.08 }]
 
 [[beats]]
 tone = "warm"
@@ -1276,7 +1274,7 @@ say = "Trujillo le enseñó dos cosas. Una ciudad limpia se podía volver a infe
 claims = ["laredo", "valley", "again"]
 hold = 1.5
 shots = [
-  { set = "map", camera = "place", place = [-79.03, -8.11] },
+  { set = "street", camera = "arrival" },
   { media = "inspector", at = 782, camera = "screen", cue = "fue porque" },
 ]
 
@@ -1285,7 +1283,7 @@ shots = [
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "map", camera = "place", place = [-73.25, -3.75], text = "LOS BARCOS DE IQUITOS" }]
+shots = [{ set = "cards", camera = "title", text = "LOS BARCOS DE IQUITOS" }]
 
 [[beats]]
 tone = "curious, conversational"
@@ -1304,7 +1302,7 @@ hold = 1.0
 shots = [
   { media = "amazon", at = 636, camera = "screen", text = "THE AMAZON AWAKENS, 1944" },
   { set = "hold", camera = "ship", cue = "Cuando", acts = ["cut"] },
-  { set = "map", paper = "agua", cue = "encontraron", marks = ["todas"] },
+  { set = "desk", paper = "agua", cue = "encontraron", marks = ["todas"], clear = true },
   { set = "hold", camera = "hold", cue = "Estaban", acts = ["open"] },
 ]
 
@@ -1314,7 +1312,7 @@ claims = ["tubes", "certificate"]
 hold = 0.5
 shots = [
   { set = "hold", camera = "water", acts = ["tube"] },
-  { set = "map", paper = "barcos", cue = "Y puso", marks = ["patente", "salida"] },
+  { set = "desk", paper = "barcos", cue = "Y puso", marks = ["patente", "salida"] },
 ]
 
 [[beats]]
@@ -1333,29 +1331,30 @@ say = "Al principio hubo resistencia, pero la regla se cumplió. Lazarte escribi
 claims = ["resistance", "factor"]
 hold = 1.0
 shots = [
-  { set = "map", camera = "river" },
-  { set = "map", paper = "barcos", cue = "Lazarte", marks = ["uno", "factores"] },
+  { set = "hold", camera = "dock" },
+  { set = "desk", paper = "barcos", cue = "Lazarte", marks = ["uno", "factores"] },
 ]
 
 [[beats]]
 tone = "intrigued"
-say = "Al final de su informe, se preguntó si a un país le convenía ahorrar en prevención para después gastar en una epidemia."
+say = "Al final de su informe, se preguntó si a un país le convenía ahorrar en prevención para después gastar en una epidemia. Su respuesta fue:"
 claims = ["warning"]
 hold = 0.3
-shots = [{ set = "map", paper = "advertencia", push = 0.1 }]
+shots = [{ set = "desk", paper = "advertencia", push = 0.1 }]
 
 [[beats]]
-say = 'Su respuesta fue: "No creemos sinceramente que haya quienes se decidan por lo último".'
+by = "lazarte"
+say = "No creemos sinceramente que haya quienes se decidan por lo último."
 claims = ["warning"]
 hold = 3.5
-shots = [{ set = "map", paper = "advertencia", marks = ["creemos", "ceramente"], lit = true }]
+shots = [{ set = "desk", paper = "advertencia", marks = ["creemos", "ceramente"], lit = true }]
 
 # The whole country, and the whole hemisphere.
 
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "continent", camera = "whole", text = "LIBRE DEL MOSQUITO", clear = true }]
+shots = [{ set = "cards", camera = "title", text = "LIBRE DEL MOSQUITO" }]
 
 [[beats]]
 tone = "energetic"
@@ -1363,8 +1362,9 @@ say = "Lo que pasaba entre Laredo y Trujillo también pasaba entre países. Por 
 claims = ["laredo", "pact", "bureau"]
 hold = 0.5
 shots = [
-  { set = "continent", camera = "whole", off = ["LIBRE DEL MOSQUITO"] },
-  { set = "continent", camera = "table", cue = "Por eso", text = "DESDE 1947" },
+  { set = "street", camera = "arrival", acts = ["visit", "bus"], part = [0.6, 1.0], push = 0.06, clear = true },
+  { set = "continent", camera = "whole", cue = "Por eso", clear = true },
+  { set = "continent", camera = "table", cue = "La campaña", text = "DESDE 1947" },
 ]
 
 [[beats]]
@@ -1383,37 +1383,40 @@ claims = ["declared"]
 hold = 1.2
 shots = [
   { set = "continent", camera = "place", place = [-66.4, 18.2], free = ["Puerto Rico"], text = "PUERTO RICO, 1958" },
-  { set = "map", paper = "libre", cue = "los países", marks = ["peru", "libres"], clear = true },
+  { set = "desk", paper = "libre", cue = "los países", marks = ["peru", "libres"], clear = true },
 ]
 
 [[beats]]
 say = "Era lo mismo que había pasado en Trujillo en octubre de 1940, pero en todo el país. Y como en Trujillo, había que seguir buscando."
 claims = ["declared", "zero", "again"]
 hold = 1.5
-shots = [{ set = "map", camera = "country", off = ["libre"], text = "LIBRE DESDE 1958" }]
+shots = [
+  { set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], push = 0.06, clear = true },
+  { set = "map", camera = "country", cue = "pero en todo", text = "LIBRE DESDE 1958", clear = true },
+]
 
 # How the search stopped.
 
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "map", camera = "country", text = "DEJAMOS DE BUSCAR" }]
+shots = [{ set = "cards", camera = "title", text = "DEJAMOS DE BUSCAR" }]
 
 [[beats]]
 tone = "curious, conversational"
 say = "Cada cierto tiempo, la OPS publicaba un cuadro con la situación de cada país. Este es el de marzo de 1967."
 claims = ["table-1967"]
 hold = 0.4
-shots = [{ set = "map", paper = "cuadro1967", off = ["DEJAMOS DE BUSCAR"], push = 0.06 }]
+shots = [{ set = "desk", paper = "cuadro1967", push = 0.06, clear = true }]
 
 [[beats]]
 say = "En Argentina, Bolivia, Brasil, Chile y Ecuador, el mosquito figuraba como eliminado y seguía la vigilancia. En el Perú también figuraba como eliminado, pero la última inspección era de diciembre de 1964."
 claims = ["table-1967"]
 hold = 1.2
 shots = [
-  { set = "map", paper = "cuadro1967", marks = ["argentina", "bolivia", "brasil", "chile", "ecuador"] },
-  { set = "map", paper = "cuadro1967", cue = "En el Perú", marks = ["peru"] },
-  { set = "map", paper = "cuadro1967", cue = "pero la última", marks = ["fecha"] },
+  { set = "desk", paper = "cuadro1967", marks = ["argentina", "bolivia", "brasil", "chile", "ecuador"] },
+  { set = "desk", paper = "cuadro1967", cue = "En el Perú", marks = ["peru"] },
+  { set = "desk", paper = "cuadro1967", cue = "pero la última", marks = ["fecha"] },
 ]
 
 [[beats]]
@@ -1421,15 +1424,14 @@ tone = "serious"
 say = "En 1964, el Perú había suspendido la vigilancia."
 claims = ["watch"]
 hold = 2.0
-shots = [{ set = "map", camera = "country", off = ["cuadro1967"] }]
+shots = [{ set = "cards", camera = "years", level = [1958, 1964] }]
 
 [[beats]]
 say = "En 1967, el mosquito volvió a aparecer en Belém, una ciudad brasileña en la desembocadura del Amazonas. Había llegado en embarcaciones pequeñas desde puertos del Caribe."
 claims = ["letter", "threat", "craft"]
 hold = 0.5
 shots = [
-  { set = "continent", camera = "table", clear = true },
-  { set = "continent", camera = "amazon", cue = "volvió", back = ["Brasil"], text = "BELÉM, 1967" },
+  { set = "continent", camera = "amazon", back = ["Brasil"], text = "BELÉM, 1967", clear = true },
   { set = "continent", camera = "whole", cue = "Había llegado", routes = ["caribe-belem"], maybe = true },
 ]
 
@@ -1439,9 +1441,9 @@ say = "Fred Soper, que había dirigido la campaña del continente, le escribió 
 claims = ["head", "letter", "threat"]
 hold = 0.8
 shots = [
-  { set = "continent", paper = "soper", push = 0.12 },
-  { set = "continent", paper = "carta", cue = "le escribió" },
-  { set = "continent", paper = "carta", cue = "Le advirtió", marks = ["boca", "valle"] },
+  { set = "cards", camera = "face", person = "soper", push = 0.1 },
+  { set = "desk", paper = "carta", cue = "le escribió" },
+  { set = "desk", paper = "carta", cue = "Le advirtió", marks = ["boca", "valle"] },
   { set = "continent", camera = "basin", cue = "a la Amazonía" },
 ]
 
@@ -1456,8 +1458,8 @@ say = "En 1971, en el cuadro de la OPS, el Perú seguía figurando como libre. E
 claims = ["table-1971"]
 hold = 1.2
 shots = [
-  { set = "map", paper = "cuadro1971", marks = ["peru"] },
-  { set = "map", paper = "cuadro1971", cue = "En la columna", marks = ["ninguna"] },
+  { set = "desk", paper = "cuadro1971", marks = ["peru"] },
+  { set = "desk", paper = "cuadro1971", cue = "En la columna", marks = ["ninguna"] },
 ]
 
 [[beats]]
@@ -1465,10 +1467,10 @@ say = "En 1972 se retomó la vigilancia, y desde entonces los cuadros volvieron 
 claims = ["watch", "table-1972", "free-1982"]
 hold = 1.0
 shots = [
-  { set = "map", paper = "cuadro1972", marks = ["peru"] },
-  { set = "map", paper = "cuadro1973", cue = "y desde", marks = ["peru"] },
-  { set = "map", paper = "cuadro1977", cue = "volvieron", marks = ["peru"] },
-  { set = "map", paper = "libres1982", cue = "En 1982", marks = ["quedan", "libres"], under = ["Iquitos", "Yurimaguas", "Pucallpa"] },
+  { set = "cards", camera = "years", level = [1972, 1984] },
+  { set = "desk", paper = "cuadro1972", cue = "los cuadros", marks = ["peru"] },
+  { set = "desk", paper = "cuadro1973", cue = "a decir", marks = ["peru"] },
+  { set = "desk", paper = "libres1982", cue = "En 1982", marks = ["quedan", "libres"] },
 ]
 
 [[beats]]
@@ -1477,10 +1479,9 @@ say = "Dos años después, en octubre de 1984, el mosquito fue encontrado en Iqu
 claims = ["returned", "unnoticed"]
 hold = 0.8
 shots = [
-  { set = "map", paper = "libres1982", marks = ["quedan", "libres"] },
-  { set = "map", camera = "spread", cue = "en octubre", off = ["libres1982", "LIBRE DESDE 1958"] },
+  { set = "map", camera = "spread", off = ["LIBRE DESDE 1958"] },
   { set = "map", camera = "place", cue = "en Iquitos", place = [-73.25, -3.75], text = "IQUITOS, 1984" },
-  { set = "map", camera = "spread", cue = "También" },
+  { set = "map", camera = "spread", cue = "También", back = ["Yurimaguas", "Pucallpa"] },
 ]
 
 [[beats]]
@@ -1488,14 +1489,17 @@ tone = "serious"
 say = "Para llegar a estar así, debía haber vuelto unos años antes, sin que nadie lo notara. Es probable que ya estuviera ahí cuando la OPS todavía contaba al Perú entre los países libres."
 claims = ["unnoticed", "free-1982"]
 hold = 3.0
-shots = [{ set = "map", camera = "spread", push = 0.06 }]
+shots = [
+  { set = "map", camera = "spread" },
+  { set = "desk", paper = "libres1982", cue = "Es probable", marks = ["quedan", "libres"], lit = true },
+]
 
 # How it may have come in.
 
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "map", camera = "country", off = ["cuadro1971", "cuadro1972", "cuadro1973", "cuadro1977"], text = "EL MISMO BARCO" }]
+shots = [{ set = "cards", camera = "title", text = "EL MISMO BARCO" }]
 
 [[beats]]
 tone = "curious, conversational"
@@ -1503,8 +1507,8 @@ say = "¿Cómo entró? No encontramos ningún documento que lo explique. Pero ha
 claims = ["returned", "barges"]
 hold = 0.6
 shots = [
-  { set = "map", camera = "river", off = ["EL MISMO BARCO"] },
-  { set = "map", paper = "barcaza", cue = "Pero hay", push = 0.08 },
+  { set = "hold", camera = "dock", clear = true },
+  { set = "desk", paper = "barcaza", cue = "Pero hay", push = 0.08, clear = true },
 ]
 
 [[beats]]
@@ -1514,7 +1518,7 @@ hold = 0.8
 shots = [
   { set = "boats", camera = "near", count = 32 },
   { set = "boats", camera = "all", cue = "y encontró", count = 32, marked = 23, text = "23 DE 32" },
-  { set = "map", paper = "bodega", cue = "La mayoría", marks = ["charcos"] },
+  { set = "desk", paper = "bodega", cue = "La mayoría", marks = ["charcos"] },
 ]
 
 [[beats]]
@@ -1522,7 +1526,7 @@ say = "Es el mismo lugar que Lazarte había descrito setenta años antes. En su 
 claims = ["hold", "certificate"]
 hold = 0.8
 shots = [
-  { set = "map", paper = "barcos", marks = ["fondo"] },
+  { set = "desk", paper = "barcos", marks = ["fondo"] },
   { set = "hold", camera = "ship", cue = "En su tiempo", acts = ["cut", "open", "bare"], clear = true },
 ]
 
@@ -1541,7 +1545,7 @@ shots = [
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "map", camera = "country", off = ["barcaza", "bodega", "barcos"], text = "SEIS AÑOS" }]
+shots = [{ set = "cards", camera = "title", text = "SEIS AÑOS" }]
 
 [[beats]]
 tone = "intrigued"
@@ -1582,21 +1586,32 @@ say = "Eliminar al mosquito en ese momento era muy difícil. Los trabajadores de
 claims = ["strike"]
 hold = 0.8
 shots = [
-  { set = "map", paper = "huelga" },
-  { set = "map", paper = "huelga", cue = "Los trabajadores", marks = ["capped", "medical"], lit = true },
+  { set = "desk", paper = "huelga", clear = true },
+  { set = "desk", paper = "huelga", cue = "Los trabajadores", marks = ["capped", "medical"], lit = true },
 ]
 
 [[beats]]
 tone = "warm, storytelling"
-say = "La epidemia también llegó a San Martín. En la provincia de Moyobamba trabajaba Luis Suárez, un médico joven que hacía su servicio rural. Vio la noticia una noche, mientras cenaba con su esposa Inés, que también era médica, y reconoció el dengue por los síntomas. En la facultad apenas le habían hablado de esa enfermedad."
-claims = ["rural", "dinner", "shout", "vague"]
-hold = 0.6
+say = "La epidemia también llegó a San Martín. En la provincia de Moyobamba trabajaba Luis Suárez, un médico joven que hacía su servicio rural. Una noche, mientras cenaba con su esposa Inés, que también era médica, escuchó esta noticia en la televisión:"
+claims = ["rural", "dinner"]
+hold = 0.4
 shots = [
-  { set = "map", camera = "country", off = ["huelga"] },
-  { set = "map", camera = "place", cue = "En la provincia", place = [-76.97, -6.03], text = "MOYOBAMBA, 1990" },
-  { set = "map", paper = "suarez", cue = "Vio la noticia" },
-  { set = "map", paper = "suarez", cue = "y reconoció", marks = ["enfermedad", "iquitos"], lit = true },
+  { set = "map", camera = "place", place = [-76.97, -6.03], text = "MOYOBAMBA, 1990" },
+  { set = "cards", camera = "face", cue = "Luis Suárez", person = "suarez", push = 0.1 },
 ]
+
+[[beats]]
+by = "suarez"
+say = "una extraña enfermedad había aparecido en la ciudad de Iquitos en los últimos días, los pacientes tienen fiebres, dolores de los músculos y de las articulaciones, dolores detrás de los ojos"
+claims = ["dinner"]
+hold = 0.8
+shots = [{ set = "cards", camera = "person" }]
+
+[[beats]]
+say = "Suárez reconoció el dengue por los síntomas. En la facultad apenas le habían hablado de esa enfermedad."
+claims = ["shout", "vague"]
+hold = 0.6
+shots = [{ set = "desk", paper = "suarez", marks = ["enfermedad", "iquitos"], lit = true }]
 
 [[beats]]
 say = "Cuando llamaron a Tarapoto, se enteraron de que ahí los hospitales ya estaban atendiendo a muchos pacientes así."
@@ -1604,7 +1619,7 @@ claims = ["tarapoto"]
 hold = 0.7
 shots = [
   { set = "map", camera = "place", place = [-76.36, -6.49], off = ["MOYOBAMBA, 1990"], text = "TARAPOTO" },
-  { set = "map", paper = "suarez", cue = "ahí los hospitales", marks = ["atendiendo", "pacientes"], lit = true },
+  { set = "desk", paper = "suarez", cue = "ahí los hospitales", marks = ["atendiendo", "pacientes"], lit = true },
 ]
 
 [[beats]]
@@ -1619,13 +1634,17 @@ shots = [
 
 [[beats]]
 tone = "serious"
-say = "El 29 de mayo, en medio de la epidemia, hubo un terremoto. Murieron 135 personas. Muchas familias se quedaron a vivir a la intemperie, bajo plásticos y hojas de palmera, y seguían llegando pacientes con fiebre."
+say = "El 29 de mayo, en medio de la epidemia, hubo un terremoto. Murieron 135 personas. Según Suárez, la gente"
 claims = ["earthquake", "shelter"]
+hold = 0.1
+shots = [{ set = "map", camera = "place", place = [-76.97, -6.03], text = "29 DE MAYO DE 1990" }]
+
+[[beats]]
+by = "suarez"
+say = "vivía a la intemperie o en refugios improvisados con plásticos o materiales de la zona como hojas de palmera"
+claims = ["shelter"]
 hold = 1.5
-shots = [
-  { set = "map", camera = "place", place = [-76.97, -6.03], text = "29 DE MAYO DE 1990" },
-  { set = "map", camera = "middle", cue = "Muchas familias", push = 0.05 },
-]
+shots = [{ set = "cards", camera = "person" }]
 
 [[beats]]
 tone = "warm, storytelling"
@@ -1645,14 +1664,15 @@ claims = ["warned", "one-day"]
 hold = 0.6
 shots = [
   { set = "continent", camera = "place", place = [-82.37, 23.13], free = ["La Habana"], text = "CUBA, 1981", clear = true },
-  { set = "map", camera = "place", cue = "Se quedaron", place = [-76.97, -6.03] },
+  { set = "cards", camera = "face", cue = "Se quedaron", person = "suarez" },
 ]
 
 [[beats]]
-say = '"Nuevamente nos quedamos solo nosotros", escribió Suárez.'
+by = "suarez"
+say = "Nuevamente nos quedamos solo nosotros."
 claims = ["one-day"]
 hold = 2.2
-shots = [{ set = "map", paper = "suarez", marks = ["solos"], lit = true }]
+shots = [{ set = "desk", paper = "suarez", marks = ["solos"], lit = true }]
 
 [[beats]]
 say = "En octubre, cuando volvió a Lima, preguntó por las muestras. Solo habían procesado unas cuantas. En las de Moyobamba habían encontrado el virus del dengue."
@@ -1670,8 +1690,8 @@ claims = ["zero", "again", "dinner"]
 hold = 2.5
 shots = [
   { media = "inspector", at = 303.5, camera = "screen" },
-  { set = "map", camera = "place", cue = "encontró", place = [-79.03, -8.11], text = "TRUJILLO, 1940", clear = true },
-  { set = "map", camera = "place", cue = "En 1990", place = [-76.97, -6.03], text = "MOYOBAMBA, 1990" },
+  { set = "street", camera = "station", cue = "encontró", acts = ["visit", "found"], part = [0.6, 1.0], clear = true },
+  { set = "cards", camera = "face", cue = "En 1990", person = "suarez", push = 0.08 },
 ]
 
 # From the jungle to the coast.
@@ -1679,22 +1699,21 @@ shots = [
 [[beats]]
 chapter = true
 rest = 4.0
-shots = [{ set = "map", camera = "country", off = ["TRUJILLO, 1940", "MOYOBAMBA, 1990"], text = "HASTA LA COSTA" }]
+shots = [{ set = "cards", camera = "title", text = "HASTA LA COSTA" }]
 
 [[beats]]
 tone = "curious, conversational"
 say = "En su informe de 1942, Lazarte había anotado los resultados de Piura: cero."
 claims = ["piura-zero"]
 hold = 0.8
-shots = [{ set = "map", paper = "agua", marks = ["piura"], off = ["HASTA LA COSTA"] }]
+shots = [{ set = "desk", paper = "agua", marks = ["piura"], clear = true }]
 
 [[beats]]
 say = "Cincuenta años después, el dengue llegó a la costa. Hubo epidemias en Tumbes en 1992 y en Piura en 1993."
 claims = ["coast"]
 hold = 0.8
 shots = [
-  { set = "map", camera = "country", off = ["agua"] },
-  { set = "map", camera = "border", cue = "en Tumbes", place = [-80.45, -3.57], text = "TUMBES, 1992" },
+  { set = "map", camera = "border", place = [-80.45, -3.57], text = "TUMBES, 1992", clear = true },
   { set = "map", camera = "border", cue = "en Piura", place = [-80.63, -5.19], text = "PIURA, 1993" },
 ]
 
@@ -1715,18 +1734,18 @@ claims = ["rimac", "fading", "north-lima", "comas"]
 hold = 0.8
 shots = [
   { set = "houses", camera = "near", count = 20, marked = 16 },
-  { set = "map", paper = "editorial", cue = "Pero ese", marks = ["decayendo"], clear = true },
+  { set = "desk", paper = "editorial", cue = "Pero ese", marks = ["decayendo"] },
   { set = "houses", camera = "all", cue = "En 2004", count = 47, marked = 30, text = "30 DE 47" },
-  { set = "map", camera = "place", cue = "En 2005", place = [-77.03, -12.05], off = ["editorial"], text = "COMAS, 2005" },
+  { set = "map", camera = "place", cue = "En 2005", place = [-77.03, -12.05], text = "COMAS, 2005" },
 ]
 
 [[beats]]
 say = "En Trujillo siguieron buscando después de llegar a cero. En Lima, el trabajo decayó sin haber llegado."
-claims = ["zero", "again", "fading"]
+claims = ["zero", "again", "fading", "north-lima"]
 hold = 1.8
 shots = [
-  { set = "map", camera = "place", place = [-79.03, -8.11], text = "TRUJILLO, 1940" },
-  { set = "map", camera = "place", cue = "En Lima", place = [-77.03, -12.05] },
+  { set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], push = 0.06, clear = true },
+  { set = "houses", camera = "all", cue = "En Lima", count = 47, marked = 30 },
 ]
 
 [[beats]]
@@ -1746,7 +1765,7 @@ claims = ["taps", "rainwater", "no-pipes"]
 hold = 1.0
 shots = [
   { set = "jar", camera = "jar", level = [1.0, 1.0] },
-  { set = "map", paper = "agua", cue = "Lazarte", marks = ["disponen", "potable"] },
+  { set = "desk", paper = "agua", cue = "Lazarte", marks = ["disponen", "potable"] },
   { media = "aedes", at = 24.3, camera = "screen", cue = "y ahí" },
 ]
 
@@ -1756,8 +1775,7 @@ say = "En 2023, después de las lluvias del ciclón Yaku, Piura sufrió un fuert
 claims = ["piura", "record"]
 hold = 0.3
 shots = [
-  { set = "map", camera = "country", clear = true },
-  { set = "map", camera = "place", cue = "Piura", place = [-80.63, -5.19], text = "PIURA, 2023" },
+  { set = "map", camera = "place", place = [-80.63, -5.19], text = "PIURA, 2023", clear = true },
 ]
 
 [[beats]]
@@ -1780,8 +1798,7 @@ say = "Ese año, el Perú tuvo el brote de dengue más grande que había registr
 claims = ["record", "deaths"]
 hold = 1.8
 shots = [
-  { set = "map", camera = "country" },
-  { set = "candles", camera = "one", cue = "En los primeros", count = 381 },
+  { set = "candles", camera = "one", count = 381 },
   { set = "candles", camera = "all", cue = "381", count = 381, text = "381 MUERTES, 2023" },
 ]
 
@@ -1810,8 +1827,8 @@ say = "Después dejó de buscar durante ocho años. Y aunque retomó la vigilanc
 claims = ["watch", "table-1971", "unnoticed"]
 hold = 1.0
 shots = [
-  { set = "map", paper = "cuadro1971", marks = ["ninguna"], off = ["¿CÓMO VOLVIÓ?"] },
-  { set = "map", camera = "spread", cue = "recién", off = ["cuadro1971"], back = ["Iquitos", "Yurimaguas", "Pucallpa"] },
+  { set = "cards", camera = "years", level = [1964, 1984] },
+  { set = "map", camera = "spread", cue = "recién", off = ["¿CÓMO VOLVIÓ?"], back = ["Iquitos", "Yurimaguas", "Pucallpa"] },
 ]
 
 [[beats]]
@@ -1819,13 +1836,13 @@ say = "En Trujillo tardaron dos meses en descubrir que había vuelto. En la selv
 claims = ["zero", "again", "unnoticed"]
 hold = 1.5
 shots = [
-  { set = "map", camera = "place", place = [-79.03, -8.11], text = "TRUJILLO, 1940" },
+  { set = "street", camera = "station", acts = ["visit", "found"], part = [0.6, 1.0], clear = true },
   { set = "map", camera = "spread", cue = "En la selva" },
 ]
 
 [[beats]]
 rest = 4.5
-shots = [{ set = "map", paper = "informe", push = 0.12 }]
+shots = [{ set = "desk", paper = "informe", push = 0.12, clear = true }]
 
 # What to do.
 

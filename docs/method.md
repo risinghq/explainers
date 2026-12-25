@@ -54,10 +54,13 @@ When sources disagree, say so on screen.
 
 ## 4. Cut it
 
-- Cut only to a new place or a new film. Inside a set the camera travels from one thing to the next
-  and never cuts.
+- Cut only to a new place, a new card or a new film. Inside a place the camera travels from one thing
+  to the next and never cuts.
 - One look for every source, so old film and new film belong together.
-- Evidence stays where it was put, so the table fills up as the case grows. Clear it for a new era.
+- No set carries the film. When one has more than a quarter of the shots, ask of each whether a
+  face, a document or the event itself would tell the line better.
+- Evidence stays where it was put: pins on the map, papers in a pile on the desk. Clear it for a new
+  era.
 - Something moves in every shot: a boat, a pencil, a paper sliding in, or a slow push of the camera.
 - Show a number as things that can be counted, and the words as something printed or pressed. Flat
   graphics look clean and belong to no place.
@@ -74,19 +77,23 @@ When sources disagree, say so on screen.
   a word a viewer loses.
 - One accent colour, kept for one meaning through the whole film. Here red is the mosquito: its pins
   are red, and labels and pencils are not. A card carries one number or a few words.
-- Each set means one thing: the map says where, the paper says who wrote it, the television shows
-  what was filmed. Keep to it, so a viewer knows what kind of thing they see.
+- Each set means one thing. The map says where, the desk holds what was written, the cards say who and
+  when, and the television shows what was filmed. The paper street acts out what a source describes
+  and is no plan of a real town. Keep to it, so a viewer knows what kind of thing they see.
+- Give a person their photograph when there is one. Without one, show a card with a blank head and
+  their name. Never draw or generate a likeness.
+- When someone's own words matter, another voice reads them while they light up on the screen. Only
+  words that stand in a source are read so.
 - Show evidence whole first. Go in close, or mark it, the second time.
 - An object enters, settles, holds still long enough to be read, and leaves the way it came. Nothing
   appears or vanishes in one frame.
 - An object or label that stays between two shots stays in the same place, and does not enter again.
-- Labels of one kind have one size. A report of many pages is a stack, and no paper passes through
-  a pin.
+- Labels of one kind have one size. A report of many pages is a stack.
 - Let a recording of the time speak where it proves the line before it, or shows how wrong people
   were. Give it a few seconds, its credit, and a subtitle when it is not in Spanish.
 - A report with all rights reserved is a `quotation`: it speaks alone, for 8 seconds at most, with
   the broadcaster's name on it. It is never a background.
-- Show the document itself. A letter, a table or a photograph lies on the table, and a marker
+- Show the document itself. A letter, a table or a photograph lies on the desk, and a marker
   underlines the words the narrator reads.
 - Sources go on the [page of sources](../episodes/dengue/SOURCES.md) that the description links to.
   The screen names one only when who said it, or when, is part of the story.

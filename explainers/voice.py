@@ -1,4 +1,4 @@
-"""Record each chapter of the script as one take, then cut it into beats.
+"""Record what each voice says in a chapter as one take, then cut it into beats.
 
 One take keeps the tone running across beats, and a changed line records only its own chapter again.
 Needs ELEVENLABS_API_KEY.
@@ -39,15 +39,16 @@ def record(episode: Episode) -> list[Take | None]:
     folder = episode.out / "voice"
     folder.mkdir(parents=True, exist_ok=True)
     takes: list[Take | None] = [None] * len(episode.beats)
-    for chapter in chapters(episode):
-        lines = [f"[{beat.tone}] {beat.say}" if beat.tone else beat.say for _, beat in chapter]
-        take, times = one_take(episode, " ".join(lines))
+    for voice, spoken_by in parts(episode):
+        lines = [f"[{beat.tone}] {beat.say}" if beat.tone else beat.say for _, beat in spoken_by]
+        take, times = one_take(voice, " ".join(lines))
         cuts = opened(samples("-i", take), spans(lines, times))
-        # The model keeps its own pace from take to take, so each is brought to the episode's.
-        pace = sum(len(beat.say) for _, beat in chapter) / sum(end - start for start, end in cuts)
-        tempo = min(max(episode.pace / pace, 1.0), FASTEST)
+        # The model keeps its own pace from take to take, so the narrator is brought to the
+        # episode's. Whoever reads another person's words keeps their own.
+        pace = sum(len(beat.say) for _, beat in spoken_by) / sum(end - start for start, end in cuts)
+        tempo = min(max(episode.pace / pace, 1.0), FASTEST) if voice == episode.voice else 1.0
         first = 0
-        for (number, beat), line, (start, end) in zip(chapter, lines, cuts, strict=True):
+        for (number, beat), line, (start, end) in zip(spoken_by, lines, cuts, strict=True):
             path = folder / f"{number:02}.wav"
             ffmpeg("-ss", start, "-to", end, "-i", take, "-af", f"atempo={tempo:.3f}",
                    "-ar", 48000, "-ac", 2, path)  # fmt: skip
@@ -69,14 +70,16 @@ def cued(beat: Beat) -> list[int | None]:
     return found
 
 
-def chapters(episode: Episode) -> list[list[tuple[int, Beat]]]:
-    found: list[list[tuple[int, Beat]]] = []
+def parts(episode: Episode) -> list[tuple[str, list[tuple[int, Beat]]]]:
+    """What each voice says in each chapter. A person without a voice is read by the narrator."""
+    chapters: list[dict[str, list[tuple[int, Beat]]]] = []
     for number, beat in enumerate(episode.beats):
-        if beat.chapter or not found:
-            found.append([])
+        if beat.chapter or not chapters:
+            chapters.append({})
         if beat.say:
-            found[-1].append((number, beat))
-    return found
+            reader = episode.people[beat.by].voice if beat.by else ""
+            chapters[-1].setdefault(reader or episode.voice, []).append((number, beat))
+    return [part for chapter in chapters for part in chapter.items()]
 
 
 def spans(lines: list[str], times: dict[str, Any]) -> list[tuple[float, float]]:
@@ -113,18 +116,18 @@ def opened(take: Sound, cuts: list[tuple[float, float]]) -> list[tuple[float, fl
     return found
 
 
-def one_take(episode: Episode, text: str) -> tuple[Path, dict[str, Any]]:
+def one_take(voice: str, text: str) -> tuple[Path, dict[str, Any]]:
     settings = {
         "stability": 0.5,
         "similarity_boost": 0.8,
     }
     asked = {"text": text, "model_id": MODEL, "voice_settings": settings}
     body = json.dumps(asked).encode()
-    name = hashlib.sha256(episode.voice.encode() + body).hexdigest()[:16]
+    name = hashlib.sha256(voice.encode() + body).hexdigest()[:16]
     audio, times = cache() / f"{name}.mp3", cache() / f"{name}.json"
     if not times.exists():
         request = urllib.request.Request(
-            f"{API}/{episode.voice}/with-timestamps",
+            f"{API}/{voice}/with-timestamps",
             data=body,
             headers={
                 "xi-api-key": os.environ["ELEVENLABS_API_KEY"],

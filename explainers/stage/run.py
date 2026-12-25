@@ -18,6 +18,7 @@ import atlas  # noqa: E402
 import candles  # noqa: E402
 import cards  # noqa: E402
 import chart  # noqa: E402
+import desk  # noqa: E402
 import hold  # noqa: E402
 import jar  # noqa: E402
 import street  # noqa: E402
@@ -41,6 +42,7 @@ SETS = {
     "weeks": weeks,
     "street": street,
     "cards": cards,
+    "desk": desk,
 }
 
 
@@ -92,7 +94,8 @@ def ready(stage: Set, shot: dict, n: int) -> None:
 
 
 def standing(stage: Set, before: dict | None, shot: dict, n: int) -> Camera:
-    """Where the camera is. It cuts to a set, and then it moves from shot to shot."""
+    """Where the camera is. It cuts to a set, and then it moves from shot to shot. `before` is the
+    last shot of the same set, however long ago."""
 
     def at(one: dict, frames: int) -> Camera:
         # The television holds for half a minute, and there the camera must not stop.
@@ -101,7 +104,7 @@ def standing(stage: Set, before: dict | None, shot: dict, n: int) -> Camera:
         return creep(stage.camera(one), drift + one["push"] * frames / one["frames"])
 
     here = at(shot, n)
-    if not before or before["first"] + before["frames"] != shot["first"]:
+    if not before or shot["cut"]:
         return here
     share = min(n / (shot["travel"] * FPS), 1.0)
     return travel(at(before, before["frames"] + n), here, share, stage.rise)

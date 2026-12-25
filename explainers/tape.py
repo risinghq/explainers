@@ -62,6 +62,10 @@ def build(episode: Episode, takes: list[Take | None]) -> None:
         printed[str(name)]().save(episode.out / f"{name}.png")
     for key in {str(s["paper"]) for s in shots} - {""}:
         papers.printed(episode.papers[key]).save(episode.out / f"paper-{key}.png")
+    for key, person in episode.people.items():
+        if person.portrait:
+            face = papers.portrait(episode.papers[person.portrait])
+            face.save(episode.out / f"person-{key}.png")
 
     with tempfile.TemporaryDirectory() as work:
         listed = [(beat, shot) for beat in episode.beats for shot in beat.shots]
@@ -129,13 +133,17 @@ def mix(
     total = sum(map(sum, counts))
     said, room = (np.zeros((round(total / FPS * RATE), 2), "f4") for _ in range(2))
     levels = {key: loudness("-i", film) for key, film in films.items() if not silent(film)}
-    voice = np.concatenate([samples("-i", v) for v in voices if v])
-    raise_voice = SPEECH - measured(voice, work)
+    lines: dict[str, list[Sound]] = {}
+    for beat, path in zip(episode.beats, voices, strict=True):
+        if path:
+            lines.setdefault(beat.by, []).append(samples("-i", path))
+    # Every reader is recorded at a level of their own.
+    raised = {by: SPEECH - measured(np.concatenate(said_by), work) for by, said_by in lines.items()}
 
     start = 0
     for beat, path, frames in zip(episode.beats, voices, counts, strict=True):
         if path:
-            lay(said, samples("-i", path) * gain(raise_voice), start)
+            lay(said, samples("-i", path) * gain(raised[beat.by]), start)
         elif beat.plays:
             speaks = beat.shots[0]
             clip = excerpt(films[speaks.media], speaks.at, beat.plays, CLIP)

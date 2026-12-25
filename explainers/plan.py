@@ -31,10 +31,12 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
     tables: dict[str, Table] = {}
     first, still, frames = 1, 0, 0
     before: Shot | None = None
+    lay = ""
 
     for b, beat in enumerate(episode.beats):
         for s, shot in enumerate(beat.shots):
-            stays = before is not None and before.set == shot.set
+            lies = subject(beat, shot)
+            stays = before is not None and before.set == shot.set and lay == lies
             held = stays and before is not None and view(before) == view(shot)
             still = still + frames if held else 0
             moves = stays and not held
@@ -42,25 +44,33 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
             # On the television the camera has nothing to reach, so it takes the whole shot.
             travel = frames / FPS if shot.set == "tv" else min(0.8 * frames / FPS, 3.2)
 
-            if shot.clear:
+            if shot.clear or (shot.set == "cards" and not stays):
                 tables[shot.set] = Table()
             table = tables.setdefault(shot.set, Table())
-            slides = bool(shot.paper) and shot.paper not in table.papers
+            slides = bool(shot.paper) and shot.paper not in table.papers[-1:]
             shots.append({
                 "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
                 "push": shot.push, "first": first, "frames": frames, "text": shot.text,
                 "count": shot.count, "marked": shot.marked, "level": shot.level, "still": still,
-                "travel": travel,
+                "travel": travel, "cut": not stays, "part": shot.part or (0.0, 1.0),
                 # What a shot adds waits until the camera is nearly there and its paper lies still.
                 "wait": min(max(0.6 * travel if moves else 0.25, 0.9 if slides else 0.0),
                             0.4 * frames / FPS),
-                **added(episode, table, shot, held),
+                **(carded(episode, beat, shot, frames) if shot.set == "cards" else {}),
+                **added(episode, table, shot, held, slides),
             })  # fmt: skip
 
             first += frames
-            before = shot
+            before, lay = shot, lies
             clear_away(tables[shot.set], shot)
     return shots
+
+
+def subject(beat: Beat, shot: Shot) -> str:
+    """What the camera cannot leave without a cut: the one card that lies there, or a room."""
+    if shot.set == "cards":
+        return shot.person or beat.by or shot.camera
+    return "room" if shot.camera == "room" else ""
 
 
 def clear_away(table: Table, shot: Shot) -> None:
@@ -80,7 +90,20 @@ def view(shot: Shot) -> tuple[object, ...]:
     return shot.camera, shot.place if shot.camera in ("place", "hole") else None
 
 
-def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
+def carded(episode: Episode, beat: Beat, shot: Shot, frames: int) -> Plan:
+    """The portrait that lies on the cards, what its person says, and when their voice ends."""
+    key = shot.person or beat.by
+    if not key:
+        return {"person": None, "quote": "", "said": 1.0}
+    person = episode.people[key]
+    return {
+        "person": {"name": person.name, "picture": f"person-{key}.png" if person.portrait else ""},
+        "quote": beat.say if beat.by else "",
+        "said": 1 - beat.hold * FPS / frames,
+    }
+
+
+def added(episode: Episode, table: Table, shot: Shot, held: bool, slides: bool) -> Plan:
     """What the shot puts on its table, and what already lay there."""
     sheet = SHEETS.get(shot.set, sheets.PERU)
     spot = sheet.spot(shot.place) if shot.place else None
@@ -89,7 +112,6 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
     pinned = shot.set == "map" and shot.camera != "hole"  # that camera looks at what a pin left
     if spot and pinned and spot not in landing and spot not in table.pins:
         landing[spot] = True
-    table.pins |= {sheet.spot(sheets.PLACES[p]): True for p in shot.under}
     pulled = [sheet.spot(sheets.PLACES[p]) for p in shot.out]
     # A pin that stands is not put in again.
     landing = {at: red for at, red in landing.items() if at not in table.pins}
@@ -105,15 +127,16 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
         # A label may not vanish while the camera looks at it, so the next one goes under it.
         table.labels[where] = [*(lie if held else []), shot.text]
 
-    slides = bool(shot.paper) and shot.paper not in table.papers
     if slides:
-        table.papers.append(shot.paper)
+        # One that lies lower in the pile is taken out of it.
+        table.papers = [*(name for name in table.papers if name != shot.paper), shot.paper]
     drawn_over = () if shot.lit else shot.marks
     ruled = [(shot.paper, m) for m in drawn_over if (shot.paper, m) not in table.marks]
     table.marks += ruled
 
-    acted = [act for act in shot.acts if act not in table.acts]
-    table.acts += acted
+    # An inspector who has seen one stretch of the street goes on with the next.
+    acted = [act for act in shot.acts if act not in table.acts or shot.part]
+    table.acts += [act for act in acted if act not in table.acts]
 
     sailing = shot.routes if shot.boat else ()
     table.boats += sailing
@@ -154,9 +177,9 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool) -> Plan:
 def lying(episode: Episode, name: str, slides: bool) -> Plan:
     paper = episode.papers[name]
     return {
-        "name": name, "picture": f"paper-{name}.png", "wide": paper.wide, "at": paper.at,
-        "turn": paper.turn, "photo": paper.photo, "pages": paper.pages, "over": paper.over,
-        "marks": paper.marks, "report": paper.page, "new": slides,
+        "name": name, "picture": f"paper-{name}.png", "wide": paper.wide, "turn": paper.turn,
+        "photo": paper.photo, "pages": paper.pages, "marks": paper.marks, "report": paper.page,
+        "new": slides,
     }  # fmt: skip
 
 

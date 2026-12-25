@@ -27,6 +27,12 @@ def problems(episode: Episode) -> list[str]:
         if p.license not in REUSABLE | {QUOTED}
     ]
 
+    found += [
+        f"person {key}: unknown portrait {p.portrait!r}"
+        for key, p in episode.people.items()
+        if p.portrait and p.portrait not in episode.papers
+    ]
+
     for number, beat in enumerate(episode.beats, 1):
         where = f"beat {number}"
 
@@ -67,6 +73,14 @@ def problems(episode: Episode) -> list[str]:
         ]
 
         cited = [episode.claims[c] for c in beat.claims if c in episode.claims]
+        found += [
+            f"{where}: unknown person {key!r}"
+            for key in dict.fromkeys([beat.by, *(s.person for s in beat.shots)])
+            if key and key not in episode.people
+        ]
+        if beat.by and not any(plain(beat.say) in plain(c.quote) for c in cited):
+            found.append(f"{where}: no cited source has these words of {beat.by!r}")
+
         titles = [m.title for _, m in films]
         support = numbers(" ".join([*titles, *(f"{c.title} {c.quote}" for c in cited)]))
         counted = [

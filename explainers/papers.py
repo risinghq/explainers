@@ -8,6 +8,7 @@ from explainers.media import download
 from explainers.sheets import INK, ITALIC, SERIF, aged
 
 ACROSS = 1800  # pixels
+PORTRAIT = (950, 1250)
 SHEET = (236, 225, 198)
 BED = 0.016  # the share of a scan's width at each edge that is not paper
 
@@ -37,6 +38,11 @@ def printed(paper: Paper) -> Image.Image:
     ImageDraw.Draw(grey).rectangle((0, 0, *grey.size), outline=255, width=round(BED * grey.width))
     ink = grey.convert("RGB")
     return aged(ImageChops.multiply(ink, Image.new("RGB", image.size, SHEET)))
+
+
+def portrait(paper: Paper) -> Image.Image:
+    """A photograph at the shape of a portrait card. What is too tall loses its foot."""
+    return ImageOps.fit(printed(paper), PORTRAIT, centering=(0.5, 0.0))
 
 
 def typeset(paper: Paper) -> Image.Image:

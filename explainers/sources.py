@@ -59,7 +59,9 @@ def appearances(episode: Episode) -> tuple[Times, Times]:
             said.setdefault(claim, []).append(times[0])
 
         for shot, time in zip(beat.shots, times, strict=True):
-            name = shot.media or shot.paper
+            shown = shot.person or (beat.by if shot.set == "cards" else "")
+            face = episode.people[shown].portrait if shown else ""
+            name = shot.media or shot.paper or face
             if name and name != before:
                 seen.setdefault(name, []).append(time)
             before = name

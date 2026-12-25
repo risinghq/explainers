@@ -1,5 +1,5 @@
-"""A printed map on a wooden table, and what gathers on it: pins, pencil lines, label tape, a paper
-boat, and the letters and photographs beside it."""
+"""A printed map on a wooden table, and what gathers on it: pins, pencil lines, label tape and a
+paper boat."""
 
 import math
 import random
@@ -10,7 +10,6 @@ from pathlib import Path
 import bpy
 from mathutils import Vector, noise
 from origami import boat
-from papers import Paper
 from parts import (
     FPS,
     TABLE,
@@ -25,7 +24,7 @@ from parts import (
     table,
     turned,
 )
-from pencil import Line, drawing, hold, marker, pencil, stroke
+from pencil import Line, drawing, hold, pencil, stroke
 
 WIDE = 0.42
 FALLS = 0.3  # seconds that a pin takes to land
@@ -80,12 +79,7 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
     heads = {key: pin(scene, RED if key[2] else WHITE) for key in sorted(stuck)}
     holes = {tuple(h["spot"]): hole(scene, on(tuple(h["spot"])))
              for shot in shots for h in shot["holes"]}  # fmt: skip
-    slid = {p["name"]: p for shot in shots for p in shot["papers"]}
-    papers = {
-        name: Paper(scene, p, out, TABLE + 0.001, k) for k, (name, p) in enumerate(slid.items())
-    }
 
-    ruled = {(m["paper"], m["mark"]): m["line"] for shot in shots for m in shot["ruled"]}
     lines = {}
     width = 0.0034 if near else 0.0026
     for shot in shots:
@@ -93,21 +87,8 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
             key = route["name"], route["maybe"]
             if key not in lines:
                 lines[key] = Line(scene, traced(route["points"], on), width, dashed=route["maybe"])
-    for (paper, mark), line in ruled.items():
-        # A mark of four numbers is a ring in pencil, and one of three is the marker's.
-        wet = len(line) == 3
-        lines[paper, mark] = Line(
-            scene, papers[paper].ruled(line), 0.0036 if wet else 0.0012, wet=wet
-        )
-        papers[paper].carry(lines[paper, mark])
 
-    def pile(shot: dict) -> None:
-        """Each shot has its own piles: after the table was cleared, the first sheet lies low."""
-        lying = [papers[p["name"]] for p in shot["papers"]]
-        for k, sheet in enumerate(lying):
-            sheet.settle(lying[:k])
-
-    tools = {"pencil": pencil(scene), "marker": marker(scene)}
+    blue = pencil(scene)
     sailed = {b["route"] for shot in shots for b in shot["boats"]}
     boats = {route: add(scene, "boat", boat(BOAT)) for route in sorted(sailed)}
 
@@ -155,10 +136,6 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
                 rows[spot] = max(rows.get(spot, 0), tag["row"])
 
     def follow(shot: dict) -> Camera | None:
-        pile(shot)
-        if shot["paper"]:
-            known = papers[shot["paper"]]
-            return known.camera([known.marks[mark] for mark in shot["marks"]])
         if shot["camera"] == "hole":
             foot = on(shot["spot"])
             return Camera(foot + Vector((0.012, -0.085, 0.062)), foot, 50, 11)
@@ -169,11 +146,9 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         return Camera(foot + eye, foot + look, 50, 11)
 
     def pose(shot: dict, n: int) -> None:
-        pile(shot)
         for line in lines.values():
             line.upto(0.0)
         known = [(lines[r["name"], r["maybe"]], r["new"]) for r in shot["routes"]]
-        known += [(lines[m["paper"], m["mark"]], m["new"]) for m in shot["ruled"]]
         for line, new in known:
             if not new:
                 line.upto(1.0)
@@ -188,29 +163,9 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) ->
         # A boat that sails draws its own route.
         mine = [line for line, new in known if new and not any(sailing.values())]
         drawn, tip = stroke(mine, far) if mine else ([], None)
-        if tip and shot["paper"]:
-            # The lines of a sheet were traced before anything lay under it.
-            tip.z += papers[shot["paper"]].up
         for line, share in zip(mine, drawn, strict=True):
             line.upto(share)
-        used = (
-            "marker" if any(m["new"] and len(m["line"]) == 3 for m in shot["ruled"]) else "pencil"
-        )
-        for name, tool in tools.items():
-            hold(tool, tip if name == used else None, n / FPS, lifted)
-
-        lying = {p["name"]: p["new"] for p in shot["papers"]}
-        for name, sheet in papers.items():
-            if name in shot["off"]:
-                sheet.lift(n / FPS - shot["wait"])
-            elif name in lying:
-                sheet.put(n / FPS if lying[name] else None)
-            else:
-                sheet.put(0.0)
-
-        for name, sheet in papers.items():
-            marks = [sheet.marks[m] for m in shot["lit"]] if name == shot["paper"] else []
-            sheet.shade(marks, n / FPS - shot["wait"])
+        hold(blue, tip, n / FPS, lifted)
 
         stand(shot, n)
 
