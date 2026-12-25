@@ -754,7 +754,7 @@ shots = [
 say = "Ese mosquito es el Aedes aegypti, el mismo que transmite el dengue."
 claims = ["campaign", "adult"]
 hold = 0.6
-shots = [{ media = "aedes", at = 163.0, camera = "screen", text = "AEDES AEGYPTI" }]
+shots = [{ media = "aedes", at = 146, camera = "screen", text = "AEDES AEGYPTI" }]
 
 [[beats]]
 tone = "serious"
@@ -823,7 +823,7 @@ hold = 0.6
 shots = [
   { media = "inspector", at = 541, camera = "screen" },
   { media = "inspector", at = 794, camera = "screen", cue = "Por eso" },
-  { media = "inspector", at = 520, camera = "screen", cue = "Si su jefe" },
+  { media = "inspector", at = 520.8, camera = "screen", cue = "Si su jefe" },
   { media = "inspector", at = 782, camera = "screen", cue = "perdían" },
 ]
 
@@ -949,7 +949,7 @@ claims = ["closed", "watch"]
 hold = 1.5
 shots = [
   { set = "continent", camera = "north", text = "1969: CERRADO" },
-  { media = "inspector", at = 684, camera = "room", cue = "El Perú" },
+  { media = "inspector", at = 683.5, camera = "room", cue = "El Perú" },
   { media = "tampa", at = 1003.4, camera = "room", cue = "pero con el tiempo" },
 ]
 
@@ -1021,7 +1021,7 @@ say = "En Iquitos se calcula que pudo enfermarse una de cada cuatro personas. Fu
 claims = ["epidemic", "quarter", "confirmed"]
 hold = 1.5
 shots = [
-  { set = "map", camera = "place", place = [-73.25, -3.75], text = "UNO DE CADA CUATRO" },
+  { set = "map", camera = "place", place = [-73.25, -3.75], text = "IQUITOS: 25 %" },
   { set = "map", paper = "boletin", cue = "Fue la primera", push = 0.08 },
 ]
 
@@ -1096,7 +1096,7 @@ shots = [{ media = "piura", at = 313.4, camera = "screen", text = "CUARTO PODER,
 say = "El personal de salud volvió a ir casa por casa, pero algunos vecinos no los dejaban entrar."
 claims = ["doors"]
 hold = 0.2
-shots = [{ media = "inspector", at = 306, camera = "room" }]
+shots = [{ media = "inspector", at = 303.5, camera = "room" }]
 
 [[beats]]
 plays = 4.6
