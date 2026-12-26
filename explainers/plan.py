@@ -39,11 +39,10 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
     for b, beat in enumerate(episode.beats):
         for s, shot in enumerate(beat.shots):
             lies = subject(beat, shot)
-            enters = before is not None and (before.camera, shot.camera) == ("door", "room")
-            stays = before is not None and before.set == shot.set and (lay == lies or enters)
+            stays = before is not None and before.set == shot.set and lay == lies
             held = stays and before is not None and view(before) == view(shot)
             frames = counts[b][s]
-            moves = stays and not held and (enters or frames >= SETTLES * FPS)
+            moves = stays and not held and frames >= SETTLES * FPS
             travel = min(0.7 * frames / FPS, 2.8)
 
             if shot.clear or (shot.set == "cards" and not stays):
@@ -55,7 +54,7 @@ def planned(episode: Episode, counts: list[list[int]]) -> list[Plan]:
                 "first": first, "frames": frames, "text": shot.text, "count": shot.count,
                 "marked": shot.marked, "level": shot.level, "travel": travel,
                 "cut": not (held or moves), "rises": 0.0, "sinks": 0.0,
-                "part": shot.part or (0.0, 1.0),
+                "visit": shot.visit,
                 # What a shot adds waits until the camera is nearly there and its paper lies still.
                 "wait": min(max(0.6 * travel if moves else 0.25, 0.9 if slides else 0.0),
                             0.4 * frames / FPS),
@@ -83,10 +82,13 @@ def joined(shots: list[Plan]) -> None:
 
 
 def subject(beat: Beat, shot: Shot) -> str:
-    """What the camera cannot leave without a cut: the portraits that lie there, or a room."""
+    """What the camera cannot leave without a cut: the portraits that lie there, or a month."""
     if shot.set == "cards":
         return " ".join(shot.people) or beat.by or shot.camera
-    return "room" if shot.camera == "room" else ""
+    if shot.set == "house":
+        # The inspector stands in the door, so the camera cannot walk out through it.
+        return "door" if shot.camera in ("threshold", "arrival") else f"visit {shot.visit}"
+    return ""
 
 
 def clear_away(table: Table, shot: Shot) -> None:
@@ -147,8 +149,8 @@ def added(episode: Episode, table: Table, shot: Shot, held: bool, slides: bool) 
     ruled = [(shot.paper, m) for m in drawn_over if (shot.paper, m) not in table.marks]
     table.marks += ruled
 
-    # An inspector who has seen one stretch of the street goes on with the next.
-    acted = [act for act in shot.acts if act not in table.acts or shot.part]
+    # The inspector comes back every month. Everything else happens once.
+    acted = [act for act in shot.acts if act not in table.acts or act == "visit"]
     table.acts += [act for act in acted if act not in table.acts]
 
     sailing = shot.routes if shot.boat else ()

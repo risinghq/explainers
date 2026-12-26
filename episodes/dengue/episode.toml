@@ -1207,8 +1207,7 @@ hold = 0.3
 shots = [
   { set = "map", camera = "place", place = [-79.03, -8.11], off = ["PAITA, 1919", "EL VIRUS", "EL MOSQUITO"], text = "LA LIBERTAD, 1938" },
   { media = "aedes", at = 24.3, camera = "screen", cue = "y consistía" },
-  { set = "street", camera = "door", cue = "Un inspector", acts = ["visit"], part = [0.375, 0.5] },
-  { set = "street", camera = "room", cue = "y revisaba" },
+  { set = "house", camera = "room", cue = "Un inspector", acts = ["visit"] },
   { media = "inspector", at = 329, camera = "screen", cue = "floreros", text = "EE. UU., 1945" },
   { media = "inspector", at = 398, camera = "screen", cue = "barriles" },
   { media = "tampa", at = 501, camera = "screen", cue = "macetas" },
@@ -1236,24 +1235,31 @@ shots = [
 tone = "intrigued"
 say = "En octubre de 1940, después de dos años de trabajo, los inspectores ya no encontraron ninguna larva en Trujillo."
 claims = ["zero"]
-hold = 2.2
-shots = [{ set = "street", camera = "street", acts = ["visit"], part = [0.5, 1.0], text = "TRUJILLO, OCTUBRE DE 1940" }]
+hold = 2.6
+shots = [
+  { set = "house", camera = "room", visit = 1, acts = ["visit"], text = "TRUJILLO, OCTUBRE DE 1940" },
+  { set = "house", camera = "jar", visit = 1, cue = "los inspectores" },
+]
+
+# The same door for the third time. The camera is at the jar before the narrator says what is in it.
 
 [[beats]]
-say = "Pero siguieron buscando. Y en diciembre volvieron a aparecer."
+say = "Pero siguieron buscando."
 claims = ["again"]
-hold = 3.0
-shots = [
-  { media = "inspector", at = 303.5, camera = "screen" },
-  { set = "street", camera = "found", cue = "Y en diciembre", acts = ["found"], weight = 2 },
-  { set = "street", camera = "room", cue = "a aparecer", acts = ["larvae"] },
-]
+hold = 1.6
+shots = [{ set = "house", camera = "room", visit = 2, acts = ["visit"] }]
+
+[[beats]]
+say = "Y en diciembre volvieron a aparecer."
+claims = ["again"]
+hold = 3.4
+shots = [{ set = "house", camera = "jar", visit = 2, acts = ["larvae"] }]
 
 [[beats]]
 say = "Lazarte anotó dónde:"
 claims = ["station"]
-hold = 1.4
-shots = [{ set = "street", camera = "station", text = "ESTACIÓN DEL FERROCARRIL" }]
+hold = 2.2
+shots = [{ set = "house", camera = "threshold", visit = 2, acts = ["open"], text = "ESTACIÓN DEL FERROCARRIL", clear = true }]
 
 [[beats]]
 by = "lazarte"
@@ -1265,8 +1271,8 @@ shots = [{ set = "cards", camera = "person" }]
 [[beats]]
 say = "Lo más probable, concluyó, era que el mosquito hubiera llegado en algún vehículo desde Laredo, un pueblo vecino."
 claims = ["laredo"]
-hold = 0.8
-shots = [{ set = "street", camera = "arrival", acts = ["bus"], text = "DESDE LAREDO" }]
+hold = 1.4
+shots = [{ set = "house", camera = "arrival", visit = 2, acts = ["bus"], text = "DESDE LAREDO" }]
 
 [[beats]]
 tone = "warm"
@@ -1274,7 +1280,7 @@ say = "Trujillo le enseñó dos cosas. Una ciudad limpia se podía volver a infe
 claims = ["laredo", "valley", "again"]
 hold = 1.5
 shots = [
-  { set = "street", camera = "station" },
+  { set = "house", camera = "room", visit = 1, acts = ["open", "larvae"], clear = true },
   { media = "inspector", at = 782, camera = "screen", cue = "fue porque" },
 ]
 
@@ -1362,7 +1368,7 @@ say = "Lo que pasaba entre Laredo y Trujillo también pasaba entre países. Por 
 claims = ["laredo", "pact", "bureau"]
 hold = 0.5
 shots = [
-  { set = "street", camera = "arrival", acts = ["visit", "bus"], part = [0.6, 1.0], clear = true },
+  { set = "house", camera = "arrival", acts = ["open", "bus"], clear = true },
   { set = "continent", camera = "whole", cue = "Por eso", clear = true },
   { set = "continent", camera = "table", cue = "La campaña", text = "DESDE 1947" },
 ]
@@ -1391,7 +1397,7 @@ say = "Era lo mismo que había pasado en Trujillo en octubre de 1940, pero en to
 claims = ["declared", "zero", "again"]
 hold = 1.5
 shots = [
-  { set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], clear = true },
+  { set = "house", camera = "room", visit = 1, acts = ["visit"], clear = true },
   { set = "map", camera = "country", cue = "pero en todo", text = "LIBRE DESDE 1958", clear = true },
 ]
 
@@ -1690,7 +1696,7 @@ claims = ["zero", "again", "dinner"]
 hold = 2.5
 shots = [
   { media = "inspector", at = 303.5, camera = "screen" },
-  { set = "street", camera = "found", cue = "encontró", acts = ["visit", "found"], part = [0.6, 1.0], clear = true },
+  { set = "house", camera = "jar", visit = 2, cue = "encontró", acts = ["open", "larvae"], clear = true },
   { set = "cards", camera = "group", cue = "En 1990", people = ["lazarte", "suarez"] },
 ]
 
@@ -1744,7 +1750,7 @@ say = "En Trujillo siguieron buscando después de llegar a cero. En Lima, el tra
 claims = ["zero", "again", "fading", "north-lima"]
 hold = 1.8
 shots = [
-  { set = "street", camera = "street", acts = ["visit"], part = [0.53, 1.0], clear = true },
+  { set = "house", camera = "room", visit = 2, acts = ["visit"], clear = true },
   { set = "houses", camera = "all", cue = "En Lima", count = 47, marked = 30 },
 ]
 
@@ -1836,7 +1842,7 @@ say = "En Trujillo tardaron dos meses en descubrir que había vuelto. En la selv
 claims = ["zero", "again", "unnoticed"]
 hold = 1.5
 shots = [
-  { set = "street", camera = "station", acts = ["visit", "found"], part = [0.6, 1.0], clear = true },
+  { set = "house", camera = "room", visit = 2, acts = ["larvae"], clear = true },
   { set = "map", camera = "spread", cue = "En la selva" },
 ]
 

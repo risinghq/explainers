@@ -1,60 +1,41 @@
-"""The look of a staged place at night: plain dark models in fog, people as still white shapes,
-trails that show the way something went, and name tags.
+"""The look of a staged place: a dark room, a misty morning outside it, people as still dark shapes
+against the light, trails that show the way something went, and name tags.
 
-A person is an outline and no more, because no source says how they looked. Nobody walks. A figure
-fades in where a source puts a person, holds its pose and fades out.
+A person is an outline and no more, because no source says how they looked. Nobody walks. A door
+opens on a figure that stands in its pose, and closes on it again.
 """
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import bpy
-from cutouts import Outline, box, cut, stand
+from cutouts import box, cut, stand
 from mathutils import Matrix, Vector
 from parts import ASSETS, Place, add, solid, surface
 
-FOG: Place = (0.0125, 0.0133, 0.0120)
-CLEAR = 9.0  # metres that the camera sees before the fog begins
-THICKNESS = 34.0  # metres of fog that hide about two thirds of a thing
+FOG: Place = (0.40, 0.41, 0.39)
+CLEAR = 7.0  # metres that the camera sees before the mist begins
+THICKNESS = 26.0  # metres of mist that hide about two thirds of a thing
+SKY = 12.0  # watts of sky for each square metre of a door or a window
+SUNS = ((34, 14), (37, -8), (32, 24))  # how high the sun of each visit stands, and how far aside
 
 WHITE: Place = (0.86, 0.86, 0.82)
 WARM: Place = (1.0, 0.76, 0.36)
 RED: Place = (1.0, 0.025, 0.02)
+SHAPE: Place = (0.006, 0.006, 0.006)  # a person who stands against the light
 
 DARK, PLAIN, PALE = 0.05, 0.11, 0.42  # how much light the ground, the walls and the frames return
 
 
 @dataclass(frozen=True)
 class Figure:
-    """Someone in one pose, and the light that falls from them on the place."""
+    """Someone in one pose. A door or the dark between two shots brings them and takes them away."""
 
     thing: bpy.types.Object
-    seen: bpy.types.NodeSocket
-    light: bpy.types.Object
-    power: float
 
-    def show(self, share: float) -> None:
-        self.seen.default_value = share
-        self.light.data.energy = self.power * share
-        for part in (self.thing, self.light):
-            part.hide_render = share <= 0
-
-
-@dataclass(frozen=True)
-class Shine:
-    """A surface that glows, such as a window, and the light that it throws."""
-
-    thing: bpy.types.Object
-    glow: bpy.types.Node
-    light: bpy.types.Object
-    power: float
-
-    def show(self, colour: Place, share: float) -> None:
-        self.glow.inputs["Color"].default_value = (*colour, 1)
-        self.glow.inputs["Strength"].default_value = share
-        self.light.data.color, self.light.data.energy = colour, self.power * share
-        for part in (self.thing, self.light):
-            part.hide_render = share <= 0
+    def show(self, there: bool) -> None:
+        self.thing.hide_render = not there
 
 
 @dataclass(frozen=True)
@@ -94,21 +75,58 @@ def ramp(share: float) -> float:
     return share * share * (3 - 2 * share)
 
 
-def dark(scene: bpy.types.Scene) -> None:
-    """Fog without end, and a moon so weak that it only parts the walls from the sky. What a viewer
-    should look at brings its own light: a person, a window, the lamps of a bus."""
-    scene.world = bpy.data.worlds.new("night")
+def morning(
+    scene: bpy.types.Scene, openings: list[tuple[float, float, float, float]], y: float
+) -> Callable[[int], None]:
+    """A low sun over a misty street. A room gets no light but what comes in through its `openings`
+    (left, low, right, high) in the wall whose outer face is at `y`. Returns what sets the sun for
+    a month."""
+    scene.world = bpy.data.worlds.new("morning")
     background = scene.world.node_tree.nodes["Background"]
     background.inputs["Color"].default_value = (*FOG, 1)
 
-    moon = bpy.data.lights.new("moon", "SUN")
-    moon.energy, moon.color, moon.angle = 0.5, (0.92, 1.0, 0.94), 0.4
-    add(scene, "moon", moon).rotation_euler = (math.radians(48), 0, math.radians(-38))
+    light = bpy.data.lights.new("sun", "SUN")
+    light.energy, light.color, light.angle = 3.2, (1.0, 0.90, 0.76), math.radians(1.5)
+    sun = add(scene, "sun", light)
+
+    for left, low, right, high in openings:
+        # An eye in a dark room opens up. More sky comes in here than the street itself shows.
+        wide, tall = right - left, high - low
+        sky = bpy.data.lights.new("sky", "AREA")
+        sky.shape, sky.size, sky.size_y = "RECTANGLE", wide, tall
+        sky.energy, sky.color = SKY * wide * tall, (0.93, 0.98, 1.0)
+        source = add(scene, "sky", sky)
+        source.location = ((left + right) / 2, y, (low + high) / 2)
+        source.rotation_euler.x = math.radians(-90)
+        source.visible_camera = False
+
+    def month(k: int) -> None:
+        height, aside = SUNS[min(k, len(SUNS) - 1)]
+        sun.rotation_euler = (math.radians(height - 90), 0, math.radians(aside))
+
+    return month
+
+
+def grained(name: str, tone: float, scale: float, depth_of: float) -> bpy.types.Material:
+    """A plain model with a fine relief, such as mud that a hand has smoothed. Its tone is even:
+    only light from the side shows the relief."""
+    known = bpy.data.materials.get(name)
+    if known:
+        return known
+    material = plain(name, tone)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+
+    noise, bump = nodes.new("ShaderNodeTexNoise"), nodes.new("ShaderNodeBump")
+    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = scale, 7
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], noise.inputs["Vector"])
+    bump.inputs["Distance"].default_value = depth_of
+    links.new(noise.outputs[0], bump.inputs["Height"])
+    links.new(bump.outputs[0], nodes["Principled BSDF"].inputs["Normal"])
+    return material
 
 
 def plain(name: str, tone: float) -> bpy.types.Material:
-    """A smooth model without colour, that sinks into the fog. Its shape and the light on it are all
-    that there is to see, so it has no stains and no grain."""
+    """A smooth model without colour, that sinks into the mist."""
     known = bpy.data.materials.get(name)
     if known:
         return known
@@ -185,54 +203,14 @@ def shining(
     return source
 
 
-def figure(scene: bpy.types.Scene, pose: str, place: Place, *, turn: float, power: float) -> Figure:
+def figure(scene: bpy.types.Scene, pose: str, place: Place, *, turn: float) -> Figure:
     """A person from `people.blend`, with their feet at `place`, who faces right before the `turn`
-    in degrees. Their light has the `power` to show the wall and the ground beside them."""
+    in degrees. They are one dark shape without shading, and they throw a shadow into the room."""
     with bpy.data.libraries.load(str(ASSETS / "people.blend")) as (_, wanted):
         wanted.meshes = [pose]
-    material, seen = shape("figure")
-    thing = add(scene, "figure", wanted.meshes[0], material)
+    thing = add(scene, "figure", wanted.meshes[0], glowing("figure", SHAPE))
     thing.location, thing.rotation_euler.z = place, math.radians(turn)
-    thing.visible_diffuse = thing.visible_shadow = False
-
-    light = shining(scene, "body", WHITE, power, (place[0], place[1], place[2] + 1.3))
-    return Figure(thing, seen, light, power)
-
-
-def shape(name: str) -> tuple[bpy.types.Material, bpy.types.NodeSocket]:
-    """One flat white without any shading, and the input that shows it, from 0 to 1.
-
-    Only the first surface that a ray meets is there. Otherwise a half-shown body lets its far arm
-    and the inside of its helmet through."""
-    material = glowing(name, WHITE, 0.95)
-    nodes, links = material.node_tree.nodes, material.node_tree.links
-    mix = nodes["Mix Shader"]
-
-    first, share = nodes.new("ShaderNodeMath"), nodes.new("ShaderNodeMath")
-    first.operation, first.inputs[1].default_value = "LESS_THAN", 0.5
-    links.new(nodes.new("ShaderNodeLightPath").outputs["Transparent Depth"], first.inputs[0])
-    share.operation = "MULTIPLY"
-    links.new(first.outputs[0], share.inputs[0])
-    links.new(share.outputs[0], mix.inputs[0])
-    return material, share.inputs[1]
-
-
-def pane(scene: bpy.types.Scene, outline: Outline, place: Place, power: float) -> Shine:
-    """A window with light behind it. The light leaves through the whole opening, so the bars and
-    the frame before it throw their shadows on the pavement."""
-    material = glowing("pane", WARM)
-    thing = stand(cut(scene, "pane", [outline], material, 0.004), place)
-    thing.visible_diffuse = False
-
-    across, up = ([point[k] for point in outline] for k in (0, 1))
-    light = bpy.data.lights.new("pane light", "AREA")
-    light.shape, light.color = "RECTANGLE", WARM
-    light.size, light.size_y = max(across) - min(across), max(up) - min(up)
-    source = add(scene, "pane light", light)
-    source.location = (place[0] + (max(across) + min(across)) / 2, place[1] - 0.02,
-                       place[2] + (max(up) + min(up)) / 2)  # fmt: skip
-    source.rotation_euler.x = math.radians(-90)  # out to the street
-    return Shine(thing, material.node_tree.nodes["Emission"], source, power)
+    return Figure(thing)
 
 
 def trail(

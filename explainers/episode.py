@@ -75,7 +75,7 @@ class Shot:
     The camera cuts to a set and then moves from one of its shots to the next. What was put on a
     map or a chart stays there: pins, labels and pencil lines. Papers pile up on the desk, and one
     that is needed again comes back on top. A shot that says `clear` finds the table empty again, so
-    it must follow a shot on another set.
+    it must follow a shot on another set, or one that the camera cannot move on from.
 
     `cue` is the word of the line on which the shot starts. Without one, the beat's shots share its
     time by `weight`.
@@ -95,9 +95,9 @@ class Shot:
     happens on a set in the shot, and what has happened stays so.
 
     On the cards, `people` are those whose portraits lie there, in the order in which they come. In
-    a beat that someone speaks, the portrait is theirs and their words light up as they are read. On
-    the street, `part` is the stretch that the inspector visits in the shot, as shares of its
-    houses.
+    a beat that someone speaks, the portrait is theirs and their words light up as they are read. In
+    the house, `visit` counts the inspector's visits from 0. Each finds another light and other
+    things in the room.
     """
 
     set: str = "tv"
@@ -122,7 +122,7 @@ class Shot:
     off: tuple[str, ...] = ()
     lit: bool = False
     people: tuple[str, ...] = ()
-    part: tuple[float, float] | None = None
+    visit: int = 0
     weight: float = 1.0
     clear: bool = False
 

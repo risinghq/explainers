@@ -1,23 +1,16 @@
-"""What a street and a house have besides walls: slabs, steps, poles, wires, a table, a sink.
+"""What a street and a house have besides walls: poles, wires, steps, benches, bottles, a bucket.
 
-Each thing is there because the place would not work without it. They stay darker than the figures,
-and none of them glows, because a light in this film always means something.
+Each thing is there because the place would not work without it.
 """
 
-import math
-
 import bpy
-from night import PALE, PLAIN, plain
 from parts import Place, add, solid, turned
-from town import DOOR, FRONT
+from staged import PALE, PLAIN, plain
 
 Corners = tuple[Place, Place]
 
-KERB = -2.0  # where the pavement ends and the road begins
-ACROSS = -12.0  # the fronts of the houses on the other side
+KERB = -2.0  # where the pavement of the station ends and the road begins
 BOTTLE = [(0.0, 0.0), (0.04, 0.0), (0.04, 0.15), (0.014, 0.21), (0.014, 0.27), (0.0, 0.27)]
-JAR = [(0.0, 0.0), (0.06, 0.0), (0.07, 0.1), (0.05, 0.15), (0.055, 0.17), (0.0, 0.17)]
-POT = [(0.0, 0.0), (0.12, 0.0), (0.15, 0.16), (0.16, 0.17), (0.14, 0.17), (0.0, 0.15)]
 BUCKET = [(0.0, 0.0), (0.12, 0.0), (0.17, 0.3), (0.16, 0.3), (0.115, 0.03), (0.0, 0.03)]
 
 
@@ -46,46 +39,6 @@ def round_things(
     for place in places:
         thing = add(scene, "round", turned("round", outline, around=20), material)
         thing.location, thing.scale = place, (size,) * 3
-
-
-def lived_in(scene: bpy.types.Scene, start: float, end: float) -> None:
-    """The street from one end of the houses to the other, and the square of the station."""
-    paved(scene, start, end + 26)
-    a, b, _ = DOOR
-    lefts = [start + k * FRONT for k in range(round((end - start) / FRONT))]
-    steps = [((left + a - 0.25, -0.42, 0), (left + b + 0.25, 0, 0.13)) for left in lefts]
-    blocks(scene, "steps", steps, plain("trim", PLAIN * 1.5))
-    opposite(scene, start - 3 * FRONT, end - 3 * FRONT)
-    # Every second house has a pole. None stands between a camera and a door or a barrel.
-    wired(scene, [start + at for at in (-10.7, 3.3, 17.3, 31.3, 46.9, 60.0, 74.0)])
-    square(scene, end + 2)
-
-
-def paved(scene: bpy.types.Scene, start: float, end: float) -> None:
-    """Even slabs on the pavement. Their joints show its slope away from the camera."""
-    long, deep, joint = 1.15, 0.66, 0.02
-    slabs = [
-        ((start + k * long, KERB + 0.02 + row * deep, -0.02),
-         (start + (k + 1) * long - joint, KERB + (row + 1) * deep, 0.01))
-        for k in range(int((end - start) / long)) for row in range(3)
-    ]  # fmt: skip
-    blocks(scene, "slabs", slabs, plain("paving", PLAIN * 1.4))
-
-
-def opposite(scene: bpy.types.Scene, start: float, end: float) -> None:
-    """Doors and shutters on the houses across the street."""
-    frames, boards, y = [], [], ACROSS
-    for k in range(round((end - start) / FRONT)):
-        left = start + k * FRONT
-        for a, low, b, high in ((1.0, 0.0, 2.3, 2.8), (3.3, 0.9, 4.4, 2.7), (5.2, 0.9, 6.3, 2.7)):
-            frames.append(((left + a - 0.14, y, low), (left + b + 0.14, y + 0.08, high + 0.14)))
-            count = 6
-            for n in range(count):
-                x = left + a + (b - a) * n / count
-                boards.append(((x + 0.01, y, low + 0.02), (x + (b - a) / count - 0.01, y + 0.11,
-                                                          high)))  # fmt: skip
-    blocks(scene, "frames", frames, plain("trim", PLAIN * 1.5))
-    blocks(scene, "boards", boards, plain("door", PLAIN * 0.8))
 
 
 def wired(scene: bpy.types.Scene, along: list[float]) -> None:
@@ -142,91 +95,3 @@ def square(scene: bpy.types.Scene, left: float) -> None:
         ]
         benches += [((x + a, -0.62, 0.28), (x + a + 0.06, -0.17, 0.72)) for a in (0.1, 1.54)]
     blocks(scene, "benches", benches, wood)
-
-
-def furniture(scene: bpy.types.Scene, door: float) -> None:
-    """The room behind the door at `door`: it cooks at the back, eats on the right, and dries its
-    clothes in the yard."""
-    tiled(scene, door - 1.55, door + 5.05)
-    kitchen(scene, door)
-    dining(scene, (door + 3.3, 3.3, 0))
-    yard(scene, door + 2.2)
-    round_things(
-        scene, BUCKET, [(door + 0.75, 5.5, 0), (door + 4.0, 7.9, 0)], plain("tin", 0.2), 1.15
-    )
-
-
-def tiled(scene: bpy.types.Scene, left: float, right: float) -> None:
-    """Cement tiles of two tones."""
-    side = 0.4
-    tones: tuple[list[Corners], list[Corners]] = ([], [])
-    for row in range(21):
-        for k in range(math.ceil((right - left) / side)):
-            x, y = left + k * side, 0.4 + row * side
-            tones[(k + row) % 2].append(
-                ((x, y, -0.02), (x + side - 0.008, y + side - 0.008, 0.005))
-            )
-    blocks(scene, "tiles", tones[0], plain("tile", PLAIN * 1.5))
-    blocks(scene, "tiles", tones[1], plain("dark tile", PLAIN * 0.6))
-
-
-def kitchen(scene: bpy.types.Scene, door: float) -> None:
-    """A brick stove with its pots, two shelves above it, and a sink beside the back door."""
-    brick, wood, iron = plain("brick", PLAIN), plain("crate", PLAIN * 1.3), plain("frame", PALE)
-    x, y = door - 1.0, 8.05
-    rows = [
-        ((x + k * 0.26 + row % 2 * 0.13, y, row * 0.12), (x + k * 0.26 + row % 2 * 0.13 + 0.24,
-                                                         y + 0.75, row * 0.12 + 0.105))
-        for row in range(7) for k in range(9) if row > 4 or k not in (3, 4, 5)
-    ]  # fmt: skip
-    blocks(scene, "stove", rows, brick)
-    round_things(scene, POT, [(x + 0.5, y + 0.4, 0.84), (x + 1.6, y + 0.4, 0.84)], iron, 1.3)
-
-    shelves = [((x, y + 0.45, z), (x + 2.6, y + 0.73, z + 0.04)) for z in (1.65, 2.15)]
-    blocks(scene, "shelves", shelves, wood)
-    round_things(scene, BOTTLE, [(x + 0.2 + 0.17 * k, y + 0.6, 1.69) for k in range(6)], iron)
-    round_things(
-        scene, JAR, [(x + 1.5 + 0.24 * k, y + 0.6, 1.69) for k in range(4)], plain("clay", 0.2)
-    )
-    round_things(scene, JAR, [(x + 0.3 + 0.36 * k, y + 0.6, 2.19) for k in range(6)], iron, 1.2)
-
-    a, b = door + 4.15, door + 4.95
-    sink = [((a, 8.25, 0.72), (b, 8.33, 0.95)), ((a, 8.72, 0.72), (b, 8.8, 0.95)),
-            ((a, 8.25, 0.72), (a + 0.08, 8.8, 0.95)), ((b - 0.08, 8.25, 0.72), (b, 8.8, 0.95)),
-            ((a, 8.25, 0.68), (b, 8.8, 0.76)), ((a + 0.1, 8.4, 0), (b - 0.1, 8.75, 0.68)),
-            ((a + 0.37, 8.74, 0.95), (a + 0.42, 8.79, 1.35)),
-            ((a + 0.37, 8.5, 1.31), (a + 0.42, 8.79, 1.35)),
-            ((a + 0.37, 8.5, 1.23), (a + 0.42, 8.55, 1.35))]  # fmt: skip
-    blocks(scene, "sink", sink, iron)
-
-
-def dining(scene: bpy.types.Scene, place: Place) -> None:
-    """A table with what is left of a meal, and two chairs."""
-    wood, pale = plain("crate", PLAIN * 1.3), plain("frame", PALE)
-    top = [((0, k * 0.2, 0.72), (1.5, k * 0.2 + 0.19, 0.76)) for k in range(4)]
-    legs = [((x, y, 0), (x + 0.07, y + 0.07, 0.72)) for x in (0.05, 1.38) for y in (0.03, 0.69)]
-    table = blocks(scene, "table", top + legs, wood)
-    table.location = place
-
-    for aside, y, turn in ((0.55, -0.35, 0.15), (0.75, 1.15, math.pi - 0.3)):
-        chair = [((-0.21, -0.21, 0.43), (0.21, 0.21, 0.47))]
-        chair += [
-            ((a, b, 0), (a + 0.04, b + 0.04, 0.43)) for a in (-0.2, 0.16) for b in (-0.2, 0.16)
-        ]
-        chair += [((a, -0.21, 0.47), (a + 0.04, -0.17, 0.95)) for a in (-0.2, 0.16)]
-        chair += [((-0.2, -0.21, z), (0.2, -0.18, z + 0.08)) for z in (0.65, 0.85)]
-        seat = blocks(scene, "chair", chair, wood)
-        seat.location, seat.rotation_euler.z = (place[0] + aside, place[1] + y, 0), turn
-
-    plate = [(0.0, 0.0), (0.07, 0.0), (0.12, 0.02), (0.11, 0.025), (0.0, 0.01)]
-    x, y = place[0], place[1]
-    round_things(scene, plate, [(x + 0.4, y + 0.25, 0.76), (x + 0.95, y + 0.55, 0.76)], pale)
-    round_things(scene, BOTTLE, [(x + 0.7, y + 0.42, 0.76), (x + 1.25, y + 0.3, 0.76)], pale)
-
-
-def yard(scene: bpy.types.Scene, left: float) -> None:
-    """Shirts and sheets on a rope, seen through the back door."""
-    hanging(scene, (left - 1.5, 10.6, 2.2), (left + 3.5, 10.6, 2.2), 0.12)
-    cloths = [((left + a, 10.59, low), (left + b, 10.61, 2.1))
-              for a, b, low in ((0.3, 1.0, 0.8), (1.15, 1.6, 1.4), (1.75, 2.6, 0.95))]  # fmt: skip
-    blocks(scene, "cloths", cloths, plain("cloth on a rope", PALE * 0.7))

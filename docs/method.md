@@ -81,18 +81,26 @@ When sources disagree, say so on screen.
 - One accent colour, kept for one meaning through the whole film. Here red is the mosquito: its pins
   are red, and labels and pencils are not. A card carries one number or a few words.
 - Each set means one thing. The map says where, the desk holds what was written, the cards say who and
-  when, and the television shows what was filmed. The street at night stages what a source describes
-  and is no plan of a real town. Keep to it, so a viewer knows what kind of thing they see.
-- In a staged scene nobody walks. A person fades in where the source puts them, holds one pose and
-  fades out. A red trail shows how something came.
-- A staged person is one flat white shape, without a face, folds or shading. A body that is half real
-  looks wrong, and it claims to know how they looked. The outline must tell what they do, so turn
-  them until their arms and legs stand clear of the body, and give the pose a reason: a hand goes
-  into a barrel, not into the air.
-- A staged place is smooth, plain and dark. Its detail is what a builder would put there: frames,
-  bars, a cornice, a step, wires. Stains, grain and scattered props make it look like a toy.
-- Light has a source that the viewer can see: a person, a window, the lamps of a bus. It fades to
-  black within a few metres. An even light over everything shows that the place is a model.
+  when, and the television shows what was filmed. The house stages what a source describes and is no
+  plan of a real one. Keep to it, so a viewer knows what kind of thing they see.
+- A staged picture adds to the line and does not act it out. While the narrator says that nobody
+  found larvae, show clean water. When the line already says it all, show what it leaves out: the
+  water is red and the door is shut.
+- Stage one place and come back to it. When only one thing has changed, the viewer sees the change
+  without being told, and a later chapter can recall it with one picture.
+- In a staged scene nobody walks. A door opens on a person who holds one pose. A red trail shows how
+  something came.
+- A staged person is a dark shape against the light, without a face. A body that is half real looks
+  wrong, and it claims to know how they looked. The outline must tell who they are, so turn them until
+  their arms and legs stand clear of the body.
+- Nothing in a staged place is perfect, and each fault has a cause: a wall made by hand bulges, a
+  plank shrinks and lets light through, a floor sinks where people walk. Stains and props put there
+  only to fill it make it look like a toy.
+- Choose the time of day first, then let one cause light the picture. A room by day is lit by its
+  door and its window, and is dark away from them. An even light over everything shows that the place
+  is a model.
+- Put the camera where someone could stand, at the height of their eyes, or lower when they would bend
+  down to look. A view from above belongs to the map.
 - A vehicle drives in, slows down and stops, and its trail follows it. A line never runs ahead of
   what draws it.
 - Before you place a camera, say what the viewer should look at. Lines, light and gaps lead there: a

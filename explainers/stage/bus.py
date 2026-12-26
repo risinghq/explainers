@@ -9,8 +9,8 @@ from dataclasses import dataclass
 
 import bpy
 from cutouts import cut, oval, stand
-from night import DARK, PALE, PLAIN, RED, block, glowing, plain, ramp, shining, trail
 from parts import Place, add, solid, turned
+from staged import DARK, PALE, PLAIN, RED, block, glowing, plain, ramp, shining, trail
 
 LONG, HALF = 7.4, 1.02  # its length, and half its width
 CAB = 1.75  # where the body begins, behind the bonnet
@@ -77,7 +77,7 @@ def wake(scene: bpy.types.Scene, path: Callable[[float], Place]) -> Callable[[fl
     """The red line on the road. It ends at the back of the bus, `left` metres before the stop."""
     start, end, steps = FAR + 40.0, LONG, 120
     way = [path(start + (end - start) * k / steps) for k in range(steps + 1)]
-    line = trail(scene, [(x, y, ROAD + 0.05) for x, y, _ in way], RED, wide=0.10, strength=2.4)
+    line = trail(scene, [(x, y, ROAD + 0.05) for x, y, _ in way], RED, wide=0.10, strength=0.9)
 
     def drawn(left: float) -> None:
         line.show(0.0, (start - left) / (start - end) if left < start else 0.0)
