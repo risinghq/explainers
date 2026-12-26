@@ -1,98 +1,116 @@
-"""What the sets need before the camera rolls: the shot list, the tape, the map and the sound."""
+"""What the sets need before the camera rolls: the shot list, the tape, the sheets and the sound."""
 
 import json
 import shutil
+import subprocess
 import tempfile
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from explainers import drawn
+from explainers import drawn, papers, sheets
 from explainers.broadcast import received
 from explainers.drawn import HEIGHT, WIDTH
-from explainers.episode import FPS, Beat, Episode, Shot
-from explainers.media import cache, download, duration, ffmpeg, loudness
+from explainers.episode import FPS, Episode, Music, Shot
+from explainers.media import (
+    RATE,
+    Sound,
+    cache,
+    download,
+    duration,
+    ffmpeg,
+    loudness,
+    samples,
+    silent,
+)
+from explainers.plan import planned, split
+from explainers.portraits import portraits
+from explainers.voice import Take
 
 SPEECH = -16.0  # LUFS
-STATIC = 4  # frames of static when the television goes from film to a card
+UNDER = 24.0  # how far below the narrator a film murmurs, in loudness units
+FADE = 0.25  # seconds
+MURMUR = "highpass=f=180,lowpass=f=1100"
+CLIP = "highpass=f=120,lowpass=f=7000"
 
 
-def build(episode: Episode, voices: list[Path]) -> None:
-    """Write out/shots.json, out/tape/00001.jpg on, out/map.png and out/sound.wav."""
+def build(episode: Episode, takes: list[Take | None]) -> None:
+    """Write out/shots.json, out/tape/00001.jpg on, the printed sheets and out/sound.wav."""
     tape = episode.out / "tape"
     shutil.rmtree(tape, ignore_errors=True)
     tape.mkdir(parents=True)
+
     films = {key: download(footage) for key, footage in episode.media.items()}
-    counts = [split(b, duration(v)) for b, v in zip(episode.beats, voices, strict=True)]
+    voices = [take.path if take else None for take in takes]
+    counts = [
+        split(b, duration(t.path), t.cues) if t else split(b, b.plays or b.rest, ())
+        for b, t in zip(episode.beats, takes, strict=True)
+    ]
     shots = planned(episode, counts)
     (episode.out / "shots.json").write_text(json.dumps(shots, indent=1), encoding="utf-8")
-    if any(s["set"] == "map" for s in shots):
-        drawn.printed_map().save(episode.out / "map.png")
+
+    printed = {
+        "map": lambda: sheets.printed_map(sheets.PERU),
+        "continent": lambda: sheets.printed_map(sheets.AMERICAS),
+        "chart": sheets.fever_chart,
+        "weeks": sheets.week_form,
+    }
+    for name in printed.keys() & {s["set"] for s in shots}:
+        printed[str(name)]().save(episode.out / f"{name}.png")
+    for key in {str(s["paper"]) for s in shots} - {""}:
+        papers.printed(episode.papers[key]).save(episode.out / f"paper-{key}.png")
+    for key, portrait in portraits(episode).items():
+        portrait.save(episode.out / f"person-{key}.png")
+
     with tempfile.TemporaryDirectory() as work:
-        listed = [shot for beat in episode.beats for shot in beat.shots]
-        for shot, plan in zip(listed, shots, strict=True):
+        listed = [(beat, shot) for beat in episode.beats for shot in beat.shots]
+        for (beat, shot), plan in zip(listed, shots, strict=True):
             if shot.set == "tv":
-                develop(shot, plan, films, tape, Path(work))
-        mix(episode, voices, counts, films, shots, Path(work))
-
-
-def planned(episode: Episode, counts: list[list[int]]) -> list[dict[str, object]]:
-    shots: list[dict[str, object]] = []
-    first, before = 1, None
-    for b, beat in enumerate(episode.beats):
-        for s, shot in enumerate(beat.shots):
-            on_air = before is not None and before.set == shot.set == "tv"
-            shots.append({
-                "name": f"{b + 1}.{s + 1}", "set": shot.set, "camera": shot.camera,
-                "push": shot.push, "first": first, "frames": counts[b][s], "text": shot.text,
-                "spot": drawn.spot(shot.place) if shot.place else None, "count": shot.count,
-                "switch": on_air and bool(before and before.media) != bool(shot.media),
-            })  # fmt: skip
-            first += counts[b][s]
-            before = shot
-    return shots
-
-
-def split(beat: Beat, voice: float) -> list[int]:
-    """Share the beat's frames by weight, so picture and sound end together."""
-    frames = round((voice + beat.hold) * FPS)
-    total = sum(s.weight for s in beat.shots)
-    edges, passed = [0], 0.0
-    for shot in beat.shots:
-        passed += shot.weight
-        edges.append(round(frames * passed / total))
-    return [b - a for a, b in zip(edges, edges[1:], strict=False)]
+                white = episode.media[shot.media].white
+                # A film that speaks has its credit above and its words below.
+                letters = drawn.title(shot.text, beat.subtitle, top=beat.plays > 0)
+                develop(shot, plan, films, white, letters, tape, Path(work))
+        mix(episode, voices, counts, films, Path(work))
 
 
 def develop(
-    shot: Shot, plan: dict[str, object], films: dict[str, Path], tape: Path, work: Path
+    shot: Shot,
+    plan: dict[str, object],
+    films: dict[str, Path],
+    white: float,
+    letters: Image.Image,
+    tape: Path,
+    work: Path,
 ) -> None:
-    first, count, switch = int(str(plan["first"])), int(str(plan["frames"])), plan["switch"]
-    if shot.media:
-        pictures = footage(films[shot.media], shot, count, work / str(first))
-    else:
-        pictures = iter([drawn.card(shot.text)] * count)
+    first, count = int(str(plan["first"])), int(str(plan["frames"]))
+    pictures = footage(films[shot.media], shot.at, white, letters, count, work / str(first))
 
     def keep(item: tuple[int, Image.Image]) -> None:
         n, picture = item
-        static = max(1 - n / STATIC, 0.0) if switch else 0.0
-        seen = received(np.asarray(picture), first + n, static=static)
+        seen = received(np.asarray(picture), first + n)
         Image.fromarray(seen).save(tape / f"{first + n:05}.jpg", quality=95)
 
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(keep, enumerate(pictures)))
 
 
-def footage(film: Path, shot: Shot, count: int, folder: Path) -> Iterator[Image.Image]:
+def footage(
+    film: Path, at: float, white: float, letters: Image.Image, count: int, folder: Path
+) -> Iterator[Image.Image]:
     folder.mkdir()
-    # The scan has a dark edge.
-    look = f"fps={FPS},crop=iw*0.95:ih*0.95,scale={WIDTH}:{HEIGHT}:flags=lanczos,format=rgb24"
-    ffmpeg("-ss", shot.at, "-t", count / FPS + 0.3, "-i", film, "-vf", look, "-frames:v", count,
+    # The middle of a wide picture fills the television. The scan has a dark edge.
+    wide = "min(iw\\,ih*4/3/sar)"
+    look = f"fps={FPS},crop={wide}*0.95:ih*0.95,scale={WIDTH}:{HEIGHT}:flags=lanczos,format=rgb24"
+    if white < 1:
+        look += f",curves=all='0/0.02 0.5/{0.42 * white:.3f} 1/{white}'"
+    elif white > 1:
+        look += f",lutrgb=r=val*{white}:g=val*{white}:b=val*{white}"
+    ffmpeg("-ss", at, "-t", count / FPS + 0.3, "-i", film, "-vf", look, "-frames:v", count,
            folder / "%05d.png")  # fmt: skip
-    letters = drawn.title(shot.text)
     for path in sorted(folder.glob("*.png")):
         with Image.open(path) as picture:
             picture.paste(letters, mask=letters)
@@ -101,82 +119,126 @@ def footage(film: Path, shot: Shot, count: int, folder: Path) -> Iterator[Image.
 
 def mix(
     episode: Episode,
-    voices: list[Path],
+    voices: list[Path | None],
     counts: list[list[int]],
     films: dict[str, Path],
-    shots: list[dict[str, object]],
     work: Path,
 ) -> None:
-    """The beats end to end, with the music under the voice."""
-    parts, switches = [], iter(shots)
-    for b, (beat, voice) in enumerate(zip(episode.beats, voices, strict=True)):
-        bursts = [
-            sum(counts[b][:s]) / FPS
-            for s, plan in enumerate(next(switches) for _ in beat.shots)
-            if plan["switch"]
-        ]
-        parts.append(beat_sound(beat, voice, counts[b], films, bursts, work / f"{b:02}.wav"))
-    listing = work / "sound.txt"
-    listing.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
-    target, music = episode.out / "sound.wav", episode.music
-    if not music:
-        ffmpeg("-f", "concat", "-i", listing, "-c", "copy", target)
-        return
+    """What is said, over the hum of the room and the music.
+
+    A film is said when its beat plays it, with no music. Under the narrator it is a murmur behind
+    a wall, because two voices at once cannot be followed.
+    """
+    total = sum(map(sum, counts))
+    said, room = (np.zeros((round(total / FPS * RATE), 2), "f4") for _ in range(2))
+    levels = {key: loudness("-i", film) for key, film in films.items() if not silent(film)}
+    lines: dict[str, list[Sound]] = {}
+    for beat, path in zip(episode.beats, voices, strict=True):
+        if path:
+            lines.setdefault(beat.by, []).append(samples("-i", path))
+    # Every reader is recorded at a level of their own.
+    raised = {by: SPEECH - measured(np.concatenate(said_by), work) for by, said_by in lines.items()}
+
+    start = 0
+    for beat, path, frames in zip(episode.beats, voices, counts, strict=True):
+        if path:
+            lay(said, samples("-i", path) * gain(raised[beat.by]), start)
+        elif beat.plays:
+            speaks = beat.shots[0]
+            clip = excerpt(films[speaks.media], speaks.at, beat.plays, CLIP)
+            lay(said, clip * gain(SPEECH - measured(clip, work)), start)
+
+        for shot, count in zip(beat.shots, frames, strict=True):
+            if shot.media in levels and not beat.plays:
+                # Each excerpt fades over its neighbours, so no sound stops at a cut.
+                clip = excerpt(films[shot.media], shot.at, count / FPS, MURMUR, spill=FADE)
+                lay(room, clip * gain(SPEECH - UNDER - levels[shot.media]), start - FADE * FPS)
+            start += count
+
+    tune = np.zeros_like(said)
+    if episode.music:
+        accompany(tune, episode, counts, episode.music)
+    for sound, name in ((said, "said"), (room, "room"), (tune, "tune")):
+        keep(sound, work / f"{name}.wav")
+
+    seconds = total / FPS
+    graph = (
+        "[0:a]asplit[said][key];"
+        f"[2:a]afade=in:d=0.6,afade=out:st={seconds - 0.9}:d=0.9[tune];"
+        "[tune][key]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=500[under];"
+        "[said][1:a][under]amix=inputs=3:normalize=0,alimiter=limit=0.84:level=0[mix]"
+    )
+    inputs = [part for name in ("said", "room", "tune") for part in ("-i", work / f"{name}.wav")]
+    ffmpeg(*inputs, "-filter_complex", graph, "-map", "[mix]", "-t", seconds,
+           episode.out / "sound.wav")  # fmt: skip
+
+
+def accompany(tune: Sound, episode: Episode, counts: list[list[int]], music: Music) -> None:
+    """Lay the music under the narrator. It stops while a film speaks, then goes on from there."""
     track = cache() / "music" / music.file
     if not track.exists():
         raise SystemExit(f"download {music.title!r} from {music.page} to {track}")
-    total = sum(map(sum, counts)) / FPS
-    speech = ("-f", "concat", "-i", listing)
-    tune = ("-ss", music.at, "-t", total, "-i", track)
-    # Voices and tracks arrive at any level, so each is brought to its own from what it measures.
-    raise_speech = SPEECH - loudness(*speech)
-    raise_tune = SPEECH - music.under - loudness(*tune)
-    graph = (
-        f"[0:a]volume={raise_speech:.2f}dB,asplit[said][key];"
-        f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={raise_tune:.2f}dB,"
-        f"afade=in:d=0.6,afade=out:st={total - 0.9}:d=0.9[tune];"
-        "[tune][key]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=500[under];"
-        "[said][under]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0[mix]"
-    )
-    ffmpeg(*speech, *tune, "-filter_complex", graph, "-map", "[mix]", "-t", total, target)
+
+    stretches = [
+        (plays, sum(sum(frames) for _, frames in group))
+        for plays, group in groupby(
+            zip(episode.beats, counts, strict=True), key=lambda item: item[0].plays > 0
+        )
+    ]
+    needed = sum(frames for plays, frames in stretches if not plays) / FPS + FADE
+    source = ("-stream_loop", -1, "-ss", music.at, "-t", needed, "-i", track)
+    # Tracks arrive at any level, so each is brought to its own from what it measures.
+    played = samples(*source) * gain(SPEECH - music.under - loudness(*source))
+
+    spill = round(FADE * RATE)
+    start = heard = 0
+    for plays, frames in stretches:
+        if not plays:
+            first = max(round(heard / FPS * RATE) - spill, 0)
+            clip = faded(played[first : round((heard + frames) / FPS * RATE) + spill], 2 * FADE)
+            lay(tune, clip, start - min(FADE * FPS, heard))
+            heard += frames
+        start += frames
 
 
-def beat_sound(
-    beat: Beat,
-    voice: Path,
-    counts: list[int],
-    films: dict[str, Path],
-    switches: list[float],
-    target: Path,
-) -> Path:
-    """The voice over the film's own soundtrack, played through a small speaker."""
-    inputs: list[object] = ["-i", voice]
-    parts = []
-    for n, (shot, count) in enumerate(zip(beat.shots, counts, strict=True), 1):
-        length = count / FPS
-        if shot.media:
-            inputs += ["-ss", shot.at, "-t", length, "-i", films[shot.media]]
-        else:
-            inputs += ["-f", "lavfi", "-t", length, "-i", "anoisesrc=c=brown:a=0.02"]
-        parts.append(
-            f"[{n}:a]aformat=sample_rates=48000:channel_layouts=stereo,highpass=f=300,"
-            f"lowpass=f=3400,volume=0.35,apad,atrim=0:{length}[a{n}]"
-        )
-    for n, at in enumerate(switches):
-        parts.append(
-            f"anoisesrc=c=white:a=0.12:d={STATIC / FPS}:r=48000,"
-            f"aformat=channel_layouts=stereo,adelay={round(at * 1000)}:all=1,apad[s{n}]"
-        )
-    bursts = "".join(f"[s{n}]" for n in range(len(switches)))
-    joined = "".join(f"[a{n}]" for n in range(1, len(counts) + 1))
-    total = sum(counts) / FPS
-    graph = ";".join([
-        *parts,
-        f"{joined}concat=n={len(counts)}:v=0:a=1[set]",
-        "[0:a]apad,asplit[voice][key]",
-        "[set][key]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=350[low]",
-        f"[voice][low]{bursts}amix=inputs={2 + len(switches)}:normalize=0[mix]",
-    ])  # fmt: skip
-    ffmpeg(*inputs, "-filter_complex", graph, "-map", "[mix]", "-t", total,
-           "-ar", 48000, "-ac", 2, target)  # fmt: skip
-    return target
+def excerpt(film: Path, at: float, seconds: float, tone: str, spill: float = 0.0) -> Sound:
+    """The film's sound from a second on, with `spill` more at both ends, fading in and out."""
+    early = min(spill, at)
+    source = ("-ss", at - early, "-t", early + seconds + spill, "-i", film, "-af", tone)
+    clip = faded(samples(*source), max(2 * spill, 0.12))
+    missing = np.zeros((round((spill - early) * RATE), 2), "f4")
+    return np.concatenate([missing, clip])
+
+
+def faded(clip: Sound, seconds: float) -> Sound:
+    steps = min(round(seconds * RATE), len(clip) // 2)
+    ramp = np.sin(np.linspace(0, np.pi / 2, steps, dtype="f4"))[:, None]
+    clip = clip.copy()
+    clip[:steps] *= ramp
+    clip[len(clip) - steps :] *= ramp[::-1]
+    return clip
+
+
+def lay(track: Sound, clip: Sound, frame: float) -> None:
+    """Add a sound to the track from a frame on, without what falls off either end."""
+    at = round(frame / FPS * RATE)
+    clip = clip[max(-at, 0) :]
+    at = max(at, 0)
+    room = track[at : at + len(clip)]
+    room += clip[: len(room)]
+
+
+def gain(decibels: float) -> float:
+    return float(10 ** (decibels / 20))
+
+
+def measured(clip: Sound, work: Path) -> float:
+    path = work / "measured.wav"
+    keep(clip, path)
+    return loudness("-i", path)
+
+
+def keep(clip: Sound, path: Path) -> None:
+    form = ("-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-")
+    command = ["ffmpeg", "-v", "error", "-y", *form, "-c:a", "pcm_f32le", str(path)]
+    subprocess.run(command, input=clip.astype("f4").tobytes(), check=True)

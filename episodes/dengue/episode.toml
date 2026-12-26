@@ -1,32 +1,992 @@
-question = "¿Quién dejó volver al mosquito del dengue?"
+question = "¿Cómo volvió el dengue al Perú?"
 voice = "kIVGrdJmAh9zNqLfBLUo" # Giancarlos, a Peruvian narrator from the ElevenLabs library
-speed = 1.08
+pace = 15.5
 
-[claims.tampa]
-title = "It's Up To You: Dengue-Yellow Fever Control, US Public Health Service, 1945"
-url = "https://archive.org/details/ItsUpToYouDengue-yellowFeverControl1945"
-quote = "Public health campaign for disease control via mosquito eradication."
+[claims.rural]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "En el verano de 1990 me encontraba realizando mi Servicio Rural Urbano Marginal (SERUM) en la provincia de Moyobamba"
+
+[claims.dinner]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "una extraña enfermedad había aparecido en la ciudad de Iquitos en los últimos días, los pacientes tienen fiebres, dolores de los músculos y de las articulaciones, dolores detrás de los ojos"
+
+[claims.shout]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "grite antes que el locutor del noticiero lo dijera"
+
+[claims.vague]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "era tocada muy vagamente en las facultades de medicina"
+
+[claims.cleanup]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "campañas de recojo de inservibles"
+
+[claims.quarter]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "el 25% de la población de Iquitos, tenia anticuerpos contra el virus dengue"
 
 [claims.eradicated]
 title = "Dengue Epidemic -- Peru, 1990, MMWR"
+source = "CDC, EE. UU., 1991"
 url = "https://www.cdc.gov/mmwr/preview/mmwrhtml/00001924.htm"
 quote = "the epidemic vector of dengue, was declared eradicated from Peru in 1958"
 
 [claims.returned]
 title = "Dengue Epidemic -- Peru, 1990, MMWR"
+source = "CDC, EE. UU., 1991"
 url = "https://www.cdc.gov/mmwr/preview/mmwrhtml/00001924.htm"
 quote = "In October 1984, reinfestations were detected in Iquitos by MOH officials."
 
+[claims.epidemic]
+title = "Dengue Epidemic -- Peru, 1990, MMWR"
+source = "CDC, EE. UU., 1991"
+url = "https://www.cdc.gov/mmwr/preview/mmwrhtml/00001924.htm"
+quote = "an estimated 76,000 persons in Iquitos may have experienced a dengue-like illness"
+
+[claims.confirmed]
+title = "Dengue Epidemic -- Peru, 1990, MMWR"
+source = "CDC, EE. UU., 1991"
+url = "https://www.cdc.gov/mmwr/preview/mmwrhtml/00001924.htm"
+quote = "the epidemic in 1990 was the first laboratory confirmation of indigenous transmission"
+
+[claims.adult]
+title = "Video Clips of Aedes aegypti Mosquito Life Cycle, CDC"
+source = "CDC, EE. UU."
+url = "https://commons.wikimedia.org/wiki/File:Mosquito-aedes-aegypti-high-res.webm"
+quote = "Aedes aegypti mosquitoes can spread dengue, Zika, chikungunya, and yellow fever viruses."
+read = "2026-12-23"
+
+[claims.ulloa]
+title = "José Casimiro Ulloa, La grippe y el dengue del Perú, Lima, 1890"
+source = "José Casimiro Ulloa, 1890. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101221066-bk"
+quote = "comparar nuestras epidemias de 1818 de Dengue, de 1851 de Grippe y de 1875 del mismo Dengue"
+read = "2026-12-24"
+
+[claims.paredes]
+title = "José Casimiro Ulloa, La grippe y el dengue del Perú, Lima, 1890"
+source = "José Casimiro Ulloa, 1890. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101221066-bk"
+quote = "dolor de cabeza principalmente en la frente, ojos cargados y lagrimosos, dolores en las articulaciones"
+read = "2026-12-24"
+
+[claims.seaboard]
+title = "José Casimiro Ulloa, La grippe y el dengue del Perú, Lima, 1890"
+source = "José Casimiro Ulloa, 1890. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101221066-bk"
+quote = "Cuando en Marzo de 1875 apareció otra vez el Dengue en Lima y en una gran parte de la costa del Perú"
+read = "2026-12-24"
+
+[claims.same]
+title = "José Casimiro Ulloa, La grippe y el dengue del Perú, Lima, 1890"
+source = "José Casimiro Ulloa, 1890. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101221066-bk"
+quote = "Finalmente que el Dengue y la Grippe son una sola y misma enfermedad"
+read = "2026-12-24"
+
+[claims.laboratory]
+title = "Gubler, Dengue and Dengue Hemorrhagic Fever, Clinical Microbiology Reviews, 1998"
+source = "Clinical Microbiology Reviews, 1998"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC88892/"
+quote = "A definitive diagnosis of dengue infection can be made only in the laboratory and depends on isolating the virus, detecting viral antigen or RNA in serum or tissues, or detecting specific antibodies in the patient's serum"
+read = "2026-12-24"
+
+[claims.bancroft]
+title = "Bancroft, On the etiology of dengue fever, 1906"
+source = "HistoryofMedicine.com, sobre Thomas Bancroft, 1906"
+url = "https://historyofmedicine.com/id/7611"
+quote = "Bancroft was the first to produce evidence that Aëdes aegypti is a vector of dengue."
+read = "2026-12-24"
+
+[claims.finlay]
+title = "Espinoza y otros, Revista Peruana de Medicina Experimental y Salud Pública, 2005"
+source = "Rev. Peruana de Medicina Experimental y Salud Pública, 2005"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000400009"
+quote = "El médico cubano Carlos Finlay, en 1881, señalaba que la fiebre amarilla podría ser causada por la picadura de un mosquito transmisor"
+
+[claims.campaign]
+title = "Espinoza y otros, Revista Peruana de Medicina Experimental y Salud Pública, 2005"
+source = "Rev. Peruana de Medicina Experimental y Salud Pública, 2005"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000400009"
+quote = "En febrero de 1901 se iniciaron los trabajos de saneamiento y lucha contra el Aedes aegypti en Cuba"
+
+[claims.havana]
+title = "Espinoza y otros, Revista Peruana de Medicina Experimental y Salud Pública, 2005"
+source = "Rev. Peruana de Medicina Experimental y Salud Pública, 2005"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000400009"
+quote = "con ello consiguieron erradicar la fiebre amarilla de la Habana en seis meses"
+
+[claims.paita]
+title = "Espinoza y otros, Revista Peruana de Medicina Experimental y Salud Pública, 2005"
+source = "Rev. Peruana de Medicina Experimental y Salud Pública, 2005"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000400009"
+quote = "La última epidemia de FAU en el Perú se inició en 1919 en Paita, departamento de Piura"
+
+[claims.northward]
+title = "Espinoza y otros, Revista Peruana de Medicina Experimental y Salud Pública, 2005"
+source = "Rev. Peruana de Medicina Experimental y Salud Pública, 2005"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000400009"
+quote = "este último departamento reportó casos de FAU hasta 1921. En el Perú no se reporta FAU desde 1922"
+
+[claims.jungle]
+title = "Espinoza y otros, Revista Peruana de Medicina Experimental y Salud Pública, 2005"
+source = "Rev. Peruana de Medicina Experimental y Salud Pública, 2005"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000400009"
+quote = "el virus se mantiene en libre circulación en las áreas forestales de la región selvática del país"
+
+[claims.lazarte]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Jefe del Servicio Especial de Fiebre Amarilla"
+read = "2026-12-24"
+
+[claims.roads]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "hoy día se encuentra a pocas horas de distancia gracias a los servicios de navegación aérea y a las carreteras de penetración"
+read = "2026-12-24"
+
+[claims.larvae]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "solo a partir de 1938, se iniciaron los trabajos antilarvarios en el Departamento de La Libertad"
+read = "2026-12-24"
+
+[claims.zero]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Durante la mayor parte de 1940, este índice se mantuvo igual y en el mes de Octubre se consiguió el índice de CERO absoluto"
+read = "2026-12-24"
+
+[claims.again]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Pero en Diciembre aparecieron nuevamente focos aislados de aedes aegypti, en una determinada zona."
+read = "2026-12-24"
+
+[claims.station]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "fué precisamente en las manzanas en que hacen su estacionamiento todos estos vehículos y donde se encuentra tambien la Estación del Ferrocarril, donde se hallaron los primeros focos de larvas"
+read = "2026-12-24"
+
+[claims.laredo]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "llegamos a la conclusión de que con toda probabilidad provenía de la vecina localidad de Laredo"
+read = "2026-12-24"
+
+[claims.valley]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "una campaña anti-larvaria, para ser eficaz, debe abarcar todas las poblaciones de un mismo valle"
+read = "2026-12-24"
+
+[claims.warning]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Nosotros nos preguntamos si estos países ganarían mas economizando los gastos de una profilaxia antilarvaria, que invirtiendo su presupuesto en combatir una epidemia urbana. No creemos sinceramente que haya quienes se decidan por lo último."
+read = "2026-12-24"
+
+[claims.inspection]
+title = "Aedes aegypti control, US Public Health Service, 1945"
+source = "Servicio de Salud Pública de EE. UU., 1945"
+url = "https://archive.org/details/AedesAegyptiControl"
+quote = "It describes the habitat and life cycle of Aedes aegypti mosquito, the inspector's work, his equipment, inspections, report, and follow-up of the report"
+
+[claims.tampa]
+title = "It's Up To You: Dengue-Yellow Fever Control, US Public Health Service, 1945"
+source = "Servicio de Salud Pública de EE. UU., 1945"
+url = "https://archive.org/details/ItsUpToYouDengue-yellowFeverControl1945"
+quote = "Public health campaign for disease control via mosquito eradication."
+
+[claims.pact]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+source = "Revista História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "launched by the Pan American Health Organization (PAHO) in 1947"
+
+[claims.bureau]
+title = "History of PAHO"
+source = "Organización Panamericana de la Salud"
+url = "https://www.paho.org/en/who-we-are/history-paho"
+quote = "On 2 December, the day the convention opened, the International Sanitary Bureau was founded."
+read = "2026-12-24"
+
+[claims.declared]
+title = "XV Conferencia Sanitaria Panamericana, resolución XXXV, San Juan, Puerto Rico, 1958"
+source = "Oficina Sanitaria Panamericana, 1958"
+url = "https://iris.paho.org/handle/10665.2/57495"
+quote = "Perú, Uruguay y Zona del Canal, han quedado libres de Aedes aegypti"
+read = "2026-12-24"
+
+[claims.watch]
+title = "Genetic structure of Aedes aegypti populations in Peru, Memórias do Instituto Oswaldo Cruz, 2001"
+source = "Memórias do Instituto Oswaldo Cruz, 2001"
+url = "https://www.scielo.br/j/mioc/a/MWkHfvSTtbrsHzd6JhSjKMh/?lang=en"
+quote = "The control campaigns were replaced by local surveillance programs until 1964 when they were discontinued. Based on PAHO recommendations, surveillance programs were re-established in 1972. Unfortunately, these programs were progressively less organized."
+
+[claims.unnoticed]
+title = "Genetic structure of Aedes aegypti populations in Peru, Memórias do Instituto Oswaldo Cruz, 2001"
+source = "Memórias do Instituto Oswaldo Cruz, 2001"
+url = "https://www.scielo.br/j/mioc/a/MWkHfvSTtbrsHzd6JhSjKMh/?lang=en"
+quote = "Based on the 1984 surveillance, it had become widely established in the towns of Iquitos and Yurimaguas (Departament of Loreto) and Pucallpa (Department of Ucayali) suggesting, that although it went unnoticed, the re-establishment of Ae. aegypti in the region must have occurred a few years earlier."
+
+[claims.bites]
+title = "Genetic structure of Aedes aegypti populations in Peru, Memórias do Instituto Oswaldo Cruz, 2001"
+source = "Memórias do Instituto Oswaldo Cruz, 2001"
+url = "https://www.scielo.br/j/mioc/a/MWkHfvSTtbrsHzd6JhSjKMh/?lang=en"
+quote = "complained about being bitten by mosquitoes during day and night"
+
+[claims.rimac]
+title = "Genetic structure of Aedes aegypti populations in Peru, Memórias do Instituto Oswaldo Cruz, 2001"
+source = "Memórias do Instituto Oswaldo Cruz, 2001"
+url = "https://www.scielo.br/j/mioc/a/MWkHfvSTtbrsHzd6JhSjKMh/?lang=en"
+quote = "On March 21, Ae. aegypti was found in 16 out of 20 inspected houses in San Juan de Amancaes"
+
+[claims.head]
+title = "The Good Neighbor Policy for yellow fever, História, Ciências, Saúde – Manguinhos"
+source = "Revista História, Ciências, Saúde – Manguinhos"
+url = "https://www.scielo.br/j/his/a/XRCZsmXbX8xpKLr59t3bcXx/?lang=en"
+quote = "Soper, a major advocate of Aedes aegypti eradication, had served as head of the Continental Campaign during its first ten years."
+
+[claims.letter]
+title = "Fred L. Soper to the Minister of Health of Brazil, 24 August 1967"
+source = "Carta de Fred Soper, 1967. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X137-doc"
+quote = "It is indeed a shock to learn that Belém do Pará is once more infested with Aedes aegypti."
+read = "2026-12-23"
+
+[claims.threat]
+title = "Fred L. Soper to the Minister of Health of Brazil, 24 August 1967"
+source = "Carta de Fred Soper, 1967. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X137-doc"
+quote = "The reinfestation of Belém, lying as it does at the mouth of the Amazon, represents a threat of ready reinfestation of the Amazon Valley of Brazil and Peru in the immediate future"
+read = "2026-12-23"
+
+[claims.craft]
+title = "Pan American Health Organization, press release 69/23, 2 October 1969"
+source = "Organización Panamericana de la Salud, 1969"
+url = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-2935038RX533-leaf"
+quote = "Small craft from Caribbean ports introduced Aedes aegypti into Belem, the Brazilian port-city at the mouth of the Amazon River in 1967"
+read = "2026-12-23"
+
+[claims.wall]
+title = "Life Cycle of Aedes Mosquitoes, CDC"
+source = "CDC, EE. UU."
+url = "https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html"
+quote = "lay eggs on the inner walls of containers with water, above the waterline"
+
+[claims.dry]
+title = "Life Cycle of Aedes Mosquitoes, CDC"
+source = "CDC, EE. UU."
+url = "https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html"
+quote = "Eggs can survive drying out for up to 8 months."
+
+[claims.surveyed]
+title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
+source = "Revista PLOS Neglected Tropical Diseases, 2015"
+url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
+quote = "In February, May, August, and October of 2013 we surveyed"
+
+[claims.barges]
+title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
+source = "Revista PLOS Neglected Tropical Diseases, 2015"
+url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
+quote = "Of the 32 individual barges sampled, adult Ae. aegypti were found in 23 barges"
+
+[claims.puddles]
+title = "River Boats Contribute to the Regional Spread of the Dengue Vector, PLOS NTD, 2015"
+source = "Revista PLOS Neglected Tropical Diseases, 2015"
+url = "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0003648"
+quote = "were produced in puddles formed in cargo holds"
+
+[claims.coast]
+title = "Mostorino y otros, Revista Peruana de Medicina Experimental y Salud Pública, 2002"
+source = "Rev. Peruana de Medicina Experimental y Salud Pública, 2002"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342002000400002"
+quote = "En 1991, se notificaron epidemias en Tingo María y chanchamayo; en 1992, en Tumbes; y en 1993; en Piura."
+
+[claims.fading]
+title = "Crónica de una enfermedad anunciada, Instituto Nacional de Salud, 2005"
+source = "Instituto Nacional de Salud, 2005"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000300001"
+quote = "se desarrollaron acciones de control, incluso desde el mismo año 2000, tendientes a su eliminación; sin embargo, estas fueron decayendo"
+
+[claims.comas]
+title = "Crónica de una enfermedad anunciada, Instituto Nacional de Salud, 2005"
+source = "Instituto Nacional de Salud, 2005"
+url = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000300001"
+quote = "lo cual ocurrió entre marzo y abril de 2005 en Comas"
+
+[claims.taps]
+title = "Vilcarromero y otros, Revista Peruana de Medicina Experimental y Salud Pública, 2015"
+source = "Rev. Peruana de Medicina Experimental y Salud Pública, 2015"
+url = "https://www.scielo.org.pe/pdf/rins/v32n1/a24v32n1.pdf"
+quote = "la falta diaria de agua potable en los hogares, propiciando que usen recipientes para colectar agua, y conllevando a la formación de criaderos intradomiciliarios"
+read = "2026-12-24"
+
+[claims.piura]
+title = "Notes from the Field: Dengue Outbreak, Peru, 2023, MMWR"
+source = "CDC, EE. UU., 2024"
+url = "https://www.cdc.gov/mmwr/volumes/73/wr/mm7304a4.htm"
+quote = "affected by extreme rainfall in early March 2023 related to Cyclone Yaku"
+
+[claims.record]
+title = "Notes from the Field: Dengue Outbreak, Peru, 2023, MMWR"
+source = "CDC, EE. UU., 2024"
+url = "https://www.cdc.gov/mmwr/volumes/73/wr/mm7304a4.htm"
+quote = "making this the largest dengue outbreak on record in Peru"
+
 [claims.deaths]
 title = "Notes from the Field: Dengue Outbreak, Peru, 2023, MMWR"
+source = "CDC, EE. UU., 2024"
 url = "https://www.cdc.gov/mmwr/volumes/73/wr/mm7304a4.htm"
 quote = "In the first 30 weeks of the year, 222,620 cases (exceeding the previous 5-year average by a factor of approximately 10) and 381 dengue-associated deaths were reported."
 
+[claims.doors]
+title = "Dengue en el Callao: algunos vecinos no abren sus casas para fumigación, Latina Noticias, 2023"
+source = "Latina Noticias, 2023"
+url = "https://www.youtube.com/watch?v=EinRD8A4ox4"
+quote = "hay vecinos que no permiten que el personal de salud ingrese a sus viviendas"
+read = "2026-12-24"
+
+[claims.critical]
+title = "Clinical Features of Dengue, CDC"
+source = "CDC, EE. UU."
+url = "https://www.cdc.gov/dengue/hcp/clinical-signs/index.html"
+quote = "The critical phase of dengue begins at defervescence and typically lasts 24–48 hours."
+
+[claims.signs]
+title = "Symptoms of Dengue and Testing, CDC"
+source = "CDC, EE. UU."
+url = "https://www.cdc.gov/dengue/signs-symptoms/index.html"
+quote = "Immediately go to a local clinic or emergency room if you or a family member has any of the following warning signs"
+
+[claims.scrub]
+title = "Preventing Mosquito Bites, CDC"
+source = "CDC, EE. UU."
+url = "https://www.cdc.gov/mosquitoes/prevention/index.html"
+quote = "Once a week, empty and scrub, turn over, cover, or throw out items that hold water"
+
+# The Navy's study of the epidemic in Iquitos.
+
+[claims.yavari]
+title = "Phillips and others, First documented outbreak of dengue in the Peruvian Amazon Region, 1992"
+source = "Boletín de la OPS, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "The first cases of the epidemic reported here appeared among residents of Yavari Avenue in Iquitos near the end of March 1990."
+read = "2026-12-25"
+
+[claims.colan]
+title = "Phillips and others, First documented outbreak of dengue in the Peruvian Amazon Region, 1992"
+source = "Boletín de la OPS, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "no one was turned away. Examination of dengue-like cases and confirmatory diagnostic laboratory tests were conducted free of charge on an outpatient basis."
+read = "2026-12-25"
+
+[claims.weekly]
+title = "Phillips and others, First documented outbreak of dengue in the Peruvian Amazon Region, 1992, figure 2"
+source = "Boletín de la OPS, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "a total of 220 with dates of illness between 25 March and 15 June fit the dengue case description (Figure 2)"
+read = "2026-12-25"
+
+[claims.bed]
+title = "Phillips and others, First documented outbreak of dengue in the Peruvian Amazon Region, 1992"
+source = "Boletín de la OPS, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "complained of mild to severe 'muscle and bone aches and pains' and were bedridden for three to five days"
+read = "2026-12-25"
+
+[claims.blood]
+title = "Phillips and others, First documented outbreak of dengue in the Peruvian Amazon Region, 1992"
+source = "Boletín de la OPS, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "A portion of whole blood was immediately placed in a cryotube and frozen in dry ice for transport"
+read = "2026-12-25"
+
+[claims.homes-1988]
+title = "Phillips and others, First documented outbreak of dengue in the Peruvian Amazon Region, 1992: el mosquito en 26 de cada 100 casas de Iquitos en 1988"
+source = "Boletín de la OPS, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "quito species was found in 26% of the homes examined"
+read = "2026-12-25"
+
+[claims.survey]
+title = "Phillips and others, First documented outbreak of dengue in the Peruvian Amazon Region, 1992"
+source = "Boletín de la OPS, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "some 76,000 people, approximately 25% of the city's population, may have been infected"
+read = "2026-12-25"
+
+[claims.strike]
+title = "Phillips and others, First documented outbreak of dengue in the Peruvian Amazon Region, 1992"
+source = "Boletín de la OPS, 1992"
+url = "https://iris.paho.org/handle/10665.2/27035"
+quote = "Control measures were greatly handicapped by a strike of federal government medical workers, and emergency measures directed at reducing mosquito infestations were hampered by the limited availability of equipment for spraying insecticides"
+read = "2026-12-25"
+
+# Lazarte's report.
+
+[claims.oil]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "El petroleo tiene la ventaja de ser el mas seguro larvicida"
+read = "2026-12-25"
+
+[claims.fish]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "en los años sucesivos llegamos a la conclusión de que no podriamos obtener índices de 0 % unicamente con los peces"
+read = "2026-12-25"
+
+[claims.piura-zero]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Piura - 0 %, Sullana 0 %, Paita 0.0 %."
+read = "2026-12-25"
+
+[claims.no-pipes]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "la mayor parte de sus localidades no disponen aún de los servicios de agua potable entubada y de desagüe"
+read = "2026-12-25"
+
+[claims.rainwater]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "El servicio de agua potable entubada y desagüe está todavía en construcción; la población se abastece de este líquido elemento de un manantial próximo a la ciudad y del agua de lluvia."
+read = "2026-12-25"
+
+[claims.boats-all]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Todas las embarcaciones visitadas al comienzo de los trabajos han tenido focos en gran cantidad"
+read = "2026-12-25"
+
+[claims.hold]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "En el fondo de las embarcaciones fluviales se acumula el agua. Este fondo está separado del piso de las bodegas por un entablado que no impide el acceso de mosquitos para depositar sus huevos."
+read = "2026-12-25"
+
+[claims.tubes]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Se adoptó por ello el sistema de tubulación que permite la inyección de sustancias larvicidas en cualquier momento"
+read = "2026-12-25"
+
+[claims.certificate]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Se ha establecido la Patente de Protección anti-stegómyca, otorgada por el Servicio y sin cuyo requisito la Capitanía del Puerto no puede autorizar la salida de ningún barco"
+read = "2026-12-25"
+
+[claims.notice]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "los Agentes o Armadores de las embarcaciones están obligados a dar aviso al Servicio con 48 horas de anticipación de la fecha de salida de sus naves"
+read = "2026-12-25"
+
+[claims.logbook]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Al regreso de la embarcación esta Relación de Viaje es recogida por el Servicio"
+read = "2026-12-25"
+
+[claims.factor]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "Con el control stegómyco del Servicio fluvial se ha conseguido eliminar uno de los factores principales de infestación de la ciudad."
+read = "2026-12-25"
+
+[claims.resistance]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+url = "https://resource.nlm.nih.gov/2935038RX525"
+quote = "encontraron cierta resistencia que, afortunadamente, fué vencida sin mayores dificultades y hoy día la totalidad de las embarcaciones"
+read = "2026-12-25"
+
+# What the hemisphere's reports said of Peru.
+
+[claims.table-1967]
+title = "Informe de marzo de 1967 sobre la campaña de erradicación, CD17/15: Perú, 191 localidades, última verificación en diciembre de 1964"
+source = "Oficina Sanitaria Panamericana, 1967"
+url = "https://iris.paho.org/handle/10665.2/5713"
+quote = "Perú 1.40 XII.64 638.000 100,0 4.320 191 191 191 - E"
+read = "2026-12-25"
+
+[claims.table-1971]
+title = "Informe anual del Director, 1971, cuadro 8"
+source = "Oficina Sanitaria Panamericana, 1971"
+url = "https://iris.paho.org/handle/10665.2/47694"
+quote = "Ninguna"
+read = "2026-12-25"
+
+[claims.table-1972]
+title = "Annual Report of the Director, 1972, table 7"
+source = "Oficina Sanitaria Panamericana, 1972"
+url = "https://iris.paho.org/handle/10665.2/47691"
+quote = "Vigilance"
+read = "2026-12-25"
+
+[claims.free-1982]
+title = "Study of the Aedes aegypti problem, CSP21/22, 1982"
+source = "Organización Panamericana de la Salud, 1982"
+url = "https://iris.paho.org/handle/10665.2/30217"
+quote = "at present only Argentina, Chile, Ecuador, Peru and Uruguay were still free of A. aegypti."
+read = "2026-12-25"
+
+# Moyobamba, 1990.
+
+[claims.tarapoto]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "habían estado atendiendo a muchos pacientes febriles y con dolores musculares y articulares"
+
+[claims.committee]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "se formó una Comisión Multisectorial para la lucha contra el dengue"
+
+[claims.spot]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "para la televisora local"
+
+[claims.samples]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "Para fines de mayo teníamos alrededor de 250 casos sospechosos identificados, a todos se les tomo muestras y fueron enviadas a Lima al Instituto Nacional de Salud (INS)"
+
+[claims.earthquake]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009: el terremoto del 29 de mayo de 1990"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "El terremoto de Moyobamba produjo la muerte de 135 personas"
+
+[claims.shelter]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "vivía a la intemperie o en refugios improvisados con plásticos o materiales de la zona como hojas de palmera"
+
+[claims.cubans]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "viajaron a Tarapoto con la misión de traerlos, y lo lograron, al día siguiente llegaban a Moyobamba en un helicóptero del ejército"
+
+[claims.warned]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "nos contaron de su experiencia en Cuba en 1981 y nos advirtieron del riesgo de una segunda epidemia cuando es más probable que ocurra el"
+
+[claims.one-day]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "solo estuvieron un día y se regresaron a Tarapoto y luego a Lima. Nuevamente nos quedamos solo nosotros."
+
+[claims.processed]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+url = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+quote = "solo se había procesado unas cuanta muestras al azahar y que en las de Moyobamba se había encontrado dengue serotipo 1"
+
+# Lima, 2004.
+
+[claims.north-lima]
+title = "León-Cueto y otros, Presencia y distribución de Aedes aegypti en cuatro distritos en Lima Norte, 2004: 30 de 47 localidades"
+source = "Boletín del Instituto Nacional de Salud, 2005"
+url = "https://repositorio.ins.gob.pe/bitstreams/09380e2a-8f76-466c-82a3-38c303b7347f/download"
+quote = "De 47 localidades estudiadas, treinta fueron positivas."
+read = "2026-12-25"
+
+[claims.hand-filled]
+title = "León-Cueto y otros, Presencia y distribución de Aedes aegypti en cuatro distritos en Lima Norte, 2004"
+source = "Boletín del Instituto Nacional de Salud, 2005"
+url = "https://repositorio.ins.gob.pe/bitstreams/09380e2a-8f76-466c-82a3-38c303b7347f/download"
+quote = "Entre 70 y 80% de los recipientes positivos fueron tanques y cilindros llenados manualmente."
+read = "2026-12-25"
+
+[media.aedes]
+title = "Aedes aegypti life cycle, CDC"
+source = "Video: CDC, EE. UU."
+page = "https://commons.wikimedia.org/wiki/File:Mosquito-aedes-aegypti-high-res.webm"
+file = "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/00/Mosquito-aedes-aegypti-high-res.webm/Mosquito-aedes-aegypti-high-res.webm.1080p.vp9.webm"
+license = "public domain"
+
+[media.inspector]
+title = "Aedes aegypti control (1945)"
+source = "«Aedes aegypti control», Servicio de Salud Pública de EE. UU., 1945"
+page = "https://archive.org/details/AedesAegyptiControl"
+file = "https://archive.org/download/AedesAegyptiControl/hmdvid-9000303A.mp4"
+license = "public domain"
+white = 0.78
+
 [media.tampa]
 title = "It's Up To You: Dengue-Yellow Fever Control (1945)"
+source = "«It's Up to You», Servicio de Salud Pública de EE. UU., 1945"
 page = "https://archive.org/details/ItsUpToYouDengue-yellowFeverControl1945"
 file = "https://archive.org/download/ItsUpToYouDengue-yellowFeverControl1945/ItsUpToYouDengue-yellowFeverControl1945.mov"
 license = "public domain"
+
+[media.amazon]
+title = "The Amazon Awakens (1944)"
+source = "«The Amazon Awakens», Walt Disney Productions, 1944"
+page = "https://archive.org/details/the-amazon-awakens"
+file = "https://archive.org/download/the-amazon-awakens/The%20Amazon%20Awakens.mp4"
+license = "public domain"
+white = 1.25
+
+[media.piura]
+title = "Picaduras sin control, Cuarto Poder, América Televisión (2023)"
+source = "Cuarto Poder, América Televisión, 2023"
+page = "https://www.americatv.com.pe/noticias/amp/actualidad/dengue-se-desborda-piura-falta-infraestructura-y-deficit-personal-medico-n474415"
+file = "https://mdstrm.com/video/64618ca0f60d3b089885c87d.mp4"
+license = "quotation"
+
+[media.agua]
+title = "Prensa Libre, América Televisión, 12 de enero de 2011"
+source = "Prensa Libre, América Televisión, 2011"
+page = "https://www.youtube.com/watch?v=x8_RE7i45eM"
+file = "https://www.youtube.com/watch?v=x8_RE7i45eM"
+license = "quotation"
+
+[media.callao]
+title = "Dengue en el Callao, Latina Noticias (2023)"
+source = "Latina Noticias, 2023"
+page = "https://www.youtube.com/watch?v=EinRD8A4ox4"
+file = "https://www.youtube.com/watch?v=EinRD8A4ox4"
+license = "quotation"
+
+[papers.ulloa]
+title = "José Casimiro Ulloa, La grippe y el dengue del Perú, Lima, 1890, page 1"
+source = "José Casimiro Ulloa, 1890. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101221066-bk"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-101221066-pgimg-1/full/1800,/0/default.jpg"
+license = "public domain"
+turn = 3
+[papers.ulloa.marks]
+titulo = [0.230, 0.623, 0.297]
+epidemias = [0.101, 0.759, 0.662]
+
+[papers.conclusion]
+title = "José Casimiro Ulloa, La grippe y el dengue del Perú, Lima, 1890, page 21"
+source = "José Casimiro Ulloa, 1890. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101221066-bk"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-101221066-pgimg-21/full/1800,/0/default.jpg"
+license = "public domain"
+turn = -4
+[papers.conclusion.marks]
+misma = [0.300, 0.768, 0.812]
+
+[papers.finlay]
+title = "Carlos Juan Finlay, photomechanical print"
+source = "Retrato de Carlos Finlay. Wellcome Collection"
+page = "https://commons.wikimedia.org/wiki/File:Carlos_Juan_Finlay._Photomechanical_print._Wellcome_V0026376.jpg"
+file = "https://upload.wikimedia.org/wikipedia/commons/f/f2/Carlos_Juan_Finlay._Photomechanical_print._Wellcome_V0026376.jpg"
+license = "CC BY"
+wide = 0.16
+turn = 4
+photo = true
+
+[papers.informe]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942, cover"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://resource.nlm.nih.gov/2935038RX525"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-78/full/1800,/0/default.jpg"
+license = "quotation"
+pages = 24
+turn = -3
+
+[papers.trujillo]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942, on Trujillo"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://resource.nlm.nih.gov/2935038RX525"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-82/full/1800,/0/default.jpg"
+license = "quotation"
+pages = 24
+turn = 3
+[papers.trujillo.marks]
+peces = [0.725, 0.871, 0.923]
+focos = [0.285, 0.785, 0.278]
+laredo = [0.571, 0.947, 0.322]
+
+[papers.advertencia]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942, on prevention"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://resource.nlm.nih.gov/2935038RX525"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-80/full/1800,/0/default.jpg"
+license = "quotation"
+pages = 24
+turn = -3
+[papers.advertencia.marks]
+creemos = [0.845, 0.985, 0.784]
+ceramente = [0.153, 0.627, 0.805]
+
+[papers.soper]
+title = "Fred L. Soper's United States passport, 3 January 1920"
+source = "Pasaporte de Fred Soper, 1920. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X86-img"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-101584650X86-img/pct:65.9,69.8,31.6,20.2/1200,/0/default.jpg"
+license = "public domain"
+crop = [0.1375, 0.197, 0.521, 0.751]
+wide = 0.16
+turn = 4
+photo = true
+
+[papers.carta]
+title = "Fred L. Soper to the Minister of Health of Brazil, 24 August 1967"
+source = "Carta de Fred Soper, 1967. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://collections.nlm.nih.gov/catalog/nlm:nlmuid-101584650X137-doc"
+file = "https://collections.nlm.nih.gov/pdf/nlm:nlmuid-101584650X137-doc"
+license = "quotation"
+turn = -4
+[papers.carta.marks]
+boca = [0.145, 0.854, 0.3380]
+valle = [0.145, 0.821, 0.3530]
+
+[papers.boletin]
+title = "First documented outbreak of dengue in the Peruvian Amazon Region, Bulletin of PAHO, 1992"
+source = "Boletín de la OPS, 1992"
+page = "https://iris.paho.org/handle/10665.2/27035"
+file = "https://iris.paho.org/server/api/core/bitstreams/2cae4d87-1db0-4970-8b4a-3ab284c4e6cf/content"
+license = "quotation"
+turn = 3
+
+[papers.boletin.marks]
+primer = [0.083, 0.918, 0.077]
+amazonia = [0.262, 0.704, 0.107]
+
+[papers.suarez]
+title = "Suárez Ognio, La Epidemia de Dengue de 1990 en Moyobamba, San Martín, Perú, 2009"
+source = "Luis Suárez Ognio, médico epidemiólogo, 2009"
+page = "https://hygeiaperu.blogspot.com/2009/02/la-epidemia-de-dengue-de-1990-en.html"
+license = "quotation"
+turn = 3
+words = [
+    "[…] mientras cenábamos escuchamos y vimos por Canal 7 […] que “una extraña enfermedad había aparecido en la ciudad de Iquitos en los últimos días, los pacientes tienen fiebres, dolores de los músculos y de las articulaciones […]”",
+    "[…] nos dimos con la sorpresa de que en los hospitales y centros de salud de esa provincia, habían estado atendiendo a muchos pacientes febriles […]",
+    "Nuevamente nos quedamos solo nosotros.",
+]
+
+[papers.suarez.marks]
+enfermedad = [0.374, 0.864, 0.219]
+iquitos = [0.106, 0.606, 0.257]
+atendiendo = [0.331, 0.814, 0.471]
+pacientes = [0.106, 0.220, 0.509]
+solos = [0.106, 0.758, 0.571]
+
+[papers.editorial]
+title = "Editorial, Revista Peruana de Medicina Experimental y Salud Pública, 2005"
+source = "Revista Peruana de Medicina Experimental y Salud Pública, 2005"
+page = "https://www.scielo.org.pe/scielo.php?script=sci_arttext&pid=S1726-46342005000300001"
+file = "https://www.scielo.org.pe/pdf/rins/v22n3/a01v22n3.pdf"
+license = "quotation"
+turn = -2
+[papers.editorial.marks]
+decayendo = [0.427, 0.658, 0.650]
+
+[papers.barcaza]
+title = "Guagliardo and others, PLOS Neglected Tropical Diseases, 2015, figure 1: a barge in Iquitos"
+source = "Foto: Guagliardo y otros, 2015. PLOS Neglected Tropical Diseases"
+page = "https://doi.org/10.1371/journal.pntd.0003648"
+file = "https://journals.plos.org/plosntds/article/figure/image?size=large&id=10.1371/journal.pntd.0003648.g001"
+license = "CC0"
+crop = [0.0, 0.0, 0.478, 0.349]
+wide = 0.24
+turn = -4
+photo = true
+
+[papers.bodega]
+title = "Guagliardo and others, PLOS Neglected Tropical Diseases, 2015, figure 5: water in the hold"
+source = "Guagliardo y otros, 2015. PLOS Neglected Tropical Diseases"
+page = "https://doi.org/10.1371/journal.pntd.0003648"
+file = "https://journals.plos.org/plosntds/article/figure/image?size=large&id=10.1371/journal.pntd.0003648.g005"
+license = "CC0"
+wide = 0.30
+turn = 2
+photo = true
+[papers.bodega.marks]
+charcos = [0.38, 0.995, 0.985, 0.59]
+
+[papers.agua]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942, page 6"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://resource.nlm.nih.gov/2935038RX525"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-84/full/1800,/0/default.jpg"
+license = "quotation"
+pages = 24
+turn = -2
+[papers.agua.marks]
+piura = [0.461, 0.561, 0.131]
+disponen = [0.796, 0.961, 0.177]
+potable = [0.169, 0.514, 0.197]
+todas = [0.197, 0.409, 0.927]
+
+[papers.barcos]
+title = "Carlos Lazarte, La profilaxia contra la fiebre amarilla en el Perú, agosto de 1942, page 7"
+source = "Carlos Lazarte, 1942. Biblioteca Nacional de Medicina, EE. UU."
+page = "https://resource.nlm.nih.gov/2935038RX525"
+file = "https://iiif.nlm.nih.gov/iiif/2/nlm:nlmuid-2935038RX525-pgimg-85/full/1800,/0/default.jpg"
+license = "quotation"
+pages = 24
+turn = 2
+[papers.barcos.marks]
+fondo = [0.197, 0.762, 0.260]
+patente = [0.389, 0.716, 0.455]
+salida = [0.553, 0.962, 0.476]
+uno = [0.858, 0.991, 0.884]
+factores = [0.161, 0.455, 0.905]
+
+[papers.libre]
+title = "XV Conferencia Sanitaria Panamericana, resolución XXXV, 1958"
+source = "Oficina Sanitaria Panamericana, 1958"
+page = "https://iris.paho.org/handle/10665.2/57495"
+file = "https://iris.paho.org/server/api/core/bitstreams/05c8007e-a93d-4a5a-981b-0f0284a8880f/content"
+license = "quotation"
+leaf = 27
+turn = 2
+[papers.libre.marks]
+peru = [0.741, 0.787, 0.392]
+libres = [0.384, 0.716, 0.412]
+
+[papers.cuadro1967]
+title = "Informe de marzo de 1967 sobre la campaña de erradicación, CD17/15"
+source = "Oficina Sanitaria Panamericana, 1967"
+page = "https://iris.paho.org/handle/10665.2/5713"
+file = "https://iris.paho.org/server/api/core/bitstreams/4e83d3c2-8ac4-4b5b-8555-9e146a45d0a6/content"
+license = "quotation"
+leaf = 70
+turn = -1
+[papers.cuadro1967.marks]
+argentina = [0.125, 0.938, 0.258]
+bolivia = [0.125, 0.938, 0.269]
+brasil = [0.125, 0.938, 0.280]
+chile = [0.125, 0.938, 0.324]
+ecuador = [0.125, 0.938, 0.335]
+peru = [0.125, 0.938, 0.466]
+fecha = [0.352, 0.408, 0.467, 0.455]
+
+[papers.cuadro1971]
+title = "Informe anual del Director, 1971, cuadro 8"
+source = "Oficina Sanitaria Panamericana, 1971"
+page = "https://iris.paho.org/handle/10665.2/47694"
+file = "https://iris.paho.org/server/api/core/bitstreams/4e154ddd-0962-4372-a27c-1253c62cc5a3/content"
+license = "quotation"
+leaf = 36
+turn = 2
+[papers.cuadro1971.marks]
+peru = [0.080, 0.832, 0.467]
+ninguna = [0.768, 0.834, 0.472, 0.456]
+
+[papers.cuadro1972]
+title = "Annual Report of the Director, 1972, table 7"
+source = "Oficina Sanitaria Panamericana, 1972"
+page = "https://iris.paho.org/handle/10665.2/47691"
+file = "https://iris.paho.org/server/api/core/bitstreams/98e77bb1-a792-4625-a003-7b625668f1b2/content"
+license = "quotation"
+leaf = 38
+turn = -2
+[papers.cuadro1972.marks]
+peru = [0.145, 0.804, 0.393]
+
+[papers.cuadro1973]
+title = "Report of the Director, annual 1973, table 5"
+source = "Oficina Sanitaria Panamericana, 1973"
+page = "https://iris.paho.org/handle/10665.2/47688"
+file = "https://iris.paho.org/server/api/core/bitstreams/b23670bb-8ce7-4f58-855a-396aa4ff08bd/content"
+license = "quotation"
+leaf = 38
+turn = 1
+[papers.cuadro1973.marks]
+peru = [0.075, 0.810, 0.654]
+
+[papers.libres1982]
+title = "Study of the Aedes aegypti problem, CSP21/22, 1982"
+source = "Organización Panamericana de la Salud, 1982"
+page = "https://iris.paho.org/handle/10665.2/30217"
+file = "https://iris.paho.org/server/api/core/bitstreams/6de41e7a-6ea7-4559-a69e-d67e0eda3209/content"
+license = "quotation"
+leaf = 12
+turn = -2
+[papers.libres1982.marks]
+quedan = [0.275, 0.868, 0.853]
+libres = [0.122, 0.362, 0.868]
+
+[papers.huelga]
+title = "First documented outbreak of dengue in the Peruvian Amazon Region, Bulletin of PAHO, 1992, page 205"
+source = "Boletín de la OPS, 1992"
+page = "https://iris.paho.org/handle/10665.2/27035"
+file = "https://iris.paho.org/server/api/core/bitstreams/2cae4d87-1db0-4970-8b4a-3ab284c4e6cf/content"
+license = "quotation"
+leaf = 5
+turn = -3
+[papers.huelga.marks]
+capped = [0.487, 0.927, 0.528]
+medical = [0.487, 0.690, 0.546]
+
+[people.colan]
+name = "ERNESTO COLÁN"
+
+[people.ulloa]
+name = "JOSÉ CASIMIRO ULLOA"
+
+[people.finlay]
+name = "CARLOS FINLAY"
+portrait = "finlay"
+
+[people.lazarte]
+name = "CARLOS LAZARTE"
+
+[people.soper]
+name = "FRED SOPER"
+portrait = "soper"
+
+[people.suarez]
+name = "LUIS SUÁREZ"
 
 [music]
 title = "Twin Lynches, by Density & Time"
@@ -35,66 +995,909 @@ license = "YouTube Audio Library"
 file = "Twin Lynches - Density & Time.mp3"
 at = 19.4
 
-[[beats]]
-say = "Tampa, 1945. Este chico revisa el jardín de una vecina."
-claims = ["tampa"]
-shots = [
-  { media = "tampa", at = 545, camera = "room" },
-  { media = "tampa", at = 558, text = "TAMPA, 1945", camera = "screen" },
-]
+# Yavarí Avenue in 1990, and the question.
 
 [[beats]]
-say = "Macetas. Latas. Llantas."
-claims = ["tampa"]
-shots = [
-  { media = "tampa", at = 501, camera = "tight" },
-  { media = "tampa", at = 592, camera = "side" },
-  { media = "tampa", at = 837, camera = "tight" },
-]
-
-[[beats]]
-say = "Está buscando esto."
-claims = ["tampa"]
-hold = 0.7
-shots = [{ media = "tampa", at = 519, camera = "screen" }]
-
-[[beats]]
-say = "Larvas del mosquito que transmite el dengue."
-claims = ["tampa"]
-shots = [
-  { set = "jar", camera = "larvae" },
-  { set = "jar", camera = "jar" },
-]
-
-[[beats]]
-say = "En 1958, el Perú fue declarado libre de ese mosquito."
-claims = ["eradicated"]
-hold = 0.3
-shots = [
-  { media = "tampa", at = 98.1, camera = "side", weight = 0.8 },
-  { set = "map", camera = "country", text = "1958: LIBRE" },
-]
-
-[[beats]]
-say = "En 1984 apareció de nuevo, en Iquitos."
-claims = ["returned"]
-hold = 0.3
-shots = [{ set = "map", camera = "place", place = [-73.25, -3.75], text = "IQUITOS, 1984" }]
-
-[[beats]]
-say = "Y en las primeras 30 semanas de 2023, el Perú reportó 381 muertes asociadas al dengue."
-claims = ["deaths"]
+tone = "warm, storytelling"
+say = "A fines de marzo de 1990, varios vecinos de la avenida Yavarí, en Iquitos, empezaron a enfermarse. Tenían fiebre, dolor de cabeza y dolor en los músculos y los huesos."
+claims = ["yavari", "bed"]
 hold = 0.6
 shots = [
-  { set = "candles", camera = "one", count = 381 },
-  { set = "candles", camera = "all", count = 381, text = "381 MUERTES, 2023" },
+  { set = "map", camera = "country" },
+  { set = "map", camera = "place", cue = "en Iquitos", place = [-73.25, -3.75], text = "IQUITOS, 1990" },
 ]
 
 [[beats]]
-say = "Ya le habíamos ganado. ¿Quién lo dejó volver?"
-claims = ["eradicated", "returned", "tampa"]
+say = "Muchos pacientes llegaron al Centro Médico Naval, donde trabajaba un equipo de investigación de la Marina de Estados Unidos. El médico Ernesto Colán los examinaba a todos. La consulta era gratuita y no se rechazaba a nadie."
+claims = ["colan"]
+hold = 0.5
+shots = [
+  { set = "map", camera = "place", place = [-73.25, -3.75] },
+  { set = "cards", camera = "face", cue = "El médico", people = ["colan"] },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "La primera semana fueron siete. La segunda, dos. La tercera, ninguno."
+claims = ["weekly"]
+hold = 1.8
+shots = [
+  { set = "weeks", camera = "start", level = [0, 1] },
+  { set = "weeks", camera = "start", cue = "La segunda", level = [1, 2] },
+  { set = "weeks", camera = "empty", cue = "La tercera", level = [2, 3] },
+]
+
+[[beats]]
+tone = "serious"
+say = "Pero después volvieron a llegar, y a comienzos de mayo fueron cincuenta en una sola semana. La mayoría pasaba entre tres y cinco días en cama."
+claims = ["weekly", "bed"]
+hold = 0.8
+shots = [
+  { set = "weeks", camera = "peak", level = [3, 7] },
+  { set = "weeks", camera = "form", cue = "La mayoría", level = [7, 7] },
+]
+
+[[beats]]
+say = "El equipo tomó muestras de sangre y las envió congeladas a Lima. En el laboratorio encontraron el virus del dengue."
+claims = ["blood", "confirmed"]
+hold = 0.6
+shots = [
+  { set = "map", camera = "country", free = ["Lima"], routes = ["avion"] },
+  { set = "map", camera = "place", cue = "En el laboratorio", place = [-77.03, -12.05], text = "VIRUS DEL DENGUE" },
+]
+
+[[beats]]
+say = "Era la primera vez que se confirmaba en un laboratorio que el dengue se estaba transmitiendo dentro del Perú."
+claims = ["confirmed"]
+hold = 0.9
+shots = [{ set = "desk", paper = "boletin", marks = ["primer", "amazonia"] }]
+
+[[beats]]
+say = "Pero el dengue no pasa directamente de una persona a otra. Necesita un mosquito, y ese mosquito ya no debía estar ahí. En 1958, el Perú había sido declarado libre de él."
+claims = ["adult", "eradicated", "declared"]
+hold = 0.8
+shots = [
+  { media = "aedes", at = 41, camera = "screen" },
+  { media = "aedes", at = 163.2, camera = "screen", cue = "Necesita" },
+  { set = "desk", paper = "libre", cue = "En 1958", marks = ["peru", "libres"] },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "¿Cómo volvió?"
+opinion = true
+hold = 3.0
+shots = [{ set = "map", camera = "country", off = ["VIRUS DEL DENGUE", "IQUITOS, 1990"], text = "¿CÓMO VOLVIÓ?" }]
+
+# Dengue before anyone could test for it.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "UNA FIEBRE ANTIGUA" }]
+
+[[beats]]
+tone = "curious, conversational"
+say = "En el Perú se habla de dengue desde hace mucho tiempo."
+claims = ["ulloa"]
+hold = 0.4
+shots = [{ set = "map", camera = "country", clear = true }]
+
+[[beats]]
+say = "En 1818 hubo en Lima una epidemia de fiebre, con dolor de cabeza y de articulaciones. En 1875 hubo otra, que también afectó a buena parte de la costa."
+claims = ["ulloa", "paredes", "seaboard"]
+hold = 0.5
+shots = [
+  { set = "map", camera = "place", place = [-77.03, -12.05], free = ["Lima"], text = "LIMA, 1818" },
+  { set = "map", camera = "country", cue = "En 1875", text = "LA COSTA, 1875" },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "En 1890, el médico José Casimiro Ulloa comparó esas epidemias. Otros médicos las habían llamado dengue, pero él llegó a otra conclusión:"
+claims = ["ulloa", "same"]
+hold = 0.3
+shots = [
+  { set = "cards", camera = "face", people = ["ulloa"] },
+  { set = "desk", paper = "ulloa", cue = "comparó", marks = ["epidemias"], clear = true },
+]
+
+[[beats]]
+by = "ulloa"
+say = "el Dengue y la Grippe son una sola y misma enfermedad"
+claims = ["same"]
+hold = 1.2
+shots = [{ set = "desk", paper = "conclusion", marks = ["misma"] }]
+
+[[beats]]
+say = "Hoy no podemos saber con certeza qué fueron. Las descripciones se parecen al dengue, pero solo una prueba de laboratorio puede confirmarlo, y en esa época no existía. Tampoco se sabía que esa enfermedad la podía transmitir un mosquito."
+claims = ["laboratory", "bancroft"]
 hold = 1.2
 shots = [
-  { media = "tampa", at = 970, text = "TAMPA, 1945", camera = "tight" },
-  { text = "¿QUIÉN LO\nDEJÓ VOLVER?", camera = "screen", push = 0.1, weight = 1.7 },
+  { set = "desk", paper = "conclusion" },
+  { media = "aedes", at = 142.5, camera = "room", cue = "Tampoco" },
+]
+
+# Yellow fever is why the mosquito was hunted.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "EL VIRUS Y EL MOSQUITO" }]
+
+[[beats]]
+tone = "curious, conversational"
+say = "Al mosquito se le empezó a combatir por otra enfermedad: la fiebre amarilla."
+claims = ["campaign"]
+hold = 0.4
+shots = [
+  { media = "aedes", at = 47, camera = "screen" },
+  { media = "aedes", at = 163.4, camera = "screen", cue = "la fiebre" },
+]
+
+[[beats]]
+say = "En 1881, el médico cubano Carlos Finlay propuso que la transmitía un mosquito. Veinte años después, en La Habana, se hizo una campaña contra ese mosquito, y en seis meses la fiebre amarilla desapareció de la ciudad."
+claims = ["finlay", "campaign", "havana"]
+hold = 0.6
+shots = [
+  { set = "cards", camera = "face", people = ["finlay"] },
+  { set = "continent", camera = "caribbean", cue = "Veinte" },
+  { set = "continent", camera = "place", cue = "en La Habana", place = [-82.37, 23.13], free = ["La Habana"], text = "LA HABANA, 1901", weight = 2 },
+]
+
+[[beats]]
+say = "Ese mosquito es el Aedes aegypti, el mismo que transmite el dengue."
+claims = ["campaign", "adult"]
+hold = 0.6
+shots = [{ media = "aedes", at = 146, camera = "screen" }]
+
+[[beats]]
+tone = "serious"
+say = "En el Perú, la última epidemia de fiebre amarilla en ciudades empezó en Paita, en 1919, y se extendió por el norte."
+claims = ["paita", "northward"]
+hold = 0.3
+shots = [
+  { set = "map", camera = "place", place = [-81.11, -5.09], text = "PAITA, 1919", clear = true },
+  { set = "map", camera = "middle", cue = "y se extendió" },
+]
+
+[[beats]]
+say = "Desde 1922 no se registraron más casos en ciudades. Pero el virus seguía en los bosques de la selva, y el mosquito seguía en las ciudades."
+claims = ["northward", "jungle", "larvae"]
+hold = 0.6
+shots = [
+  { set = "map", camera = "selva", text = "EL VIRUS" },
+  { set = "map", camera = "spread", cue = "y el mosquito", back = ["Trujillo", "Iquitos"], text = "EL MOSQUITO" },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "Mientras el virus y el mosquito estuvieran separados, no habría otra epidemia como esa. El problema era que cada vez estaban más cerca."
+claims = ["jungle", "roads"]
+hold = 1.2
+shots = [{ set = "map", camera = "country" }]
+
+# How it was beaten.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "CASA POR CASA" }]
+
+[[beats]]
+tone = "curious, conversational"
+say = "Esto le preocupaba al doctor Carlos Lazarte, jefe del servicio peruano contra la fiebre amarilla. Con los aviones y las nuevas carreteras, una persona infectada en la selva podía llegar a la costa en pocas horas."
+claims = ["lazarte", "roads"]
+hold = 0.5
+shots = [
+  { set = "cards", camera = "face", people = ["lazarte"] },
+  { set = "map", camera = "country", cue = "Con los aviones", routes = ["avion", "carretera"], maybe = true },
+]
+
+[[beats]]
+say = "En 1942, Lazarte escribió un informe sobre lo que había hecho su servicio."
+claims = ["lazarte"]
+hold = 1.0
+shots = [{ set = "desk", paper = "informe", clear = true }]
+
+[[beats]]
+say = "El trabajo había empezado en 1938, en La Libertad, y consistía en buscar las larvas del mosquito. Un inspector entraba a cada casa y revisaba todo lo que pudiera guardar agua, como floreros, barriles, macetas y llantas."
+claims = ["larvae", "inspection", "tampa"]
+hold = 0.3
+shots = [
+  { set = "map", camera = "place", place = [-79.03, -8.11], off = ["PAITA, 1919", "EL VIRUS", "EL MOSQUITO"], text = "LA LIBERTAD, 1938" },
+  { media = "aedes", at = 24.3, camera = "screen", cue = "y consistía" },
+  { set = "house", camera = "room", cue = "Un inspector", acts = ["visit"] },
+  { media = "inspector", at = 329, camera = "screen", cue = "floreros", text = "EE. UU., 1945" },
+  { media = "inspector", at = 398, camera = "screen", cue = "barriles" },
+  { media = "tampa", at = 501, camera = "screen", cue = "macetas" },
+  { media = "tampa", at = 837, camera = "screen", cue = "llantas" },
+]
+
+[[beats]]
+rest = 4.5
+claims = ["tampa"]
+shots = [
+  { media = "tampa", at = 545, camera = "screen", text = "TAMPA, 1945" },
+  { media = "tampa", at = 558, camera = "screen" },
+]
+
+[[beats]]
+say = "En los depósitos echaban petróleo para matar a las larvas. También probaron con peces que se las comen. La gente prefería los peces, pero con ellos no se lograba eliminar a todas."
+claims = ["oil", "fish"]
+hold = 0.6
+shots = [
+  { set = "jar", camera = "larvae", acts = ["oil"] },
+  { set = "desk", paper = "trujillo", cue = "También", marks = ["peces"] },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "En octubre de 1940, después de dos años de trabajo, los inspectores ya no encontraron ninguna larva en Trujillo."
+claims = ["zero"]
+hold = 2.6
+shots = [
+  { set = "house", camera = "room", visit = 1, acts = ["visit"], text = "TRUJILLO, OCTUBRE DE 1940" },
+  { set = "house", camera = "jar", visit = 1, cue = "los inspectores" },
+]
+
+# The same door for the third time. The camera is at the jar before the narrator says what is in it.
+
+[[beats]]
+say = "Pero siguieron buscando."
+claims = ["again"]
+hold = 1.6
+shots = [{ set = "house", camera = "room", visit = 2, acts = ["visit"] }]
+
+[[beats]]
+say = "Y en diciembre volvieron a aparecer."
+claims = ["again"]
+hold = 3.4
+shots = [{ set = "house", camera = "jar", visit = 2, acts = ["larvae"] }]
+
+[[beats]]
+say = "Lazarte anotó dónde:"
+claims = ["station"]
+hold = 2.2
+shots = [{ set = "house", camera = "threshold", visit = 2, acts = ["open"], text = "ESTACIÓN DEL FERROCARRIL", clear = true }]
+
+[[beats]]
+by = "lazarte"
+say = "fué precisamente en las manzanas en que hacen su estacionamiento todos estos vehículos y donde se encuentra tambien la Estación del Ferrocarril, donde se hallaron los primeros focos de larvas"
+claims = ["station"]
+hold = 0.8
+shots = [{ set = "cards", camera = "person" }]
+
+[[beats]]
+say = "Lo más probable, concluyó, era que el mosquito hubiera llegado en algún vehículo desde Laredo, un pueblo vecino."
+claims = ["laredo"]
+hold = 1.4
+shots = [{ set = "house", camera = "arrival", visit = 2, acts = ["bus"], text = "DESDE LAREDO" }]
+
+[[beats]]
+tone = "warm"
+say = "Trujillo le enseñó dos cosas. Una ciudad limpia se podía volver a infestar desde el pueblo de al lado. Y si eso se descubrió a tiempo, fue porque los inspectores siguieron buscando cuando parecía que ya no había nada."
+claims = ["laredo", "valley", "again"]
+hold = 1.5
+shots = [
+  { set = "house", camera = "room", visit = 1, acts = ["open", "larvae"], clear = true },
+  { media = "inspector", at = 782, camera = "screen", cue = "fue porque" },
+]
+
+# The same work on the boats of Iquitos.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "LOS BARCOS DE IQUITOS" }]
+
+[[beats]]
+tone = "curious, conversational"
+say = "En Iquitos el problema era mayor. Las obras de agua potable no habían terminado, y la gente guardaba el agua de lluvia en tanques y en depósitos de barro."
+claims = ["rainwater"]
+hold = 0.5
+shots = [
+  { set = "map", camera = "place", place = [-73.25, -3.75] },
+  { set = "jar", camera = "jar", cue = "y la gente", level = [0.2, 1.0], clear = true },
+]
+
+[[beats]]
+say = "Además, la ciudad vivía del río. Cuando los inspectores empezaron a revisar los barcos, encontraron larvas en todos. Estaban en el agua que se juntaba en el fondo, debajo de las tablas de la bodega."
+claims = ["boats-all", "hold"]
+hold = 1.0
+shots = [
+  { media = "amazon", at = 636, camera = "screen", text = "THE AMAZON AWAKENS, 1944" },
+  { set = "hold", camera = "ship", cue = "Cuando", acts = ["cut"] },
+  { set = "desk", paper = "agua", cue = "encontraron", marks = ["todas"], clear = true },
+  { set = "hold", camera = "hold", cue = "Estaban", acts = ["open"] },
+]
+
+[[beats]]
+say = "Lazarte hizo instalar en los barcos unos tubos para echar el larvicida hasta el fondo. Y puso una regla: ningún barco podía salir del puerto sin un certificado del servicio."
+claims = ["tubes", "certificate"]
+hold = 0.5
+shots = [
+  { set = "hold", camera = "water", acts = ["tube"] },
+  { set = "desk", paper = "barcos", cue = "Y puso", marks = ["patente", "salida"] },
+]
+
+[[beats]]
+say = "Había que avisar con 48 horas de anticipación para que un inspector revisara el barco. Durante el viaje, el capitán anotaba en una hoja los días y los lugares donde había aplicado el larvicida, y a su regreso la entregaba."
+claims = ["notice", "certificate", "logbook"]
+hold = 0.6
+shots = [
+  { set = "hold", camera = "dock" },
+  { set = "hold", camera = "ship", cue = "para que", acts = ["slip"] },
+  { set = "hold", camera = "ship", cue = "Durante", acts = ["leaves"] },
+  { media = "amazon", at = 642, camera = "screen", cue = "y los lugares" },
+]
+
+[[beats]]
+say = "Al principio hubo resistencia, pero la regla se cumplió. Lazarte escribió que así habían eliminado una de las causas principales por las que el mosquito volvía a la ciudad."
+claims = ["resistance", "factor"]
+hold = 1.0
+shots = [
+  { set = "hold", camera = "dock" },
+  { set = "desk", paper = "barcos", cue = "Lazarte", marks = ["uno", "factores"] },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "Al final de su informe, se preguntó si a un país le convenía ahorrar en prevención para después gastar en una epidemia. Su respuesta fue:"
+claims = ["warning"]
+hold = 0.3
+shots = [{ set = "desk", paper = "advertencia" }]
+
+[[beats]]
+by = "lazarte"
+say = "No creemos sinceramente que haya quienes se decidan por lo último."
+claims = ["warning"]
+hold = 3.5
+shots = [{ set = "desk", paper = "advertencia", marks = ["creemos", "ceramente"], lit = true }]
+
+# The whole country, and the whole hemisphere.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "LIBRE DEL MOSQUITO" }]
+
+[[beats]]
+tone = "energetic"
+say = "Lo que pasaba entre Laredo y Trujillo también pasaba entre países. Por eso, en 1947, los países de América acordaron eliminar al mosquito de todo el continente. La campaña quedó a cargo de la Oficina Sanitaria Panamericana, que hoy conocemos como la OPS."
+claims = ["laredo", "pact", "bureau"]
+hold = 0.5
+shots = [
+  { set = "house", camera = "arrival", acts = ["open", "bus"], clear = true },
+  { set = "continent", camera = "whole", cue = "Por eso", clear = true },
+  { set = "continent", camera = "table", cue = "La campaña", text = "DESDE 1947" },
+]
+
+[[beats]]
+say = "En el Perú se había encontrado al mosquito en 191 localidades, y se trataron todas."
+claims = ["table-1967"]
+hold = 3.0
+shots = [
+  { set = "houses", camera = "all", count = 191, marked = 191 },
+  { set = "houses", camera = "all", cue = "y se trataron", count = 191, marked = 191, acts = ["out"] },
+]
+
+[[beats]]
+tone = "warm"
+say = "En 1958, en una conferencia en Puerto Rico, los países aceptaron el informe que declaraba al Perú libre del mosquito."
+claims = ["declared"]
+hold = 1.2
+shots = [
+  { set = "continent", camera = "place", place = [-66.4, 18.2], free = ["Puerto Rico"], text = "PUERTO RICO, 1958" },
+  { set = "desk", paper = "libre", cue = "los países", marks = ["peru", "libres"], clear = true },
+]
+
+[[beats]]
+say = "Era lo mismo que había pasado en Trujillo en octubre de 1940, pero en todo el país. Y como en Trujillo, había que seguir buscando."
+claims = ["declared", "zero", "again"]
+hold = 1.5
+shots = [
+  { set = "house", camera = "room", visit = 1, acts = ["visit"], clear = true },
+  { set = "map", camera = "country", cue = "pero en todo", text = "LIBRE DESDE 1958", clear = true },
+]
+
+# How the search stopped.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "DEJAMOS DE BUSCAR" }]
+
+[[beats]]
+tone = "curious, conversational"
+say = "Cada cierto tiempo, la OPS publicaba un cuadro con la situación de cada país. Este es el de marzo de 1967."
+claims = ["table-1967"]
+hold = 0.4
+shots = [{ set = "desk", paper = "cuadro1967", clear = true }]
+
+[[beats]]
+say = "En Argentina, Bolivia, Brasil, Chile y Ecuador, el mosquito figuraba como eliminado y seguía la vigilancia. En el Perú también figuraba como eliminado, pero la última inspección era de diciembre de 1964."
+claims = ["table-1967"]
+hold = 1.2
+shots = [
+  { set = "desk", paper = "cuadro1967", marks = ["argentina", "bolivia", "brasil", "chile", "ecuador"] },
+  { set = "desk", paper = "cuadro1967", cue = "En el Perú", marks = ["peru"] },
+  { set = "desk", paper = "cuadro1967", cue = "pero la última", marks = ["fecha"] },
+]
+
+[[beats]]
+tone = "serious"
+say = "En 1964, el Perú había suspendido la vigilancia."
+claims = ["watch"]
+hold = 2.0
+shots = [{ set = "cards", camera = "years", level = [1958, 1964] }]
+
+[[beats]]
+say = "En 1967, el mosquito volvió a aparecer en Belém, una ciudad brasileña en la desembocadura del Amazonas. Había llegado en embarcaciones pequeñas desde puertos del Caribe."
+claims = ["letter", "threat", "craft"]
+hold = 0.5
+shots = [
+  { set = "continent", camera = "amazon", back = ["Brasil"], text = "BELÉM, 1967", clear = true },
+  { set = "continent", camera = "whole", cue = "Había llegado", routes = ["caribe-belem"], maybe = true },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "Fred Soper, que había dirigido la campaña del continente, le escribió al ministro de Salud de Brasil. Le advirtió que, desde ahí, el mosquito podía volver pronto a la Amazonía de Brasil y del Perú."
+claims = ["head", "letter", "threat"]
+hold = 0.8
+shots = [
+  { set = "cards", camera = "face", people = ["soper"] },
+  { set = "desk", paper = "carta", cue = "le escribió" },
+  { set = "desk", paper = "carta", cue = "Le advirtió", marks = ["boca", "valle"] },
+  { set = "continent", camera = "basin", cue = "a la Amazonía" },
+]
+
+[[beats]]
+rest = 6.5
+claims = ["threat"]
+shots = [{ set = "continent", camera = "basin", routes = ["a-iquitos"], maybe = true, boat = true }]
+
+[[beats]]
+tone = "serious"
+say = "En 1971, en el cuadro de la OPS, el Perú seguía figurando como libre. En la columna de actividades decía: ninguna."
+claims = ["table-1971"]
+hold = 1.2
+shots = [
+  { set = "desk", paper = "cuadro1971", marks = ["peru"] },
+  { set = "desk", paper = "cuadro1971", cue = "En la columna", marks = ["ninguna"] },
+]
+
+[[beats]]
+say = "En 1972 se retomó la vigilancia, y desde entonces los cuadros volvieron a decir: vigilancia. En 1982, la OPS todavía contaba al Perú entre los pocos países libres del mosquito."
+claims = ["watch", "table-1972", "free-1982"]
+hold = 1.0
+shots = [
+  { set = "cards", camera = "years", level = [1972, 1984] },
+  { set = "desk", paper = "cuadro1972", cue = "los cuadros", marks = ["peru"] },
+  { set = "desk", paper = "cuadro1973", cue = "a decir", marks = ["peru"] },
+  { set = "desk", paper = "libres1982", cue = "En 1982", marks = ["quedan", "libres"] },
+]
+
+[[beats]]
+tone = "intrigued"
+say = "Dos años después, en octubre de 1984, el mosquito fue encontrado en Iquitos. Y no estaba solo ahí. También se había extendido por Yurimaguas y Pucallpa."
+claims = ["returned", "unnoticed"]
+hold = 0.8
+shots = [
+  { set = "map", camera = "spread", off = ["LIBRE DESDE 1958"] },
+  { set = "map", camera = "place", cue = "en Iquitos", place = [-73.25, -3.75], text = "IQUITOS, 1984" },
+  { set = "map", camera = "spread", cue = "También", back = ["Yurimaguas", "Pucallpa"] },
+]
+
+[[beats]]
+tone = "serious"
+say = "Para llegar a estar así, debía haber vuelto unos años antes, sin que nadie lo notara. Es probable que ya estuviera ahí cuando la OPS todavía contaba al Perú entre los países libres."
+claims = ["unnoticed", "free-1982"]
+hold = 3.0
+shots = [
+  { set = "map", camera = "spread" },
+  { set = "desk", paper = "libres1982", cue = "Es probable", marks = ["quedan", "libres"], lit = true },
+]
+
+# How it may have come in.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "EL MISMO BARCO" }]
+
+[[beats]]
+tone = "curious, conversational"
+say = "¿Cómo entró? No encontramos ningún documento que lo explique. Pero hay una pista sobre lo que había cambiado."
+claims = ["returned", "barges"]
+hold = 0.6
+shots = [
+  { set = "hold", camera = "dock", clear = true },
+  { set = "desk", paper = "barcaza", cue = "Pero hay", clear = true },
+]
+
+[[beats]]
+say = "En 2013, un grupo de investigadores revisó 32 barcazas en Iquitos y encontró al mosquito en 23. La mayoría de las larvas estaba en los charcos del fondo de la bodega."
+claims = ["surveyed", "barges", "puddles"]
+hold = 0.8
+shots = [
+  { set = "boats", camera = "near", count = 32 },
+  { set = "boats", camera = "all", cue = "y encontró", count = 32, marked = 23, text = "23 DE 32" },
+  { set = "desk", paper = "bodega", cue = "La mayoría", marks = ["charcos"] },
+]
+
+[[beats]]
+say = "Es el mismo lugar que Lazarte había descrito setenta años antes. En su tiempo, un barco así no habría podido salir del puerto."
+claims = ["hold", "certificate"]
+hold = 0.8
+shots = [
+  { set = "desk", paper = "barcos", marks = ["fondo"] },
+  { set = "hold", camera = "ship", cue = "En su tiempo", acts = ["cut", "open", "bare"], clear = true },
+]
+
+[[beats]]
+tone = "serious"
+say = "Esto no prueba que el mosquito haya vuelto en barco. Lo que muestra es que los barcos habían vuelto a ser un criadero."
+claims = ["barges", "puddles"]
+hold = 2.5
+shots = [
+  { set = "hold", camera = "hold" },
+  { set = "hold", camera = "water", cue = "Lo que muestra" },
+]
+
+# The mosquito waits for the virus.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "SEIS AÑOS" }]
+
+[[beats]]
+tone = "intrigued"
+say = "El mosquito pone sus huevos en las paredes de los recipientes, justo encima del agua. Aunque el recipiente se seque, los huevos pueden sobrevivir hasta ocho meses, y nacen cuando vuelve a llenarse."
+claims = ["wall", "dry"]
+hold = 0.6
+shots = [
+  { set = "jar", camera = "jar", level = [1.0, 1.0], clear = true },
+  { set = "jar", camera = "eggs", cue = "en las paredes", level = [1.0, 1.0] },
+  { set = "jar", camera = "eggs", cue = "Aunque", level = [1.0, 0.15] },
+  { set = "jar", camera = "eggs", cue = "y nacen", level = [0.15, 1.11] },
+]
+
+[[beats]]
+tone = "serious"
+say = "En 1988, cuatro años después de que lo encontraran, el mosquito estaba en una de cada cuatro casas de Iquitos. Todavía no se había confirmado ningún caso de dengue contagiado en el Perú. Había mosquito, pero faltaba el virus."
+claims = ["homes-1988", "confirmed"]
+hold = 1.0
+shots = [
+  { set = "houses", camera = "near", count = 100, clear = true },
+  { set = "houses", camera = "all", cue = "el mosquito", count = 100, marked = 26, text = "26 % DE LAS CASAS" },
+]
+
+[[beats]]
+say = "En 1990 llegó el virus."
+claims = ["confirmed"]
+hold = 2.0
+shots = [{ set = "map", camera = "place", place = [-73.25, -3.75], text = "IQUITOS, 1990", clear = true }]
+
+[[beats]]
+say = "En mayo, los investigadores fueron casa por casa con estudiantes de medicina para preguntar quién había tenido fiebre. Calcularon que se había enfermado una de cada cuatro personas de la ciudad."
+claims = ["survey", "epidemic", "quarter"]
+hold = 0.6
+shots = [{ set = "weeks", camera = "form", level = [0, 12] }]
+
+[[beats]]
+say = "Eliminar al mosquito en ese momento era muy difícil. Los trabajadores de salud estaban en huelga y había pocos equipos para fumigar."
+claims = ["strike"]
+hold = 0.8
+shots = [
+  { set = "desk", paper = "huelga", clear = true },
+  { set = "desk", paper = "huelga", cue = "Los trabajadores", marks = ["capped", "medical"], lit = true },
+]
+
+[[beats]]
+tone = "warm, storytelling"
+say = "La epidemia también llegó a San Martín. En la provincia de Moyobamba trabajaba Luis Suárez, un médico joven que hacía su servicio rural. Una noche, mientras cenaba con su esposa Inés, que también era médica, escuchó esta noticia en la televisión:"
+claims = ["rural", "dinner"]
+hold = 0.4
+shots = [
+  { set = "map", camera = "place", place = [-76.97, -6.03], text = "MOYOBAMBA, 1990" },
+  { set = "cards", camera = "face", cue = "Luis Suárez", people = ["suarez"] },
+]
+
+[[beats]]
+by = "suarez"
+say = "una extraña enfermedad había aparecido en la ciudad de Iquitos en los últimos días, los pacientes tienen fiebres, dolores de los músculos y de las articulaciones, dolores detrás de los ojos"
+claims = ["dinner"]
+hold = 0.8
+shots = [{ set = "cards", camera = "person" }]
+
+[[beats]]
+say = "Suárez reconoció el dengue por los síntomas. En la facultad apenas le habían hablado de esa enfermedad."
+claims = ["shout", "vague"]
+hold = 0.6
+shots = [{ set = "desk", paper = "suarez", marks = ["enfermedad", "iquitos"], lit = true }]
+
+[[beats]]
+say = "Cuando llamaron a Tarapoto, se enteraron de que ahí los hospitales ya estaban atendiendo a muchos pacientes así."
+claims = ["tarapoto"]
+hold = 0.7
+shots = [
+  { set = "map", camera = "place", place = [-76.36, -6.49], off = ["MOYOBAMBA, 1990"], text = "TARAPOTO" },
+  { set = "desk", paper = "suarez", cue = "ahí los hospitales", marks = ["atendiendo", "pacientes"], lit = true },
+]
+
+[[beats]]
+say = "En Moyobamba juntaron a los profesionales de salud de la zona. Hicieron campañas para recoger objetos que acumulaban agua, grabaron un anuncio para la televisión local con ayuda de los pobladores y enviaron a Lima las muestras de unos 250 casos sospechosos."
+claims = ["committee", "cleanup", "spot", "samples"]
+hold = 0.8
+shots = [
+  { set = "map", camera = "place", place = [-76.97, -6.03], off = ["TARAPOTO"], text = "MOYOBAMBA, 1990" },
+  { set = "map", camera = "middle", cue = "Hicieron" },
+  { set = "map", camera = "country", cue = "y enviaron", routes = ["muestras"] },
+]
+
+[[beats]]
+tone = "serious"
+say = "El 29 de mayo, en medio de la epidemia, hubo un terremoto. Murieron 135 personas. Según Suárez, la gente"
+claims = ["earthquake", "shelter"]
+hold = 0.1
+shots = [{ set = "map", camera = "place", place = [-76.97, -6.03], text = "29 DE MAYO DE 1990" }]
+
+[[beats]]
+by = "suarez"
+say = "vivía a la intemperie o en refugios improvisados con plásticos o materiales de la zona como hojas de palmera"
+claims = ["shelter"]
+hold = 1.5
+shots = [{ set = "cards", camera = "person" }]
+
+[[beats]]
+tone = "warm, storytelling"
+say = "Semanas después se enteraron de que había médicos cubanos, especialistas en dengue, de visita en Tarapoto. Moyobamba no estaba en su recorrido. Un grupo de doctoras viajó a convencerlos, y al día siguiente llegaron en un helicóptero del ejército."
+claims = ["cubans"]
+hold = 0.6
+shots = [
+  { set = "map", camera = "place", place = [-76.36, -6.49], off = ["29 DE MAYO DE 1990"], text = "TARAPOTO" },
+  { set = "map", camera = "place", cue = "Moyobamba", place = [-76.97, -6.03] },
+  { set = "map", camera = "place", cue = "y al día", place = [-76.97, -6.03], routes = ["helicoptero"], maybe = true },
+]
+
+[[beats]]
+tone = "serious"
+say = "Los cubanos les contaron lo que habían vivido en su país en 1981, y les advirtieron que en una segunda epidemia es más probable que aparezca el dengue grave. Se quedaron un día."
+claims = ["warned", "one-day"]
+hold = 0.6
+shots = [
+  { set = "continent", camera = "place", place = [-82.37, 23.13], free = ["La Habana"], text = "CUBA, 1981", clear = true },
+  { set = "cards", camera = "face", cue = "Se quedaron", people = ["suarez"] },
+]
+
+[[beats]]
+by = "suarez"
+say = "Nuevamente nos quedamos solo nosotros."
+claims = ["one-day"]
+hold = 2.2
+shots = [{ set = "desk", paper = "suarez", marks = ["solos"], lit = true }]
+
+[[beats]]
+say = "En octubre, cuando volvió a Lima, preguntó por las muestras. Solo habían procesado unas cuantas. En las de Moyobamba habían encontrado el virus del dengue."
+claims = ["processed"]
+hold = 1.2
+shots = [
+  { set = "map", camera = "country" },
+  { set = "map", camera = "place", cue = "Solo habían", place = [-77.03, -12.05], free = ["Lima"] },
+  { set = "map", camera = "country", cue = "En las de" },
+]
+
+[[beats]]
+say = "En 1940, el servicio de Lazarte encontró al mosquito antes de que hubiera una epidemia. En 1990, Luis Suárez se enteró de la epidemia por las noticias."
+claims = ["zero", "again", "dinner"]
+hold = 2.5
+shots = [
+  { media = "inspector", at = 303.5, camera = "screen" },
+  { set = "house", camera = "jar", visit = 2, cue = "encontró", acts = ["open", "larvae"], clear = true },
+  { set = "cards", camera = "group", cue = "En 1990", people = ["lazarte", "suarez"] },
+]
+
+# From the jungle to the coast.
+
+[[beats]]
+chapter = true
+rest = 4.0
+shots = [{ set = "cards", camera = "title", text = "HASTA LA COSTA" }]
+
+[[beats]]
+tone = "curious, conversational"
+say = "En su informe de 1942, Lazarte había anotado los resultados de Piura: cero."
+claims = ["piura-zero"]
+hold = 0.8
+shots = [{ set = "desk", paper = "agua", marks = ["piura"], clear = true }]
+
+[[beats]]
+say = "Cincuenta años después, el dengue llegó a la costa. Hubo epidemias en Tumbes en 1992 y en Piura en 1993."
+claims = ["coast"]
+hold = 0.8
+shots = [
+  { set = "map", camera = "border", place = [-80.45, -3.57], text = "TUMBES, 1992", clear = true },
+  { set = "map", camera = "border", cue = "en Piura", place = [-80.63, -5.19], text = "PIURA, 1993" },
+]
+
+[[beats]]
+tone = "serious"
+say = "En el 2000, los vecinos de San Juan de Amancaes, en el Rímac, se quejaron de que los mosquitos les picaban de día y de noche. Los inspectores revisaron veinte casas y encontraron al Aedes aegypti en dieciséis."
+claims = ["rimac", "bites", "fading"]
+hold = 0.8
+shots = [
+  { set = "map", camera = "place", place = [-77.03, -12.05], text = "EL RÍMAC, 2000" },
+  { set = "houses", camera = "near", cue = "Los inspectores", count = 20, clear = true },
+  { set = "houses", camera = "all", cue = "y encontraron", count = 20, marked = 16, text = "16 DE 20 CASAS" },
+]
+
+[[beats]]
+say = "Esta vez también lo encontraron antes de una epidemia, y se empezó a trabajar para eliminarlo. Pero ese trabajo fue decayendo. En 2004, el mosquito estaba en 30 de las 47 localidades que se revisaron en el norte de Lima. En 2005, el dengue ya se transmitía en Comas."
+claims = ["rimac", "fading", "north-lima", "comas"]
+hold = 0.8
+shots = [
+  { set = "houses", camera = "near", count = 20, marked = 16 },
+  { set = "desk", paper = "editorial", cue = "Pero ese", marks = ["decayendo"] },
+  { set = "houses", camera = "all", cue = "En 2004", count = 47, marked = 30, text = "30 DE 47" },
+  { set = "map", camera = "place", cue = "En 2005", place = [-77.03, -12.05], text = "COMAS, 2005" },
+]
+
+[[beats]]
+say = "En Trujillo siguieron buscando después de llegar a cero. En Lima, el trabajo decayó sin haber llegado."
+claims = ["zero", "again", "fading", "north-lima"]
+hold = 1.8
+shots = [
+  { set = "house", camera = "room", visit = 2, acts = ["visit"], clear = true },
+  { set = "houses", camera = "all", cue = "En Lima", count = 47, marked = 30 },
+]
+
+[[beats]]
+tone = "conversational"
+say = "La mayoría de los recipientes con larvas eran tanques y cilindros que las familias llenaban a mano."
+claims = ["hand-filled"]
+hold = 0.3
+shots = [{ set = "jar", camera = "jar", level = [0.2, 1.0], clear = true }]
+
+[[beats]]
+plays = 5.3
+shots = [{ media = "agua", at = 220.3, camera = "screen", text = "PRENSA LIBRE, 2011" }]
+
+[[beats]]
+say = "Quien no tiene agua todos los días tiene que guardarla. Lazarte ya lo había visto en Iquitos y en Piura. Las familias guardaban el agua porque no llegaba por tubería, y ahí se criaba el mosquito."
+claims = ["taps", "rainwater", "no-pipes"]
+hold = 1.0
+shots = [
+  { set = "jar", camera = "jar", level = [1.0, 1.0] },
+  { set = "desk", paper = "agua", cue = "Lazarte", marks = ["disponen", "potable"] },
+  { media = "aedes", at = 24.3, camera = "screen", cue = "y ahí" },
+]
+
+[[beats]]
+tone = "serious"
+say = "En 2023, después de las lluvias del ciclón Yaku, Piura sufrió un fuerte brote de dengue."
+claims = ["piura", "record"]
+hold = 0.3
+shots = [
+  { set = "map", camera = "place", place = [-80.63, -5.19], text = "PIURA, 2023", clear = true },
+]
+
+[[beats]]
+plays = 6.0
+shots = [{ media = "piura", at = 313.4, camera = "screen", text = "CUARTO PODER, 2023" }]
+
+[[beats]]
+say = "El personal de salud volvió a ir casa por casa, pero algunos vecinos no los dejaban entrar."
+claims = ["doors"]
+hold = 0.2
+shots = [{ set = "map", camera = "place", place = [-77.03, -12.05], text = "EL CALLAO, 2023" }]
+
+[[beats]]
+plays = 4.6
+shots = [{ media = "callao", at = 17.1, camera = "screen", text = "LATINA NOTICIAS, 2023" }]
+
+[[beats]]
+tone = "serious"
+say = "Ese año, el Perú tuvo el brote de dengue más grande que había registrado hasta entonces. En los primeros siete meses se reportaron 381 muertes asociadas a la enfermedad."
+claims = ["record", "deaths"]
+hold = 1.8
+shots = [
+  { set = "candles", camera = "one", count = 381 },
+  { set = "candles", camera = "all", cue = "381", count = 381, text = "381 MUERTES, 2023" },
+]
+
+# The answer.
+
+[[beats]]
+chapter = true
+tone = "intrigued"
+say = "Entonces, ¿cómo volvió el dengue al Perú?"
+opinion = true
+hold = 1.5
+shots = [{ set = "map", camera = "country", text = "¿CÓMO VOLVIÓ?", clear = true }]
+
+[[beats]]
+tone = "serious"
+say = "No sabemos en qué barco, avión o vehículo llegó el mosquito. Pero sí sabemos qué pasó antes. El Perú logró eliminarlo buscándolo casa por casa y barco por barco."
+claims = ["declared", "inspection", "certificate", "table-1967"]
+hold = 0.5
+shots = [
+  { set = "hold", camera = "ship", acts = ["bare"], clear = true },
+  { set = "houses", camera = "all", cue = "El Perú", count = 191, marked = 191, acts = ["out"], clear = true },
+]
+
+[[beats]]
+say = "Después dejó de buscar durante ocho años. Y aunque retomó la vigilancia, recién encontró al mosquito cuando ya estaba en tres ciudades."
+claims = ["watch", "table-1971", "unnoticed"]
+hold = 1.0
+shots = [
+  { set = "cards", camera = "years", level = [1964, 1984] },
+  { set = "map", camera = "spread", cue = "recién", off = ["¿CÓMO VOLVIÓ?"], back = ["Iquitos", "Yurimaguas", "Pucallpa"] },
+]
+
+[[beats]]
+say = "En Trujillo tardaron dos meses en descubrir que había vuelto. En la selva tardamos años."
+claims = ["zero", "again", "unnoticed"]
+hold = 1.5
+shots = [
+  { set = "house", camera = "room", visit = 2, acts = ["larvae"], clear = true },
+  { set = "map", camera = "spread", cue = "En la selva" },
+]
+
+[[beats]]
+rest = 4.5
+shots = [{ set = "desk", paper = "informe", clear = true }]
+
+# What to do.
+
+[[beats]]
+chapter = true
+tone = "calm"
+say = "Hoy el mosquito sigue entre nosotros. Si alguien en tu casa tiene dengue, presta atención cuando le baje la fiebre."
+claims = ["record", "critical"]
+shots = [
+  { media = "aedes", at = 163.2, camera = "screen" },
+  { set = "chart", camera = "form", cue = "Si alguien", level = [0.0, 0.5] },
+]
+
+[[beats]]
+say = "Puede parecer que ya se está recuperando, pero es cuando empieza la etapa crítica, que dura entre 24 y 48 horas."
+claims = ["critical"]
+hold = 0.4
+shots = [
+  { set = "chart", camera = "line", level = [0.5, 0.66] },
+  { set = "chart", camera = "signs", cue = "pero es cuando", level = [0.66, 1.0], place = [5.9, 37.8], text = "24 A 48 HORAS" },
+]
+
+[[beats]]
+say = "Las señales de alarma son dolor de barriga, vómitos seguidos, sangrado, mucho cansancio o inquietud."
+claims = ["signs"]
+hold = 0.3
+shots = [
+  { set = "chart", camera = "signs", level = [1.0, 1.0] },
+  { set = "chart", camera = "signs", cue = "dolor", level = [1.0, 1.0], place = [5.9, 40.0], text = "DOLOR DE BARRIGA" },
+  { set = "chart", camera = "signs", cue = "vómitos", level = [1.0, 1.0], place = [5.9, 39.55], text = "VÓMITOS SEGUIDOS" },
+  { set = "chart", camera = "signs", cue = "sangrado", level = [1.0, 1.0], place = [5.9, 39.1], text = "SANGRADO" },
+  { set = "chart", camera = "signs", cue = "mucho", level = [1.0, 1.0], place = [5.9, 38.65], text = "CANSANCIO O INQUIETUD" },
+]
+
+[[beats]]
+tone = "serious"
+say = "Si aparece una sola de ellas, ve de inmediato a emergencia."
+claims = ["signs"]
+hold = 0.6
+shots = [{ set = "chart", camera = "signs", level = [1.0, 1.0] }]
+
+[[beats]]
+tone = "warm"
+say = "Para evitar que el mosquito se críe en tu casa, una vez por semana bota el agua acumulada y escobilla las paredes de los recipientes, porque ahí quedan pegados los huevos."
+claims = ["scrub", "wall"]
+hold = 4.0
+shots = [
+  { media = "tampa", at = 746, camera = "screen" },
+  { media = "tampa", at = 557.6, camera = "screen", cue = "bota" },
+  { media = "inspector", at = 572, camera = "screen", cue = "escobilla" },
+  { set = "jar", camera = "eggs", cue = "porque", level = [1.0, 1.0] },
 ]

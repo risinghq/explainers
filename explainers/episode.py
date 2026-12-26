@@ -1,7 +1,7 @@
 """An episode file: its claims, its footage and its beats."""
 
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 FPS = 24
@@ -9,9 +9,14 @@ FPS = 24
 
 @dataclass(frozen=True)
 class Claim:
+    """`source` names it on the page of sources, in Spanish: who says it and in what year. `read` is
+    the day a person found the quote in a scan or on a page that refuses programs."""
+
     title: str
     url: str
     quote: str
+    source: str
+    read: str = ""
 
 
 @dataclass(frozen=True)
@@ -20,16 +25,79 @@ class Footage:
     page: str
     file: str
     license: str
+    source: str  # for the page of sources: its maker, or its archive, and its year
+    # How bright its whites are shown: less if the scan burns out on the set, more if it is dark.
+    white: float = 1.0
+
+
+@dataclass(frozen=True)
+class Paper:
+    """A letter, a page or a photograph that lies on the desk.
+
+    `leaf` is the page of the PDF that shows and `pages` how many the original has, for the
+    thickness of its pile. `wide` is its width in metres. `marks` are lines that a marker can draw
+    over its words: left, right and the height of their foot, as shares of the sheet. With a fourth
+    number, the height of their head, the pencil draws a ring around them. `crop` keeps one part of
+    a picture: its left, top, right and bottom, as shares. An account that exists only as a web page
+    has no `file`: `words` are its paragraphs, which we set in type.
+    """
+
+    title: str
+    page: str
+    license: str
+    source: str
+    file: str = ""
+    crop: tuple[float, ...] = ()
+    words: tuple[str, ...] = ()
+    leaf: int = 1
+    pages: int = 1
+    wide: float = 0.216
+    turn: float = 0.0  # degrees
+    photo: bool = False
+    marks: dict[str, tuple[float, ...]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Person:
+    """Someone in the story. `portrait` is the key of a paper with their photograph. Without one the
+    head on their portrait has no face: we never draw one that nobody knows. `voice` is the
+    ElevenLabs voice of the reader who speaks their words."""
+
+    name: str
+    portrait: str = ""
+    voice: str = ""
 
 
 @dataclass(frozen=True)
 class Shot:
     """A camera on a set. Both are in `stage/`.
 
-    The television plays footage from a second of its source, or else a card with the text. The
+    The camera cuts to a set and then moves from one of its shots to the next. What was put on a
+    map or a chart stays there: pins, labels and pencil lines. Papers pile up on the desk, and one
+    that is needed again comes back on top. A shot that says `clear` finds the table empty again, so
+    it must follow a shot on another set, or one that the camera cannot move on from.
+
+    `cue` is the word of the line on which the shot starts. Without one, the beat's shots share its
+    time by `weight`.
+
+    The television plays footage from a second of its source, and its text is the film's credit. The
     other sets show the text as a label. `place` is a longitude and latitude for the map's pin,
-    and `count` is how many candles burn. `push` is the share of the way to its subject that the
-    camera travels: leave it at 0 unless the line asks for it.
+    or a day and a temperature for a label on the fever chart. `count` is how many candles burn. On
+    a map, `free` and `back` name the places in `sheets.PLACES` where a white or a red pin lands:
+    red is for the mosquito, and a `place` on the map of Peru gets a red one by itself. `routes`
+    names lines in `sheets.ROUTES` that a pencil draws, dashed when the shot says `maybe`. With
+    `boat`, a paper boat sails the shot's one route and draws it instead. `paper` looks at a paper,
+    and `marks` highlights words on it. On boats and houses, `count` is how many stand there and
+    `marked` how many get a pin. `level` is where something starts and ends: the water in the jar,
+    as a share of full, the line on the fever chart, as a share of the days, or the strip of years,
+    in years. `out` pulls the pins of places out and leaves their holes, `off` takes papers and
+    labels away, and `lit` leaves only the marked words of a paper in the light. `acts` names what
+    happens on a set in the shot, and what has happened stays so.
+
+    On the cards, `people` are those whose portraits lie there, in the order in which they come. In
+    a beat that someone speaks, the portrait is theirs and their words light up as they are read. In
+    the house, `visit` counts the inspector's visits from 0. Each finds another light and other
+    things in the room.
     """
 
     set: str = "tv"
@@ -39,8 +107,24 @@ class Shot:
     text: str = ""
     place: tuple[float, float] | None = None
     count: int = 0
-    push: float = 0.0
+    free: tuple[str, ...] = ()
+    back: tuple[str, ...] = ()
+    routes: tuple[str, ...] = ()
+    maybe: bool = False
+    boat: bool = False
+    paper: str = ""
+    marks: tuple[str, ...] = ()
+    cue: str = ""
+    marked: int = 0
+    level: tuple[float, float] | None = None
+    acts: tuple[str, ...] = ()
+    out: tuple[str, ...] = ()
+    off: tuple[str, ...] = ()
+    lit: bool = False
+    people: tuple[str, ...] = ()
+    visit: int = 0
     weight: float = 1.0
+    clear: bool = False
 
 
 @dataclass(frozen=True)
@@ -57,11 +141,26 @@ class Music:
 
 @dataclass(frozen=True)
 class Beat:
-    say: str
+    """A line of the narrator, or `plays` seconds in which the first shot's film speaks instead.
+
+    `by` is the person whose own words the line is. Another voice reads them, and they must stand
+    like that in a source.
+    `tone` tells the voice how to say the line, in English, as an actor would be told. `subtitle`
+    is what the film says, in Spanish, when it speaks another language. `rest` is seconds in which
+    nobody speaks and the music goes on, for a chapter's title or a pause.
+    """
+
     shots: tuple[Shot, ...]
+    say: str = ""
+    by: str = ""
+    plays: float = 0.0
+    rest: float = 0.0
+    subtitle: str = ""
+    tone: str = ""
     claims: tuple[str, ...] = ()
     opinion: bool = False
     hold: float = 0.15
+    chapter: bool = False  # starts a new take of the voice
 
 
 @dataclass(frozen=True)
@@ -69,10 +168,12 @@ class Episode:
     folder: Path
     question: str
     voice: str
-    speed: float
+    pace: float  # characters spoken in a second
     claims: dict[str, Claim]
     media: dict[str, Footage]
     beats: tuple[Beat, ...]
+    papers: dict[str, Paper] = field(default_factory=dict)
+    people: dict[str, Person] = field(default_factory=dict)
     music: Music | None = None
 
     @property
@@ -89,9 +190,11 @@ def load(folder: Path) -> Episode:
         folder=folder,
         question=raw["question"],
         voice=raw["voice"],
-        speed=raw.get("speed", 1.0),
+        pace=raw["pace"],
         claims={k: Claim(**v) for k, v in raw["claims"].items()},
         media={k: Footage(**v) for k, v in raw["media"].items()},
         beats=beats,
+        papers={k: Paper(**v) for k, v in raw.get("papers", {}).items()},
+        people={k: Person(**v) for k, v in raw.get("people", {}).items()},
         music=Music(**raw["music"]) if "music" in raw else None,
     )

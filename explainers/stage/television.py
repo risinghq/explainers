@@ -5,9 +5,8 @@ from pathlib import Path
 
 import bpy
 from mathutils import Vector
-from parts import Camera, Place, Set, add, bring, lamp, roughen, solid, surface
+from parts import TABLE, Camera, Place, Set, add, bring, lamp, roughen, solid, surface, table
 
-TABLE = 0.799
 # The glass of Television_01, in metres from its foot.
 LEFT, RIGHT, BOTTOM, TOP = -0.248, 0.118, 0.1215, 0.399
 SCREEN = Vector(((LEFT + RIGHT) / 2, -0.19, TABLE + (BOTTOM + TOP) / 2))
@@ -25,14 +24,12 @@ CAMERAS = {
     "tight": seen((-0.03, -0.56, 0.01), (0, 0, 0), 50),
     "side": seen((-0.62, -0.73, 0.09), (0.02, 0, 0), 45),
 }
-# How dark the gaps between the lines are. From afar the lines would beat against the pixels.
-GAPS = {"tight": 0.5, "screen": 0.34, "side": 0.25}
 
 
 def build(scene: bpy.types.Scene, models: Path, out: Path, _shots: list[dict]) -> Set:
     television = bring(scene, models, "Television_01")[0]
     television.location.z = TABLE
-    bring(scene, models, "wooden_table_02")[0].scale = (1.5, 1.2, 1)
+    table(scene, models)
     bpy.context.view_layer.update()
     hide_brand(scene)
     tape, gaps = glass(scene, television)
@@ -40,13 +37,15 @@ def build(scene: bpy.types.Scene, models: Path, out: Path, _shots: list[dict]) -
     roughen(wall, 2.6, 0.012)
     corners = [(-3, 0.75, -1.5), (3, 0.75, -1.5), (3, 0.75, 4.5), (-3, 0.75, 4.5)]
     add(scene, "wall", solid("wall", corners, [(0, 1, 2, 3)]), wall)
-    lamp(scene, (1.15, -0.25, 1.5), SCREEN, (1.0, 0.55, 0.25), power=16, size=0.25)
-    lamp(scene, (-1.8, -1.7, 1.9), SCREEN, (0.35, 0.5, 1.0), power=38, size=1.2)
+    lamp(scene, (1.15, -0.25, 1.5), SCREEN, (1.0, 0.72, 0.46), power=16, size=0.4)
+    lamp(scene, (-1.8, -1.7, 1.9), SCREEN, (0.55, 0.68, 1.0), power=34, size=1.2)
 
     def pose(shot: dict, n: int) -> None:
+        # The gaps between the lines fade with distance, or they would beat against the pixels.
         tape.filepath = str(out / "tape" / f"{shot['first'] + n:05}.jpg")
         tape.reload()
-        gaps.default_value = GAPS.get(shot["camera"], 0.0)
+        far = (scene.camera.location - SCREEN).length
+        gaps.default_value = min(max(0.5 - 0.48 * (far - 0.56), 0.0), 0.5)
 
     return Set(scene, CAMERAS, pose)
 
@@ -67,6 +66,7 @@ def glass(
     """A sheet that follows the curve of the tube and glows with the tape."""
     across, up = 48, 36
     points, faces, spots = [], [], []
+
     for j in range(up + 1):
         for i in range(across + 1):
             x = LEFT + (RIGHT - LEFT) * i / across
@@ -79,6 +79,7 @@ def glass(
         for i in range(across):
             a = j * (across + 1) + i
             faces.append((a, a + 1, a + across + 2, a + across + 1))
+
     mesh = solid("glass", points, faces)
     layer = mesh.uv_layers.new()
     for loop in mesh.loops:
@@ -109,11 +110,13 @@ def glass(
     wave = maths("SINE", maths("MULTIPLY", v, LINES * 2 * math.pi), 0)
     dark = maths("MULTIPLY", maths("ADD", maths("MULTIPLY", wave, 0.5), 0.5), depth)
     bright = maths("SUBTRACT", 1.0, dark)
+
     # The picture fades out before the edge of the tube, as an oval with square shoulders.
     far_u = maths("POWER", maths("ABSOLUTE", maths("SUBTRACT", maths("MULTIPLY", u, 2), 1), 0), 10)
     far_v = maths("POWER", maths("ABSOLUTE", maths("SUBTRACT", maths("MULTIPLY", v, 2), 1), 0), 10)
     edge = maths("MULTIPLY", maths("SUBTRACT", 1.0, maths("ADD", far_u, far_v)), 3.0)
     lit = maths("MULTIPLY", bright, maths("MINIMUM", maths("MAXIMUM", edge, 0.0), 1.0))
+
     # Red, green and blue stripes, seen only where the lines are.
     stripes = nodes.new("ShaderNodeCombineColor")
     for n, channel in enumerate(("Red", "Green", "Blue")):
@@ -121,6 +124,7 @@ def glass(
         band = maths("ADD", maths("MULTIPLY", maths("SINE", phase, 0), 0.5), 0.5)
         level = maths("SUBTRACT", 1.0, maths("MULTIPLY", band, depth))
         links.new(maths("MULTIPLY", level, lit), stripes.inputs[channel])
+
     product = nodes.new("ShaderNodeVectorMath")
     product.operation = "MULTIPLY"
     links.new(picture.outputs["Color"], product.inputs[0])

@@ -1,0 +1,70 @@
+"""A patient's temperature sheet on a table, and the pencil that draws the line on it."""
+
+import math
+from pathlib import Path
+
+import bpy
+from atlas import WIDE, folded, relief
+from mathutils import Vector
+from parts import FPS, TABLE, Camera, Set, add, daylight, label, printed, table
+from pencil import Line, drawing, hold, pencil
+
+# Where the drawn form has its first and last day and its lines for 36 and 40 degrees, as shares
+# of the sheet: `CHART` in `sheets.py`.
+FIRST, LAST, COOL, HOT = 0.9 / 8.6, 7.9 / 8.6, 5.6 / 6.6, 1.6 / 6.6
+DAYS = 7
+# An example, half a day apart: a fever of four days that drops.
+FEVER = (37.0, 39.2, 38.9, 39.6, 39.1, 39.7, 39.2, 39.5, 38.9, 37.3, 36.9, 36.7, 36.9, 36.7, 36.8)
+FINE = 24  # points between two readings
+
+
+def build(scene: bpy.types.Scene, models: Path, out: Path, shots: list[dict]) -> Set:
+    table(scene, models)
+    picture = bpy.data.images.load(str(out / "chart.png"))
+    tall = WIDE * picture.size[1] / picture.size[0]
+    add(scene, "form", folded(tall), printed(picture)).location.z = TABLE + 0.001
+
+    def on(spot: tuple[float, float]) -> Vector:
+        x, y = (spot[0] - 0.5) * WIDE, (0.5 - spot[1]) * tall
+        return Vector((x, y, TABLE + 0.0015 + relief(x, y, tall)))
+
+    def reading(share: float) -> Vector:
+        """The line after that share of the days."""
+        at = share * (len(FEVER) - 1)
+        k = min(int(at), len(FEVER) - 2)
+        heat = FEVER[k] + (FEVER[k + 1] - FEVER[k]) * (at - k)
+        # No hand draws a ruled line.
+        heat += 0.025 * math.sin(at * 9.1) * math.sin(at * 3.7)
+        down = COOL + (HOT - COOL) * (heat - 36) / 4
+        return on((FIRST + (LAST - FIRST) * share, down))
+
+    daylight(scene, 24)
+
+    steps = (len(FEVER) - 1) * FINE
+    line = Line(scene, [reading(k / steps) for k in range(steps + 1)], 0.0021)
+    stick = pencil(scene)
+
+    tags = {}
+    for shot in shots:
+        if shot["text"] and shot["text"] not in tags:
+            tag = tags[shot["text"]] = label(scene, shot["text"], 0.0088)
+            tag.location = on(shot["spot"]) + Vector((0, 0, 0.001))
+            tag.rotation_euler.z = math.radians(2)
+
+    middle, drop = on((0.5, 0.5)), reading(4.6 / DAYS)
+    cameras = {
+        "form": Camera(middle + Vector((0.02, -0.33, 0.37)), middle, 40, 5.6),
+        "signs": Camera(drop + Vector((0.072, -0.17, 0.20)), drop + Vector((0.060, 0.036, 0)),
+                        42, 14),
+        "line": Camera(drop + Vector((0.035, -0.17, 0.18)), drop + Vector((0.012, 0.034, 0)),
+                       44, 5.6),
+    }  # fmt: skip
+
+    def pose(shot: dict, n: int) -> None:
+        share, lifted = drawing(shot, n)
+        # The line's own length is not even over the days, so ask it for the day.
+        far = line.passed[min(round(share * steps), steps)] / line.passed[-1]
+        line.upto(far)
+        hold(stick, line.at(far) if math.isfinite(lifted) else None, n / FPS, lifted)
+
+    return Set(scene, cameras, pose, labels={t: [tag, *tag.children] for t, tag in tags.items()})
